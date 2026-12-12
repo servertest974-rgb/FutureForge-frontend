@@ -1,0 +1,928 @@
+'use client';
+
+import React, { useRef, useState } from 'react';
+import Link from 'next/link';
+import {
+  Briefcase,
+  CheckCircle2,
+  Clock,
+  ExternalLink,
+  Globe,
+  GraduationCap,
+  Handshake,
+  Heart,
+  Home as HomeIcon,
+  LayoutGrid,
+  Mail,
+  MapPin,
+  Maximize2,
+  Minus,
+  Paperclip,
+  Phone,
+  Plus,
+  RotateCw,
+  Send,
+  Settings,
+  ShieldAlert,
+  Sprout,
+  Tag,
+  User,
+  UserPlus,
+  Users,
+} from 'lucide-react';
+import { useLanguage } from '@/context/LanguageContext';
+import HomeNavbar from '@/components/HomeNavbar';
+import HomeFooter from '@/components/HomeFooter';
+
+const API_BASE = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') || 'http://localhost:5000';
+
+const HERO_PILLARS = [
+  { en: 'Education', hi: 'शिक्षा', Icon: GraduationCap, color: '#0B2C52' },
+  { en: 'Employment', hi: 'रोजगार', Icon: Briefcase, color: '#EA580C' },
+  { en: 'Skill Development', hi: 'कौशल विकास', Icon: Settings, color: '#D97706' },
+  { en: 'Women Empowerment', hi: 'महिला सशक्तिकरण', Icon: Users, color: '#DB2777' },
+  { en: 'Rural Development', hi: 'ग्रामीण विकास', Icon: HomeIcon, color: '#16A34A' },
+];
+
+const SUBJECT_OPTIONS = [
+  { value: 'Education & Scholarships', en: 'Education & Scholarships', hi: 'शिक्षा एवं छात्रवृत्ति' },
+  { value: 'Employment & Placement', en: 'Employment & Placement', hi: 'रोजगार एवं प्लेसमेंट' },
+  { value: 'Skill Training', en: 'Skill Training', hi: 'कौशल प्रशिक्षण' },
+  { value: 'Women Empowerment', en: 'Women Empowerment', hi: 'महिला सशक्तिकरण' },
+  { value: 'Rural Development', en: 'Rural Development', hi: 'ग्रामीण विकास' },
+  { value: 'Partnership / CSR', en: 'Partnership / CSR', hi: 'साझेदारी / CSR' },
+  { value: 'General Inquiry', en: 'General Inquiry', hi: 'सामान्य पूछताछ' },
+];
+
+const QUICK_ENQUIRY_CATS = [
+  { value: 'Education & Scholarships', en: 'Education & Scholarships', hi: 'शिक्षा एवं छात्रवृत्ति', Icon: GraduationCap, color: '#2563EB', bg: 'bg-blue-50' },
+  { value: 'Employment & Placement', en: 'Employment & Placement', hi: 'रोजगार एवं प्लेसमेंट', Icon: Briefcase, color: '#EA580C', bg: 'bg-orange-50' },
+  { value: 'Skill Training', en: 'Skill Training', hi: 'कौशल प्रशिक्षण', Icon: Settings, color: '#16A34A', bg: 'bg-emerald-50' },
+  { value: 'Women Empowerment', en: 'Women Empowerment', hi: 'महिला सशक्तिकरण', Icon: Users, color: '#7C3AED', bg: 'bg-purple-50' },
+  { value: 'Rural Development', en: 'Rural Development', hi: 'ग्रामीण विकास', Icon: HomeIcon, color: '#15803D', bg: 'bg-green-50' },
+  { value: 'Partnership / CSR', en: 'Partnership / CSR', hi: 'साझेदारी / CSR', Icon: Handshake, color: '#D97706', bg: 'bg-amber-50' },
+];
+
+const CAPTCHA_POOL = ['F7K9D', 'H4M8P', 'R3W6N', 'C9T2X', 'J5V7B', 'K8N4Q'];
+
+const INITIAL_FORM = {
+  fullName: '',
+  email: '',
+  mobile: '',
+  subject: '',
+  message: '',
+  captchaInput: '',
+};
+
+export default function ContactUsPage() {
+  const { lang, bi } = useLanguage();
+  const isHi = lang === 'hi';
+  const formRef = useRef(null);
+
+  const [form, setForm] = useState(INITIAL_FORM);
+  const [attachedFileName, setAttachedFileName] = useState('');
+  const [captchaIdx, setCaptchaIdx] = useState(0);
+  const [mapZoom, setMapZoom] = useState(1);
+  const [mapExpanded, setMapExpanded] = useState(false);
+
+  const [submitting, setSubmitting] = useState(false);
+  const [ticketId, setTicketId] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+
+  const activeCaptcha = CAPTCHA_POOL[captchaIdx];
+
+  const handleFieldChange = (e) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleQuickCategorySelect = (subjectValue) => {
+    setForm((prev) => ({ ...prev, subject: subjectValue }));
+    setErrorMsg('');
+    if (formRef.current) {
+      formRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) {
+      setAttachedFileName('');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setErrorMsg(bi('Attachment must be 5 MB or less.', 'संलग्न फ़ाइल 5 MB से कम होनी चाहिए।'));
+      e.target.value = '';
+      return;
+    }
+    setErrorMsg('');
+    setAttachedFileName(file.name);
+  };
+
+  const refreshCaptcha = () => {
+    setCaptchaIdx((prev) => (prev + 1) % CAPTCHA_POOL.length);
+    setForm((prev) => ({ ...prev, captchaInput: '' }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setErrorMsg('');
+    setTicketId('');
+
+    if (form.captchaInput.trim().toUpperCase() !== activeCaptcha) {
+      setErrorMsg(
+        bi('Security code does not match. Please try again.', 'सुरक्षा कोड मेल नहीं खा रहा है। कृपया फिर प्रयास करें।')
+      );
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/quick-registration`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          category: `Contact: ${form.subject || 'General Inquiry'}`,
+          fullName: form.fullName.trim(),
+          mobile: form.mobile.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || bi('Could not submit inquiry.', 'संदेश भेजा नहीं जा सका।'));
+      }
+      setTicketId(data.registrationId);
+      setForm(INITIAL_FORM);
+      setAttachedFileName('');
+      refreshCaptcha();
+    } catch (err) {
+      setErrorMsg(
+        err.message || bi('Unable to submit message right now.', 'अभी संदेश नहीं भेजा जा सका। कृपया फिर प्रयास करें।')
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F4F7FA]">
+      <HomeNavbar />
+
+      <main>
+        {/* 1. HERO BANNER + OVERLAPPING 5-PILLAR FLOATING STRIP */}
+        <section className="relative mx-auto max-w-[1360px] pb-7">
+          <div className="relative overflow-hidden bg-[#082B52] text-white min-h-[260px] flex items-center">
+            <div
+              className="absolute inset-0 lg:left-[34%]"
+              style={{
+                maskImage: 'linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.55) 8%, #000000 18%, #000000 100%)',
+                WebkitMaskImage:
+                  'linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.55) 8%, #000000 18%, #000000 100%)',
+              }}
+            >
+              <img
+                src="/assets/hero-youth.png"
+                alt={bi('Future Forge Team and Citizens', 'फ्यूचर फोर्ज समुदाय')}
+                className="h-full w-full object-cover object-[center_18%]"
+              />
+            </div>
+            <div
+              className="lg:hidden absolute inset-0"
+              style={{
+                background:
+                  'linear-gradient(90deg, rgba(7,35,68,0.92) 0%, rgba(10,43,82,0.72) 55%, rgba(11,44,82,0.28) 100%)',
+              }}
+            />
+
+            <div className="relative z-10 px-5 py-7 sm:px-8 lg:px-10 max-w-[540px]">
+              <h1
+                className={`text-3xl sm:text-4xl font-black text-[#FACC15] leading-tight drop-shadow ${
+                  isHi ? 'font-devanagari' : ''
+                }`}
+              >
+                {bi('Contact Us', 'संपर्क करें')}
+              </h1>
+              <p
+                className={`mt-2.5 text-sm sm:text-[15px] font-semibold leading-relaxed text-slate-100 ${
+                  isHi ? 'font-devanagari' : ''
+                }`}
+              >
+                {bi(
+                  'Contact us with your suggestions, support, partnerships or any information. Together, we work toward education, skills, employment and empowered communities.',
+                  'अपने सुझाव, सहयोग, साझेदारी या किसी भी जानकारी के लिए हमसे संपर्क करें। हम मिलकर शिक्षा, कौशल, रोजगार और सशक्त समुदायों के निर्माण की दिशा में कार्य करते हैं।'
+                )}
+              </p>
+
+              {/* Ragged Saffron Orange Brush Strip */}
+              <div className="mt-4 inline-flex items-center rounded-md bg-gradient-to-r from-[#E65100] via-[#F26522] to-[#FB8C00] px-4 py-2 shadow-lg -rotate-[0.6deg] border border-orange-300/40">
+                <span className={`text-xs sm:text-sm font-black text-white ${isHi ? 'font-devanagari' : ''}`}>
+                  {bi('Get in Touch with Future Forge', 'फ्यूचर फोर्ज से जुड़ें')}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Floating 5-Pillar Bar Overlapping Hero Bottom */}
+          <div className="relative z-20 mx-auto max-w-[1160px] px-4 -mt-6">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 rounded-xl border border-slate-200 bg-white py-2.5 px-2 shadow-md">
+              {HERO_PILLARS.map(({ en, hi, Icon, color }) => (
+                <div key={en} className="flex items-center justify-center gap-2.5 px-3 py-1.5">
+                  <span
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-50 border border-slate-200"
+                  >
+                    <Icon className="h-4 w-4" style={{ color }} />
+                  </span>
+                  <span className={`text-xs font-extrabold text-[#0B2C52] ${isHi ? 'font-devanagari' : ''}`}>
+                    {bi(en, hi)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 2. CONTACT FUTURE Forge HEADER + 5 INFO CARDS + SOCIAL STRIP */}
+        <section className="mx-auto max-w-[1360px] px-4 pb-5 sm:px-6 lg:px-8">
+          <div className="text-center max-w-3xl mx-auto mb-5">
+            <div className="flex items-center justify-center gap-3">
+              <span className="h-[2px] w-12 sm:w-16 bg-[#F26522]" />
+              <h2
+                className={`text-xl sm:text-2xl font-black text-[#0B2C52] ${
+                  isHi ? 'font-devanagari' : ''
+                }`}
+              >
+                {bi('Contact Future Forge', 'फ्यूचर फोर्ज से संपर्क करें')}
+              </h2>
+              <span className="h-[2px] w-12 sm:w-16 bg-[#F26522]" />
+            </div>
+            <p className={`mt-1.5 text-xs sm:text-[13px] font-semibold text-slate-600 ${isHi ? 'font-devanagari' : ''}`}>
+              {bi(
+                'For any queries, suggestions, support, CSR partnership or collaboration on social development initiatives, feel free to reach out to us.',
+                'आपके प्रश्न, सुझाव, सहयोग, CSR साझेदारी या सामाजिक विकास से जुड़े किसी भी प्रस्ताव के लिए हमसे अवश्य संपर्क करें।'
+              )}
+            </p>
+          </div>
+
+          {/* 5 Contact Info Cards Row */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            {/* Address */}
+            <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
+              <div className="flex items-center gap-2 mb-2">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F26522] text-white shrink-0">
+                  <MapPin className="w-4 h-4" />
+                </span>
+                <h3 className={`text-xs sm:text-[13px] font-black text-[#0B2C52] ${isHi ? 'font-devanagari' : ''}`}>
+                  {bi('Address', 'मुख्यालय का पता')}
+                </h3>
+              </div>
+              <p className={`text-[11.5px] font-bold text-[#0B2C52] ${isHi ? 'font-devanagari' : ''}`}>
+                {bi('Future Forge', 'फ्यूचर फोर्ज')}
+              </p>
+              <p className={`mt-1 text-[11px] leading-relaxed text-slate-600 ${isHi ? 'font-devanagari' : ''}`}>
+                {bi(
+                  'Ward 12, Chand Road, In front of Shriram Engineering, Chourai, Dist. Chhindwara, Madhya Pradesh, 489115',
+                  'वार्ड 12, चाँद रोड, श्रीराम इंजीनियरिंग के सामने, चौरई, जिला छिंदवाड़ा, मध्य प्रदेश - 489115'
+                )}
+              </p>
+            </div>
+
+            {/* Phone */}
+            <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
+              <div className="flex items-center gap-2 mb-2">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#16A34A] text-white shrink-0">
+                  <Phone className="w-4 h-4" />
+                </span>
+                <h3 className={`text-xs sm:text-[13px] font-black text-[#0B2C52] ${isHi ? 'font-devanagari' : ''}`}>
+                  {bi('Phone', 'फ़ोन')}
+                </h3>
+              </div>
+              <div className="space-y-1 text-[12px] font-bold text-[#0B2C52]">
+                <a href="tel:+916266909267" className="block hover:text-[#F26522] transition">
+                  +91 62669 09267
+                </a>
+                <p className="text-[11px] font-semibold text-slate-600">6266909267</p>
+              </div>
+              <p className={`mt-1.5 text-[10.5px] text-slate-500 ${isHi ? 'font-devanagari' : ''}`}>
+                {bi('(Weekdays Only)', '(केवल कार्य दिवस)')}
+              </p>
+            </div>
+
+            {/* Email */}
+            <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
+              <div className="flex items-center gap-2 mb-2">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#2563EB] text-white shrink-0">
+                  <Mail className="w-4 h-4" />
+                </span>
+                <h3 className={`text-xs sm:text-[13px] font-black text-[#0B2C52] ${isHi ? 'font-devanagari' : ''}`}>
+                  {bi('Email', 'ईमेल')}
+                </h3>
+              </div>
+              <div className="space-y-1 text-[11px] font-semibold text-slate-700 break-all">
+                <a href="mailto:info@futureforge.org" className="block hover:text-[#F26522] transition">
+                  info@futureforge.org
+                </a>
+                <a href="mailto:support@futureforge.org" className="block hover:text-[#F26522] transition">
+                  support@futureforge.org
+                </a>
+                <a href="mailto:partnerships@futureforge.org" className="block hover:text-[#F26522] transition">
+                  partnerships@futureforge.org
+                </a>
+              </div>
+            </div>
+
+            {/* Website */}
+            <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
+              <div className="flex items-center gap-2 mb-2">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#7C3AED] text-white shrink-0">
+                  <Globe className="w-4 h-4" />
+                </span>
+                <h3 className={`text-xs sm:text-[13px] font-black text-[#0B2C52] ${isHi ? 'font-devanagari' : ''}`}>
+                  {bi('Website', 'वेबसाइट')}
+                </h3>
+              </div>
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1D4ED8] hover:text-[#F26522] break-all underline"
+              >
+                www.futureforgefoundation.org
+                <ExternalLink className="w-3 h-3 shrink-0" />
+              </Link>
+            </div>
+
+            {/* Office Hours */}
+            <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
+              <div className="flex items-center gap-2 mb-2">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#DB2777] text-white shrink-0">
+                  <Clock className="w-4 h-4" />
+                </span>
+                <h3 className={`text-xs sm:text-[13px] font-black text-[#0B2C52] ${isHi ? 'font-devanagari' : ''}`}>
+                  {bi('Office Hours', 'कार्य समय')}
+                </h3>
+              </div>
+              <p className={`text-[11.5px] font-bold text-[#0B2C52] ${isHi ? 'font-devanagari' : ''}`}>
+                {bi('Monday – Saturday', 'सोमवार – शनिवार')}
+              </p>
+              <p className={`text-[11px] font-semibold text-slate-700 mt-0.5 ${isHi ? 'font-devanagari' : ''}`}>
+                {bi('9:30 AM – 6:00 PM', 'प्रातः 9:30 बजे – सायं 6:00 बजे')}
+              </p>
+              <p className={`mt-1 text-[10.5px] text-slate-500 ${isHi ? 'font-devanagari' : ''}`}>
+                {bi('(Closed on Sundays & Public Holidays)', '(रविवार एवं सार्वजनिक अवकाश पर बंद)')}
+              </p>
+            </div>
+          </div>
+
+          {/* Social & Partnership Bar */}
+          <div className="mt-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className={`text-xs font-extrabold text-[#0B2C52] ${isHi ? 'font-devanagari' : ''}`}>
+                {bi('Follow Us on Social Media', 'हमें सोशल मीडिया पर फॉलो करें')}
+              </span>
+              <div className="flex items-center gap-2">
+                {[
+                  { name: 'Facebook', bg: '#1877F2', text: 'f', href: 'https://facebook.com' },
+                  { name: 'Instagram', bg: '#E4405F', text: 'IG', href: 'https://instagram.com' },
+                  { name: 'YouTube', bg: '#FF0000', text: '▶', href: 'https://youtube.com' },
+                  { name: 'LinkedIn', bg: '#0A66C2', text: 'in', href: 'https://linkedin.com' },
+                  { name: 'X', bg: '#0F172A', text: '𝕏', href: 'https://x.com' },
+                  { name: 'WhatsApp', bg: '#22C55E', text: 'WA', href: 'https://wa.me/916266909267' },
+                ].map((s) => (
+                  <a
+                    key={s.name}
+                    href={s.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={s.name}
+                    style={{ backgroundColor: s.bg }}
+                    className="flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-black text-white shadow-xs hover:scale-110 transition"
+                  >
+                    {s.text}
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between md:justify-end gap-3 border-t md:border-t-0 md:border-l border-slate-200 pt-2.5 md:pt-0 md:pl-5">
+              <div className="flex items-center gap-2">
+                <Handshake className="w-5 h-5 text-[#EA580C]" />
+                <span className={`text-xs font-extrabold text-[#0B2C52] ${isHi ? 'font-devanagari' : ''}`}>
+                  {bi('For Partnership / Collaboration', 'साझेदारी / सहयोग के लिए')}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleQuickCategorySelect('Partnership / CSR')}
+                className={`inline-flex items-center gap-1.5 rounded-lg border border-orange-300 bg-orange-50/70 hover:bg-[#F26522] hover:text-white px-4 py-1.5 text-xs font-extrabold text-[#C2410C] transition ${
+                  isHi ? 'font-devanagari' : ''
+                }`}
+              >
+                <Mail className="w-3.5 h-3.5" />
+                {bi('Email Us Now', 'ईमेल भेजें')}
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* 3. MAIN 2-COLUMN WORKSPACE: CONTACT FORM (LEFT 6) + LOCATION MAP & QUICK CATEGORIES (RIGHT 6) */}
+        <section className="mx-auto max-w-[1360px] px-4 pb-5 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            {/* LEFT 6 COLS: CONTACT FORM */}
+            <div
+              id="contact-form"
+              ref={formRef}
+              className="lg:col-span-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm flex flex-col justify-between scroll-mt-24"
+            >
+              <div>
+                <div className="flex items-center gap-2.5 mb-1">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F26522] text-white shrink-0">
+                    <Mail className="w-4 h-4" />
+                  </span>
+                  <h2 className={`text-lg font-black text-[#0B2C52] ${isHi ? 'font-devanagari' : ''}`}>
+                    {bi('Contact Form', 'संपर्क फॉर्म')}
+                  </h2>
+                </div>
+                <p className={`text-xs text-slate-600 mb-4 ${isHi ? 'font-devanagari' : ''}`}>
+                  {bi(
+                    'Write to us and our team will get back to you soon.',
+                    'हमें लिखें और हमारी टीम शीघ्र ही आपसे संपर्क करेगी।'
+                  )}
+                </p>
+
+                {ticketId && (
+                  <div
+                    role="status"
+                    className="mb-4 flex items-start gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900"
+                  >
+                    <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+                    <p className={isHi ? 'font-devanagari' : ''}>
+                      <strong>
+                        {bi('Message sent successfully!', 'आपका संदेश सफलतापूर्वक भेज दिया गया!')}
+                      </strong>{' '}
+                      <span>
+                        {bi('Reference Ticket ID:', 'संदर्भ टिकट आईडी:')}{' '}
+                        <b className="font-mono">{ticketId}</b>
+                      </span>
+                    </p>
+                  </div>
+                )}
+
+                <form onSubmit={handleSubmit} className="space-y-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label
+                        htmlFor="contact-fullName"
+                        className={`block text-[11.5px] font-bold text-[#0B2C52] mb-1 ${
+                          isHi ? 'font-devanagari' : ''
+                        }`}
+                      >
+                        {bi('Full Name', 'पूरा नाम')} <span className="text-rose-600">*</span>
+                      </label>
+                      <div className="flex items-center rounded-md border border-slate-300 px-2.5 py-2 focus-within:border-[#0B2C52]">
+                        <User className="w-3.5 h-3.5 text-slate-400 mr-2 shrink-0" />
+                        <input
+                          id="contact-fullName"
+                          name="fullName"
+                          type="text"
+                          required
+                          value={form.fullName}
+                          onChange={handleFieldChange}
+                          placeholder={bi('Enter your full name', 'अपना पूरा नाम लिखें')}
+                          className={`w-full text-xs text-slate-800 outline-none ${
+                            isHi ? 'font-devanagari' : ''
+                          }`}
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="contact-email"
+                        className={`block text-[11.5px] font-bold text-[#0B2C52] mb-1 ${
+                          isHi ? 'font-devanagari' : ''
+                        }`}
+                      >
+                        {bi('Email', 'ईमेल')} <span className="text-rose-600">*</span>
+                      </label>
+                      <div className="flex items-center rounded-md border border-slate-300 px-2.5 py-2 focus-within:border-[#0B2C52]">
+                        <Mail className="w-3.5 h-3.5 text-slate-400 mr-2 shrink-0" />
+                        <input
+                          id="contact-email"
+                          name="email"
+                          type="email"
+                          required
+                          value={form.email}
+                          onChange={handleFieldChange}
+                          placeholder={bi('Enter your email address', 'अपना ईमेल दर्ज करें')}
+                          className={`w-full text-xs text-slate-800 outline-none ${
+                            isHi ? 'font-devanagari' : ''
+                          }`}
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="contact-mobile"
+                        className={`block text-[11.5px] font-bold text-[#0B2C52] mb-1 ${
+                          isHi ? 'font-devanagari' : ''
+                        }`}
+                      >
+                        {bi('Mobile Number', 'मोबाइल नंबर')} <span className="text-rose-600">*</span>
+                      </label>
+                      <div className="flex items-center rounded-md border border-slate-300 px-2.5 py-2 focus-within:border-[#0B2C52]">
+                        <Phone className="w-3.5 h-3.5 text-slate-400 mr-2 shrink-0" />
+                        <input
+                          id="contact-mobile"
+                          name="mobile"
+                          type="tel"
+                          required
+                          pattern="[0-9]{10}"
+                          maxLength={10}
+                          value={form.mobile}
+                          onChange={handleFieldChange}
+                          placeholder={bi('Enter 10-digit mobile number', '10 अंकों का मोबाइल नंबर लिखें')}
+                          className={`w-full text-xs text-slate-800 outline-none ${
+                            isHi ? 'font-devanagari' : ''
+                          }`}
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="contact-subject"
+                        className={`block text-[11.5px] font-bold text-[#0B2C52] mb-1 ${
+                          isHi ? 'font-devanagari' : ''
+                        }`}
+                      >
+                        {bi('Subject', 'विषय')} <span className="text-rose-600">*</span>
+                      </label>
+                      <div className="flex items-center rounded-md border border-slate-300 px-2.5 py-2 focus-within:border-[#0B2C52]">
+                        <Tag className="w-3.5 h-3.5 text-slate-400 mr-2 shrink-0" />
+                        <select
+                          id="contact-subject"
+                          name="subject"
+                          required
+                          value={form.subject}
+                          onChange={handleFieldChange}
+                          className={`w-full bg-transparent text-xs text-slate-800 outline-none ${
+                            isHi ? 'font-devanagari' : ''
+                          }`}
+                        >
+                          <option value="">{bi('Select a subject', 'विषय चुनें')}</option>
+                          {SUBJECT_OPTIONS.map((opt) => (
+                            <option key={opt.value} value={opt.value}>
+                              {bi(opt.en, opt.hi)}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="contact-message"
+                      className={`block text-[11.5px] font-bold text-[#0B2C52] mb-1 ${
+                        isHi ? 'font-devanagari' : ''
+                      }`}
+                    >
+                      {bi('Message', 'संदेश')} <span className="text-rose-600">*</span>
+                    </label>
+                    <textarea
+                      id="contact-message"
+                      name="message"
+                      required
+                      rows={4}
+                      value={form.message}
+                      onChange={handleFieldChange}
+                      placeholder={bi(
+                        'Type your message, query or suggestion here...',
+                        'अपना संदेश, प्रश्न या सुझाव यहाँ लिखें...'
+                      )}
+                      className={`w-full rounded-md border border-slate-300 p-2.5 text-xs text-slate-800 outline-none focus:border-[#0B2C52] ${
+                        isHi ? 'font-devanagari' : ''
+                      }`}
+                    />
+                  </div>
+
+                  {/* Attachment + Security Captcha */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-2 hover:border-[#F26522] transition">
+                      <Paperclip className="w-4 h-4 text-[#0B2C52] shrink-0" />
+                      <div className="min-w-0">
+                        <p className={`text-[11px] font-bold text-[#0B2C52] ${isHi ? 'font-devanagari' : ''}`}>
+                          {attachedFileName || bi('Attach File', 'दस्तावेज़ संलग्न करें')}
+                        </p>
+                        <p className="text-[10px] text-slate-500">
+                          {bi('(PDF, DOC, JPG, PNG – Max 5 MB)', '(PDF, DOC, JPG, PNG – अधिकतम 5 MB)')}
+                        </p>
+                      </div>
+                      <input
+                        type="file"
+                        accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                        onChange={handleFileChange}
+                        className="sr-only"
+                      />
+                    </label>
+
+                    <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2">
+                      <label
+                        htmlFor="contact-captcha"
+                        className={`block text-[10.5px] font-bold text-[#0B2C52] mb-1 ${
+                          isHi ? 'font-devanagari' : ''
+                        }`}
+                      >
+                        <ShieldAlert className="inline w-3.5 h-3.5 text-[#16A34A] mr-1" />
+                        {bi('Security Code / Captcha', 'सुरक्षा कोड / कैप्चा')}{' '}
+                        <span className="text-rose-600">*</span>
+                      </label>
+                      <div className="flex items-center gap-2">
+                        <span className="select-none rounded border border-slate-300 bg-white px-2.5 py-1 font-mono text-xs font-black tracking-widest text-[#0B2C52]">
+                          {activeCaptcha}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={refreshCaptcha}
+                          aria-label={bi('Refresh security code', 'नया कोड प्राप्त करें')}
+                          className="p-1 text-slate-500 hover:text-[#F26522] transition"
+                        >
+                          <RotateCw className="w-3.5 h-3.5" />
+                        </button>
+                        <input
+                          id="contact-captcha"
+                          name="captchaInput"
+                          type="text"
+                          required
+                          maxLength={6}
+                          value={form.captchaInput}
+                          onChange={handleFieldChange}
+                          placeholder={bi('Enter code', 'कोड लिखें')}
+                          className={`min-w-0 flex-1 rounded border border-slate-300 bg-white px-2 py-1 text-xs uppercase outline-none focus:border-[#0B2C52] ${
+                            isHi ? 'font-devanagari' : ''
+                          }`}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {errorMsg && (
+                    <p
+                      role="alert"
+                      className={`rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 ${
+                        isHi ? 'font-devanagari' : ''
+                      }`}
+                    >
+                      {errorMsg}
+                    </p>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className={`w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#F26522] hover:bg-[#D95416] px-5 py-2.5 text-sm font-extrabold text-white shadow transition disabled:opacity-60 ${
+                      isHi ? 'font-devanagari' : ''
+                    }`}
+                  >
+                    <Send className="w-4 h-4" />
+                    {submitting
+                      ? bi('Sending...', 'भेजा जा रहा है...')
+                      : bi('Send Message', 'संदेश भेजें')}
+                  </button>
+                </form>
+              </div>
+            </div>
+
+            {/* RIGHT 6 COLS: LOCATION MAP + QUICK ENQUIRY CATEGORIES */}
+            <div className="lg:col-span-6 space-y-4 flex flex-col justify-between">
+              {/* Our Location Card */}
+              <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div className="flex items-center gap-2 mb-3">
+                  <MapPin className="w-4 h-4 text-[#7C3AED]" />
+                  <h2 className={`text-sm sm:text-base font-black text-[#0B2C52] ${isHi ? 'font-devanagari' : ''}`}>
+                    {bi('Our Location', 'हमारा स्थान')}
+                  </h2>
+                </div>
+
+                {/* Styled Chourai, Dist. Chhindwara Vector Map */}
+                <div
+                  className={`relative overflow-hidden rounded-lg border border-slate-200 bg-[#EBF3E8] transition-all ${
+                    mapExpanded ? 'h-72' : 'h-48'
+                  }`}
+                >
+                  <svg
+                    viewBox="0 0 600 260"
+                    style={{ transform: `scale(${mapZoom})`, transformOrigin: '55% 48%' }}
+                    className="h-full w-full transition-transform duration-200"
+                    role="img"
+                    aria-label={bi(
+                      'Map of Future Forge Chourai Chhindwara',
+                      'चौरई, जिला छिंदवाड़ा मानचित्र'
+                    )}
+                  >
+                    {/* Urban blocks & parks */}
+                    <rect width="600" height="260" fill="#EFF3F6" />
+                    <polygon points="30,10 155,10 155,95 30,95" fill="#DCEFD8" />
+                    <polygon points="210,12 370,12 365,98 215,98" fill="#E3F2E0" />
+                    <polygon points="395,20 550,20 545,140 390,140" fill="#DCEFD8" />
+                    <polygon points="20,175 180,175 180,250 20,250" fill="#E4F0DB" />
+                    {/* Secondary roads */}
+                    <path d="M0,105 L600,85" stroke="#FFFFFF" strokeWidth="9" />
+                    <path d="M180,0 L165,260" stroke="#FFFFFF" strokeWidth="9" />
+                    <path d="M380,0 L365,260" stroke="#FFFFFF" strokeWidth="8" />
+                    <path d="M275,0 L285,220" stroke="#FFFFFF" strokeWidth="6" />
+                    {/* Chand Road highway strip */}
+                    <path d="M0,158 C180,192 420,195 600,170" stroke="#FDE047" strokeWidth="14" fill="none" />
+                    <path d="M0,158 C180,192 420,195 600,170" stroke="#F59E0B" strokeWidth="2" fill="none" />
+
+                    {/* Area Labels */}
+                    <text x="105" y="54" fill="#334155" fontSize="14" fontWeight="700" textAnchor="middle">
+                      {bi('Ward 12, Chourai', 'वार्ड 12, चौरई')}
+                    </text>
+                    <text x="462" y="138" fill="#334155" fontSize="12.5" fontWeight="700" textAnchor="middle">
+                      {bi('Dist. Chhindwara', 'जिला छिंदवाड़ा')}
+                    </text>
+                    <text x="200" y="198" fill="#78350F" fontSize="11" fontWeight="700" textAnchor="middle">
+                      {bi('Chand Road (MP - 489115)', 'चाँद रोड (म.प्र. - 489115)')}
+                    </text>
+
+                    {/* Landmark Badge */}
+                    <g transform="translate(86, 122)">
+                      <circle cx="0" cy="8" r="10" fill="#1D4ED8" stroke="#FFFFFF" strokeWidth="2" />
+                      <text x="0" y="12" fill="#FFFFFF" fontSize="10" fontWeight="900" textAnchor="middle">H</text>
+                      <text x="16" y="6" fill="#0F172A" fontSize="11" fontWeight="700">
+                        {bi('Shriram Engineering', 'श्रीराम इंजीनियरिंग')}
+                      </text>
+                      <text x="16" y="19" fill="#475569" fontSize="10" fontWeight="600">
+                        {bi('(In Front Landmark)', '(सामने स्थित)')}
+                      </text>
+                    </g>
+
+                    {/* Crimson Head Office Pin */}
+                    <g transform="translate(285, 86)">
+                      <path
+                        d="M0,-22 C-9,-22 -16,-15 -16,-6 C-16,6 0,20 0,20 C0,20 16,6 16,-6 C16,-15 9,-22 0,-22 Z"
+                        fill="#DC2626"
+                        stroke="#FFFFFF"
+                        strokeWidth="2.5"
+                      />
+                      <circle cx="0" cy="-7" r="5" fill="#FFFFFF" />
+                      <rect x="20" y="-22" width="166" height="36" rx="6" fill="#B91C1C" />
+                      <text x="29" y="-6" fill="#FFFFFF" fontSize="11" fontWeight="800">
+                        {bi('Future Forge', 'फ्यूचर फोर्ज')}
+                      </text>
+                      <text x="29" y="8" fill="#FEE2E2" fontSize="9.5" fontWeight="600">
+                        {bi('(Head Office)', '(मुख्यालय)')}
+                      </text>
+                    </g>
+                  </svg>
+
+                  {/* Map Controls (+ / - / Expand) */}
+                  <button
+                    type="button"
+                    onClick={() => setMapExpanded((prev) => !prev)}
+                    aria-label={bi('Toggle map size', 'मानचित्र आकार बदलें')}
+                    className="absolute top-2.5 right-2.5 flex h-7 w-7 items-center justify-center rounded bg-white text-slate-700 shadow hover:text-[#F26522]"
+                  >
+                    <Maximize2 className="w-3.5 h-3.5" />
+                  </button>
+                  <div className="absolute bottom-2.5 right-2.5 flex flex-col overflow-hidden rounded border border-slate-200 bg-white shadow">
+                    <button
+                      type="button"
+                      onClick={() => setMapZoom((z) => Math.min(1.4, Number((z + 0.15).toFixed(2))))}
+                      aria-label={bi('Zoom in map', 'ज़ूम इन')}
+                      className="p-1.5 text-slate-700 hover:bg-slate-100 border-b border-slate-200"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMapZoom((z) => Math.max(0.85, Number((z - 0.15).toFixed(2))))}
+                      aria-label={bi('Zoom out map', 'ज़ूम आउट')}
+                      className="p-1.5 text-slate-700 hover:bg-slate-100"
+                    >
+                      <Minus className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="mt-2.5 flex items-center gap-2 text-xs">
+                  <MapPin className="w-4 h-4 text-[#2563EB] shrink-0" />
+                  <span className={`font-bold text-[#0B2C52] ${isHi ? 'font-devanagari' : ''}`}>
+                    {bi('Directions:', 'दिशा-निर्देश:')}
+                  </span>
+                  <a
+                    href="https://maps.google.com/?q=Ward+12+Chand+Road+Chourai+Chhindwara+Madhya+Pradesh+489115"
+                    target="_blank"
+                    rel="noreferrer"
+                    className={`inline-flex items-center gap-1 font-bold text-[#1D4ED8] hover:text-[#F26522] underline ${
+                      isHi ? 'font-devanagari' : ''
+                    }`}
+                  >
+                    {bi('Get Directions on Google Maps', 'Google Maps पर दिशा प्राप्त करें')}
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+              </div>
+
+              {/* Quick Enquiry Categories Card */}
+              <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div className="flex items-center gap-2 mb-3">
+                  <LayoutGrid className="w-4 h-4 text-[#7C3AED]" />
+                  <h2 className={`text-sm sm:text-base font-black text-[#0B2C52] ${isHi ? 'font-devanagari' : ''}`}>
+                    {bi('Quick Enquiry Categories', 'त्वरित पूछताछ श्रेणियाँ')}
+                  </h2>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                  {QUICK_ENQUIRY_CATS.map(({ value, en, hi, Icon, color, bg }) => {
+                    const active = form.subject === value;
+                    return (
+                      <button
+                        type="button"
+                        key={value}
+                        onClick={() => handleQuickCategorySelect(value)}
+                        className={`flex items-center gap-2 rounded-lg border px-2.5 py-2.5 text-left transition hover:-translate-y-0.5 hover:shadow-xs ${
+                          active
+                            ? 'border-[#F26522] bg-orange-50/40 ring-1 ring-[#F26522]'
+                            : 'border-slate-200 bg-[#F8FAFC] hover:border-[#F26522]'
+                        }`}
+                      >
+                        <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md ${bg}`}>
+                          <Icon className="w-4 h-4" style={{ color }} />
+                        </span>
+                        <span
+                          className={`text-[11px] font-extrabold leading-snug text-[#0B2C52] ${
+                            isHi ? 'font-devanagari' : ''
+                          }`}
+                        >
+                          {bi(en, hi)}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 4. BOTTOM COMMUNITY SUPPORT BANNER BAR */}
+        <section className="mx-auto max-w-[1360px] px-4 pb-6 sm:px-6 lg:px-8">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 rounded-xl border border-amber-200 bg-gradient-to-r from-[#FFF6EC] via-white to-[#FFF6EC] px-5 py-3.5 shadow-sm">
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-orange-100 text-[#16A34A]">
+                <Sprout className="w-5 h-5" />
+              </span>
+              <p className={`text-xs sm:text-sm font-black text-[#0B2C52] ${isHi ? 'font-devanagari' : ''}`}>
+                {bi(
+                  'Your support is a strong link towards creating positive change in society.',
+                  'आपका सहयोग, समाज में सकारात्मक बदलाव की एक मजबूत कड़ी है।'
+                )}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4 lg:gap-6">
+              <Link
+                href="/support-us"
+                className={`inline-flex items-center gap-2 text-xs font-extrabold text-[#0B2C52] hover:text-[#F26522] transition ${
+                  isHi ? 'font-devanagari' : ''
+                }`}
+              >
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-orange-50 text-[#F26522]">
+                  <Handshake className="w-4 h-4" />
+                </span>
+                {bi('Support Our Work', 'सहयोग करें')}
+              </Link>
+
+              <Link
+                href="/registration?type=Volunteer"
+                className={`inline-flex items-center gap-2 text-xs font-extrabold text-[#0B2C52] hover:text-[#F26522] transition ${
+                  isHi ? 'font-devanagari' : ''
+                }`}
+              >
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-amber-50 text-[#EA580C]">
+                  <UserPlus className="w-4 h-4" />
+                </span>
+                {bi('Become a Volunteer', 'स्वयंसेवक बनें')}
+              </Link>
+
+              <Link
+                href="/support-us?action=donate"
+                className={`inline-flex items-center gap-2 text-xs font-extrabold text-[#0B2C52] hover:text-[#F26522] transition ${
+                  isHi ? 'font-devanagari' : ''
+                }`}
+              >
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-rose-50 text-[#E11D48]">
+                  <Heart className="w-4 h-4" />
+                </span>
+                {bi('Donate Now', 'दान करें')}
+              </Link>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <HomeFooter />
+    </div>
+  );
+}

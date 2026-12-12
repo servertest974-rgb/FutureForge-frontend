@@ -1,0 +1,412 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #F4F7FA;
+    color: #0F172A;
+    font-family: var(--font-inter), var(--font-devanagari), system-ui, -apple-system, sans-serif;
+  }
+
+  html.dark body {
+    background-color: #0B1220;
+    color: #F1F5F9;
+  }
+}
+
+@layer components {
+  .founder-angled-card {
+    border-radius: 24px;
+  }
+
+  @media (min-width: 1024px) {
+    .founder-angled-card {
+      border-radius: 24px;
+      border-top-left-radius: 54px;
+      clip-path: url(#founderCardClip);
+      -webkit-clip-path: url(#founderCardClip);
+    }
+  }
+
+  .ff-tint-card {
+    background-color: var(--ff-card-tint, #FFFFFF);
+  }
+
+  .ff-about-cta-fade {
+    background: linear-gradient(
+      90deg,
+      #FFF8EB 0%,
+      #FFF8EB 28%,
+      rgba(255, 248, 235, 0.18) 46%,
+      rgba(255, 248, 235, 0.18) 58%,
+      #FFF8EB 76%,
+      #FFF8EB 100%
+    );
+  }
+
+  .ff-support-sunset-fade {
+    background: linear-gradient(
+      90deg,
+      rgba(255, 243, 223, 0.12) 0%,
+      rgba(255, 244, 225, 0.88) 32%,
+      rgba(255, 249, 240, 0.96) 68%,
+      rgba(255, 255, 255, 0.98) 100%
+    );
+  }
+}
+
+/* ==========================================================================
+   Site-Wide Dark Mode Theme Palette (activated via html.dark / ThemeContext)
+   ========================================================================== */
+
+html.dark .ff-logo-badge {
+  background-color: #FFFFFF !important;
+}
+
+html.dark .ff-tint-card {
+  background-color: #162338 !important;
+}
+
+html.dark .ff-about-cta-fade {
+  background: linear-gradient(
+    90deg,
+    #111C2E 0%,
+    #111C2E 28%,
+    rgba(17, 28, 46, 0.42) 46%,
+    rgba(17, 28, 46, 0.42) 58%,
+    #111C2E 76%,
+    #111C2E 100%
+  );
+}
+
+html.dark .ff-support-sunset-fade {
+  background: linear-gradient(
+    90deg,
+    rgba(17, 28, 46, 0.25) 0%,
+    rgba(17, 28, 46, 0.86) 32%,
+    rgba(17, 28, 46, 0.95) 68%,
+    rgba(17, 28, 46, 0.98) 100%
+  );
+}
+
+/* Primary Page & Card Surfaces */
+html.dark .bg-\[\#F4F7FA\],
+html.dark .bg-\[\#F8FAFC\],
+html.dark .bg-\[\#EEF2F6\] {
+  background-color: #0B1220;
+}
+
+html.dark .bg-white:not(.ff-logo-badge),
+html.dark .bg-\[\#FFFDF7\],
+html.dark .bg-\[\#FFFDF9\],
+html.dark .bg-\[\#FFFDF6\],
+html.dark .hover\:bg-white:hover:not(.ff-logo-badge) {
+  background-color: #111C2E;
+}
+
+html.dark .bg-white\/95,
+html.dark .bg-white\/90 {
+  background-color: rgba(17, 28, 46, 0.94);
+}
+
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/70,
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-50\/70:hover {
+  background-color: #162338;
+}
+
+html.dark .bg-slate-100,
+html.dark .hover\:bg-slate-100:hover {
+  background-color: #1E2D45;
+}
+
+html.dark .bg-slate-200,
+html.dark .bg-slate-300 {
+  background-color: #293A56;
+}
+
+/* Soft Pastel Accent Cards -> Rich Translucent / Slate Tints */
+html.dark .bg-orange-50,
+html.dark .bg-orange-50\/40,
+html.dark .bg-orange-50\/50,
+html.dark .bg-orange-50\/60,
+html.dark .bg-orange-50\/70,
+html.dark .bg-\[\#FFF7ED\],
+html.dark .bg-\[\#FFF8EE\],
+html.dark .bg-\[\#FFF3DF\],
+html.dark .bg-\[\#FFF8EB\] {
+  background-color: #1C2333;
+}
+
+html.dark .bg-amber-50,
+html.dark .bg-amber-50\/70,
+html.dark .bg-amber-50\/80,
+html.dark .bg-\[\#FFFBEB\],
+html.dark .bg-\[\#FFF9E6\],
+html.dark .bg-\[\#FEFCE8\] {
+  background-color: #1E2430;
+}
+
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-50\/50,
+html.dark .bg-emerald-50\/70,
+html.dark .bg-emerald-50\/85,
+html.dark .bg-green-50,
+html.dark .bg-\[\#ECFDF5\],
+html.dark .bg-\[\#F0FDF4\],
+html.dark .bg-\[\#EBF3E8\] {
+  background-color: #112628;
+}
+
+html.dark .bg-rose-50,
+html.dark .bg-rose-50\/70,
+html.dark .bg-pink-50,
+html.dark .bg-\[\#FDF2F8\] {
+  background-color: #26192B;
+}
+
+html.dark .bg-sky-50,
+html.dark .bg-blue-50,
+html.dark .bg-\[\#E1EFFB\],
+html.dark .bg-\[\#EFF6FF\],
+html.dark .bg-\[\#E8F1F8\] {
+  background-color: #14243D;
+}
+
+html.dark .bg-purple-50,
+html.dark .bg-violet-50,
+html.dark .bg-\[\#F5F3FF\] {
+  background-color: #1E1D3B;
+}
+
+html.dark .bg-emerald-100 {
+  background-color: rgba(22, 163, 74, 0.22);
+}
+
+html.dark .bg-orange-100,
+html.dark .bg-amber-100 {
+  background-color: rgba(245, 158, 11, 0.22);
+}
+
+/* Tailwind Gradient Stops for Light Cards & Hero Fades */
+html.dark .from-white {
+  --tw-gradient-from: #111C2E var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(17 28 46 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+
+html.dark .via-white:not(.ff-tricolor-stripe) {
+  --tw-gradient-to: rgb(17 28 46 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), #111C2E var(--tw-gradient-via-position), var(--tw-gradient-to);
+}
+
+html.dark .via-white\/75 {
+  --tw-gradient-to: rgb(17 28 46 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), rgb(17 28 46 / 0.78) var(--tw-gradient-via-position), var(--tw-gradient-to);
+}
+
+html.dark .via-white\/45 {
+  --tw-gradient-to: rgb(17 28 46 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), rgb(17 28 46 / 0.48) var(--tw-gradient-via-position), var(--tw-gradient-to);
+}
+
+html.dark .to-white,
+html.dark .to-\[\#FFFFFF\] {
+  --tw-gradient-to: #111C2E var(--tw-gradient-to-position);
+}
+
+html.dark .from-\[\#EDF6FF\],
+html.dark .from-\[\#DBEAFE\],
+html.dark .from-\[\#EFF6FF\],
+html.dark .from-\[\#F4F9FF\],
+html.dark .from-\[\#F9FCFF\] {
+  --tw-gradient-from: #15253E var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(21 37 62 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+
+html.dark .from-\[\#FFF5EB\],
+html.dark .from-\[\#FFF9ED\],
+html.dark .from-\[\#FFF6EC\],
+html.dark .from-\[\#FFF6EB\],
+html.dark .from-\[\#FFF8EB\],
+html.dark .from-\[\#FFFDF7\],
+html.dark .from-\[\#FFFBEB\] {
+  --tw-gradient-from: #1C2434 var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(28 36 52 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+
+html.dark .from-\[\#DCFCE7\],
+html.dark .from-\[\#ECFDF5\],
+html.dark .from-\[\#F0FDF4\],
+html.dark .from-\[\#F6FEF9\] {
+  --tw-gradient-from: #12282B var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(18 40 43 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+
+html.dark .from-\[\#FCE7F3\] {
+  --tw-gradient-from: #27192D var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(39 25 45 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+
+html.dark .via-\[\#F6FAFF\],
+html.dark .via-\[\#EFF6FF\],
+html.dark .via-\[\#F8FBFF\],
+html.dark .via-\[\#FFF9F2\],
+html.dark .via-\[\#FFF7E6\],
+html.dark .via-\[\#FEF3C7\],
+html.dark .via-\[\#ECFDF5\],
+html.dark .via-\[\#F6FEF9\],
+html.dark .via-\[\#FDF2F8\] {
+  --tw-gradient-to: rgb(17 28 46 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), #162338 var(--tw-gradient-via-position), var(--tw-gradient-to);
+}
+
+html.dark .to-\[\#EFF6FF\],
+html.dark .to-\[\#FFF6EC\],
+html.dark .to-\[\#FEF3C7\],
+html.dark .to-amber-50\/40 {
+  --tw-gradient-to: #162338 var(--tw-gradient-to-position);
+}
+
+/* Text Ink Contrast */
+html.dark .text-\[\#0B2C52\],
+html.dark .text-\[\#0F3D6E\],
+html.dark .text-slate-900,
+html.dark .text-slate-800 {
+  color: #F1F5F9;
+}
+
+html.dark .hover\:text-\[\#0B2C52\]:hover {
+  color: #FFFFFF;
+}
+
+html.dark .from-\[\#FACC15\] .text-\[\#0B2C52\],
+html.dark .from-\[\#FACC15\].text-\[\#0B2C52\],
+html.dark .ff-logo-badge .text-\[\#0B2C52\] {
+  color: #0B2C52;
+}
+
+html.dark .text-slate-700 {
+  color: #CBD5E1;
+}
+
+html.dark .text-slate-600,
+html.dark .text-slate-500,
+html.dark .text-slate-400 {
+  color: #94A3B8;
+}
+
+html.dark .text-\[\#B91C1C\] {
+  color: #FCA5A5;
+}
+
+html.dark .text-emerald-700,
+html.dark .text-emerald-800,
+html.dark .text-emerald-900,
+html.dark .text-\[\#15803D\],
+html.dark .text-\[\#16A34A\] {
+  color: #4ADE80;
+}
+
+html.dark .text-rose-700,
+html.dark .text-rose-800,
+html.dark .text-\[\#DC2626\] {
+  color: #FDA4AF;
+}
+
+html.dark .text-amber-700,
+html.dark .text-amber-800,
+html.dark .text-amber-900,
+html.dark .text-\[\#D97706\] {
+  color: #FCD34D;
+}
+
+html.dark .text-sky-700,
+html.dark .text-\[\#0284C7\] {
+  color: #38BDF8;
+}
+
+html.dark .text-blue-700,
+html.dark .text-\[\#1D4ED8\],
+html.dark .text-\[\#2563EB\] {
+  color: #60A5FA;
+}
+
+html.dark .text-\[\#6D28D9\],
+html.dark .text-\[\#7C3AED\] {
+  color: #C4B5FD;
+}
+
+html.dark .text-\[\#EA580C\],
+html.dark .text-\[\#C2410C\] {
+  color: #FB923C;
+}
+
+html.dark .fill-slate-500 {
+  fill: #94A3B8;
+}
+
+/* Borders & Dividers */
+html.dark .border-slate-100,
+html.dark .border-slate-200,
+html.dark .border-slate-200\/80,
+html.dark .border-slate-200\/90,
+html.dark .border-slate-300,
+html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #25354E;
+}
+
+html.dark .border-\[\#0B2C52\] {
+  border-color: #38BDF8;
+}
+
+html.dark .border-amber-200,
+html.dark .border-amber-300,
+html.dark .border-orange-200,
+html.dark .border-orange-200\/80,
+html.dark .border-orange-300,
+html.dark .border-blue-200,
+html.dark .border-pink-200,
+html.dark .border-sky-200,
+html.dark .border-sky-200\/80,
+html.dark .border-emerald-200,
+html.dark .border-rose-200,
+html.dark .border-yellow-200\/80 {
+  border-color: rgba(148, 163, 184, 0.28);
+}
+
+/* Form Controls */
+html.dark input:not([type='checkbox']):not([type='radio']),
+html.dark select,
+html.dark textarea {
+  background-color: #0F172A;
+  color: #F1F5F9;
+  border-color: #334155;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #64748B;
+}
+
+/* Chart SVG Helpers */
+html.dark .ff-chart-grid {
+  stroke: #25354E;
+}
+
+html.dark .ff-chart-point {
+  stroke: #111C2E;
+}

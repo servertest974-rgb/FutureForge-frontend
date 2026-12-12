@@ -1,0 +1,1493 @@
+'use client';
+
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  ArrowRight,
+  BarChart3,
+  Briefcase,
+  Building2,
+  Check,
+  CheckCircle2,
+  ChevronRight,
+  ClipboardList,
+  GraduationCap,
+  Handshake,
+  Headphones,
+  HeartHandshake,
+  Home as HomeIcon,
+  Info,
+  Mail,
+  MessageCircle,
+  Phone,
+  RotateCcw,
+  Send,
+  Settings,
+  ShieldCheck,
+  User,
+  UserCheck,
+  Users,
+  X,
+} from 'lucide-react';
+import { useLanguage } from '@/context/LanguageContext';
+import HomeNavbar from '@/components/HomeNavbar';
+import HomeFooter from '@/components/HomeFooter';
+
+const API_BASE = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') || 'http://localhost:5000';
+
+const TOP_REGISTRATION_OPTIONS = [
+  {
+    value: 'Member Registration',
+    queryKey: 'Member',
+    en: 'Member Registration',
+    hi: 'सदस्य पंजीकरण',
+    icon: Users,
+    color: '#F26522',
+    tint: '#FFF7ED',
+  },
+  {
+    value: 'Student Registration',
+    queryKey: 'Student',
+    en: 'Student Registration',
+    hi: 'छात्र पंजीकरण',
+    icon: GraduationCap,
+    color: '#6D28D9',
+    tint: '#F5F3FF',
+  },
+  {
+    value: 'Job Seeker Registration',
+    queryKey: 'Job Seeker',
+    en: 'Job Seeker Registration',
+    hi: 'रोजगार अभ्यर्थी पंजीकरण',
+    icon: Briefcase,
+    color: '#D97706',
+    tint: '#FFFBEB',
+  },
+  {
+    value: 'Employer Registration',
+    queryKey: 'Employer',
+    en: 'Employer Registration',
+    hi: 'नियोक्ता पंजीकरण',
+    icon: Building2,
+    color: '#2563EB',
+    tint: '#EFF6FF',
+  },
+  {
+    value: 'Skill Development Registration',
+    queryKey: 'Skill Development',
+    en: 'Skill Development Registration',
+    hi: 'कौशल विकास पंजीकरण',
+    icon: Settings,
+    color: '#16A34A',
+    tint: '#F0FDF4',
+  },
+  {
+    value: 'Women Empowerment Registration',
+    queryKey: 'Women Empowerment',
+    en: 'Women Empowerment Registration',
+    hi: 'महिला सशक्तिकरण पंजीकरण',
+    icon: User,
+    color: '#DB2777',
+    tint: '#FDF2F8',
+  },
+];
+
+const BOTTOM_REGISTRATION_OPTIONS = [
+  {
+    value: 'Volunteer Registration',
+    queryKey: 'Volunteer',
+    en: 'Volunteer Registration',
+    hi: 'स्वयंसेवक पंजीकरण',
+    icon: HeartHandshake,
+    color: '#7C3AED',
+    tint: '#F5F3FF',
+  },
+  {
+    value: 'Village Representative Registration',
+    queryKey: 'Village Representative',
+    en: 'Village Representative Registration',
+    hi: 'ग्राम प्रतिनिधि पंजीकरण',
+    icon: HomeIcon,
+    color: '#15803D',
+    tint: '#F0FDF4',
+  },
+  {
+    value: 'Mentor Registration',
+    queryKey: 'Mentor',
+    en: 'Mentor Registration',
+    hi: 'मार्गदर्शक (मेंटर) पंजीकरण',
+    icon: UserCheck,
+    color: '#EA580C',
+    tint: '#FFF7ED',
+  },
+  {
+    value: 'Partnership Registration',
+    queryKey: 'Partnership',
+    en: 'Partnership Registration',
+    hi: 'साझेदारी (पार्टनरशिप) पंजीकरण',
+    icon: Handshake,
+    color: '#15803D',
+    tint: '#F0FDF4',
+  },
+  {
+    value: 'Newsletter Subscription',
+    queryKey: 'Newsletter',
+    en: 'Newsletter Subscription',
+    hi: 'न्यूज़लेटर सदस्यता',
+    icon: Mail,
+    color: '#0284C7',
+    tint: '#F0F9FF',
+  },
+];
+
+const ALL_REGISTRATION_OPTIONS = [...TOP_REGISTRATION_OPTIONS, ...BOTTOM_REGISTRATION_OPTIONS];
+
+const INTERESTS = [
+  { en: 'Education', hi: 'शिक्षा' },
+  { en: 'Employment', hi: 'रोजगार' },
+  { en: 'Skill Development', hi: 'कौशल विकास' },
+  { en: 'Women Empowerment', hi: 'महिला सशक्तिकरण' },
+  { en: 'Entrepreneurship', hi: 'उद्यमिता' },
+  { en: 'Volunteering', hi: 'स्वयंसेवा' },
+  { en: 'Rural Development', hi: 'ग्रामीण विकास' },
+  { en: 'Other', hi: 'अन्य' },
+];
+
+const QUALIFICATIONS = [
+  { value: 'Below 10th', en: 'Below 10th', hi: '10वीं से कम' },
+  { value: '10th Pass', en: '10th Pass', hi: '10वीं उत्तीर्ण' },
+  { value: '12th Pass', en: '12th Pass', hi: '12वीं उत्तीर्ण' },
+  { value: 'ITI / Diploma', en: 'ITI / Diploma', hi: 'आईटीआई / डिप्लोमा' },
+  { value: 'Graduate', en: 'Graduate', hi: 'स्नातक' },
+  { value: 'Postgraduate', en: 'Postgraduate', hi: 'परास्नातक' },
+  { value: 'Other', en: 'Other', hi: 'अन्य' },
+];
+
+const STATES = [
+  { value: 'Andhra Pradesh', en: 'Andhra Pradesh', hi: 'आंध्र प्रदेश' },
+  { value: 'Arunachal Pradesh', en: 'Arunachal Pradesh', hi: 'अरुणाचल प्रदेश' },
+  { value: 'Assam', en: 'Assam', hi: 'असम' },
+  { value: 'Bihar', en: 'Bihar', hi: 'बिहार' },
+  { value: 'Chhattisgarh', en: 'Chhattisgarh', hi: 'छत्तीसगढ़' },
+  { value: 'Delhi', en: 'Delhi', hi: 'दिल्ली' },
+  { value: 'Goa', en: 'Goa', hi: 'गोवा' },
+  { value: 'Gujarat', en: 'Gujarat', hi: 'गुजरात' },
+  { value: 'Haryana', en: 'Haryana', hi: 'हरियाणा' },
+  { value: 'Himachal Pradesh', en: 'Himachal Pradesh', hi: 'हिमाचल प्रदेश' },
+  { value: 'Jammu and Kashmir', en: 'Jammu and Kashmir', hi: 'जम्मू और कश्मीर' },
+  { value: 'Jharkhand', en: 'Jharkhand', hi: 'झारखंड' },
+  { value: 'Karnataka', en: 'Karnataka', hi: 'कर्नाटक' },
+  { value: 'Kerala', en: 'Kerala', hi: 'केरल' },
+  { value: 'Ladakh', en: 'Ladakh', hi: 'लद्दाख' },
+  { value: 'Madhya Pradesh', en: 'Madhya Pradesh', hi: 'मध्य प्रदेश' },
+  { value: 'Maharashtra', en: 'Maharashtra', hi: 'महाराष्ट्र' },
+  { value: 'Manipur', en: 'Manipur', hi: 'मणिपुर' },
+  { value: 'Meghalaya', en: 'Meghalaya', hi: 'मेघालय' },
+  { value: 'Mizoram', en: 'Mizoram', hi: 'मिज़ोरम' },
+  { value: 'Nagaland', en: 'Nagaland', hi: 'नागालैंड' },
+  { value: 'Odisha', en: 'Odisha', hi: 'ओडिशा' },
+  { value: 'Puducherry', en: 'Puducherry', hi: 'पुदुचेरी' },
+  { value: 'Punjab', en: 'Punjab', hi: 'पंजाब' },
+  { value: 'Rajasthan', en: 'Rajasthan', hi: 'राजस्थान' },
+  { value: 'Sikkim', en: 'Sikkim', hi: 'सिक्किम' },
+  { value: 'Tamil Nadu', en: 'Tamil Nadu', hi: 'तमिलनाडु' },
+  { value: 'Telangana', en: 'Telangana', hi: 'तेलंगाना' },
+  { value: 'Tripura', en: 'Tripura', hi: 'त्रिपुरा' },
+  { value: 'Uttar Pradesh', en: 'Uttar Pradesh', hi: 'उत्तर प्रदेश' },
+  { value: 'Uttarakhand', en: 'Uttarakhand', hi: 'उत्तराखंड' },
+  { value: 'West Bengal', en: 'West Bengal', hi: 'पश्चिम बंगाल' },
+];
+
+const INITIAL_FORM = {
+  category: 'Volunteer Registration',
+  fullName: '',
+  gender: '',
+  dateOfBirth: '',
+  mobile: '',
+  email: '',
+  state: '',
+  district: '',
+  cityBlock: '',
+  qualification: '',
+  areasOfInterest: [],
+  agreedToTerms: false,
+};
+
+function FieldLabel({ label, required = false, htmlFor, isHi }) {
+  return (
+    <label
+      htmlFor={htmlFor}
+      className={`mb-1.5 block text-[12px] font-bold leading-tight text-[#0B2C52] ${
+        isHi ? 'font-devanagari' : ''
+      }`}
+    >
+      <span>{label}</span>
+      {required && (
+        <span className="ml-1 text-rose-600" aria-hidden="true">
+          *
+        </span>
+      )}
+    </label>
+  );
+}
+
+const controlClass =
+  'w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#0B2C52] focus:ring-2 focus:ring-[#0B2C52]/15';
+
+function ClipboardIllustration() {
+  return (
+    <svg
+      viewBox="0 0 130 96"
+      className="h-20 w-28 shrink-0 hidden sm:block"
+      aria-hidden="true"
+    >
+      {/* Orange watercolor brush stroke behind clipboard */}
+      <path
+        d="M8,62 C18,38 58,28 118,35 C126,38 128,58 114,68 C78,80 28,84 10,72 Z"
+        fill="#FDBA74"
+        opacity="0.7"
+      />
+      <path
+        d="M14,66 C34,50 84,42 122,49 C125,53 116,71 92,76 C52,82 22,82 14,66 Z"
+        fill="#FB923C"
+        opacity="0.45"
+      />
+      {/* Tilted clipboard */}
+      <g transform="translate(36 8) rotate(-8)">
+        <rect x="0" y="6" width="54" height="70" rx="6" fill="#0B2C52" />
+        <rect x="4" y="11" width="46" height="60" rx="3" fill="#FFFFFF" />
+        <rect x="17" y="1" width="20" height="10" rx="3" fill="#64748B" />
+        <circle cx="27" cy="4.5" r="2" fill="#E2E8F0" />
+        {/* Checklist lines & green ticks */}
+        <path d="M10,24 L13,27 L18,21" fill="none" stroke="#16A34A" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        <rect x="22" y="22.5" width="22" height="3" rx="1.5" fill="#94A3B8" />
+        <path d="M10,37 L13,40 L18,34" fill="none" stroke="#16A34A" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        <rect x="22" y="35.5" width="22" height="3" rx="1.5" fill="#94A3B8" />
+        <path d="M10,50 L13,53 L18,47" fill="none" stroke="#16A34A" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        <rect x="22" y="48.5" width="18" height="3" rx="1.5" fill="#94A3B8" />
+        <rect x="10" y="60" width="28" height="3" rx="1.5" fill="#CBD5E1" />
+      </g>
+      {/* Angled navy & gold pen */}
+      <g transform="translate(98 16) rotate(28)">
+        <rect x="0" y="0" width="9" height="48" rx="3" fill="#1E3A8A" />
+        <rect x="0" y="10" width="9" height="4" fill="#FACC15" />
+        <polygon points="0,48 9,48 4.5,60" fill="#E2E8F0" />
+        <polygon points="3,56 6,56 4.5,60" fill="#0F172A" />
+      </g>
+    </svg>
+  );
+}
+
+export default function RegistrationPage() {
+  const { lang, bi } = useLanguage();
+  const isHi = lang === 'hi';
+  const formSectionRef = useRef(null);
+
+  const [form, setForm] = useState(INITIAL_FORM);
+  const [submitting, setSubmitting] = useState(false);
+  const [registrationId, setRegistrationId] = useState('');
+  const [registeredVolunteer, setRegisteredVolunteer] = useState(null);
+  const [error, setError] = useState('');
+  const [policyModal, setPolicyModal] = useState(null);
+  const [supportOpen, setSupportOpen] = useState(false);
+
+  const [lookupOpen, setLookupOpen] = useState(false);
+  const [lookupId, setLookupId] = useState('');
+  const [lookupMobile, setLookupMobile] = useState('');
+  const [lookupLoading, setLookupLoading] = useState(false);
+  const [lookupResult, setLookupResult] = useState(null);
+  const [lookupErr, setLookupErr] = useState('');
+
+  // Sync optional ?type= query param from Home/Footer links
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const typeParam = params.get('type');
+    if (!typeParam) return;
+    const match = ALL_REGISTRATION_OPTIONS.find(
+      (opt) =>
+        opt.queryKey.toLowerCase() === typeParam.toLowerCase() ||
+        opt.value.toLowerCase() === typeParam.toLowerCase()
+    );
+    if (match) {
+      setForm((prev) => ({ ...prev, category: match.value }));
+    }
+  }, []);
+
+  const updateField = (event) => {
+    const { name, value, checked, type } = event.target;
+    const nextValue =
+      name === 'mobile'
+        ? String(value || '').replace(/\D/g, '').slice(0, 10)
+        : type === 'checkbox'
+        ? checked
+        : value;
+    setForm((current) => ({
+      ...current,
+      [name]: nextValue,
+    }));
+  };
+
+  const handleSelectOption = (optionValue) => {
+    setForm((current) => ({ ...current, category: optionValue }));
+    setRegistrationId('');
+    setRegisteredVolunteer(null);
+    setError('');
+    if (formSectionRef.current) {
+      formSectionRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const toggleInterest = (interest) => {
+    setForm((current) => ({
+      ...current,
+      areasOfInterest: current.areasOfInterest.includes(interest)
+        ? current.areasOfInterest.filter((item) => item !== interest)
+        : [...current.areasOfInterest, interest],
+    }));
+  };
+
+  const resetForm = () => {
+    setForm(INITIAL_FORM);
+    setRegistrationId('');
+    setRegisteredVolunteer(null);
+    setError('');
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setError('');
+    setRegistrationId('');
+    setRegisteredVolunteer(null);
+
+    if (form.category !== 'Volunteer Registration') {
+      setError(
+        bi(
+          'Online registration is currently active for Volunteer Registration only. Please select Volunteer Registration to continue.',
+          'वर्तमान में ऑनलाइन पंजीकरण केवल स्वयंसेवक पंजीकरण के लिए सक्रिय है। कृपया आगे बढ़ने के लिए स्वयंसेवक पंजीकरण चुनें।'
+        )
+      );
+      return;
+    }
+
+    if (!form.state || !form.district.trim() || !form.cityBlock.trim()) {
+      setError(
+        bi(
+          'Please fill in State, District, and City / Block.',
+          'कृपया राज्य, जिला और शहर / ब्लॉक भरें।'
+        )
+      );
+      return;
+    }
+
+    if (!form.areasOfInterest || form.areasOfInterest.length === 0) {
+      setError(
+        bi(
+          'Please select at least one Area of Interest.',
+          'कृपया कम से कम एक रुचि क्षेत्र चुनें।'
+        )
+      );
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const response = await fetch(`${API_BASE}/api/volunteers`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        if (response.status === 409 && result.volunteerId) {
+          setLookupId(result.volunteerId);
+          setLookupMobile(form.mobile);
+          throw new Error(
+            bi(
+              `This mobile number is already registered for Volunteer ID ${result.volunteerId} (Status: ${result.status || 'Pending'}).`,
+              `यह मोबाइल नंबर पहले से स्वयंसेवक आईडी ${result.volunteerId} के लिए पंजीकृत है (स्थिति: ${result.status || 'Pending'})।`
+            )
+          );
+        }
+        throw new Error(
+          result.message || bi('Volunteer registration could not be completed.', 'स्वयंसेवक पंजीकरण पूरा नहीं हो सका।')
+        );
+      }
+
+      setRegistrationId(result.volunteerId || result.registrationId);
+      setRegisteredVolunteer(result.volunteer || null);
+      setLookupId(result.volunteerId || result.registrationId || '');
+      setLookupMobile(form.mobile);
+      setForm(INITIAL_FORM);
+    } catch (submitError) {
+      setError(
+        submitError.message ||
+          bi('Unable to submit right now. Please try again.', 'अभी सबमिट नहीं हो सका। कृपया फिर प्रयास करें।')
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleVolunteerLookup = async (e) => {
+    e.preventDefault();
+    setLookupErr('');
+    setLookupResult(null);
+    setLookupLoading(true);
+    try {
+      const params = new URLSearchParams({
+        volunteerId: lookupId.trim().toUpperCase(),
+        mobile: lookupMobile.replace(/\D/g, '').slice(-10),
+      });
+      const res = await fetch(`${API_BASE}/api/volunteers/lookup?${params.toString()}`);
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || bi('No matching volunteer record found.', 'कोई मिलान रिकॉर्ड नहीं मिला।'));
+      }
+      setLookupResult(data.volunteer);
+    } catch (err) {
+      setLookupErr(err.message || bi('Unable to verify status right now.', 'अभी स्थिति की जाँच संभव नहीं है।'));
+    } finally {
+      setLookupLoading(false);
+    }
+  };
+
+  const renderOptionCard = (option) => {
+    const Icon = option.icon;
+    const selected = form.category === option.value;
+    return (
+      <button
+        type="button"
+        key={option.value}
+        aria-pressed={selected}
+        onClick={() => handleSelectOption(option.value)}
+        className={`ff-tint-card group relative flex min-h-[112px] flex-col items-center justify-center rounded-xl border px-3 py-3 text-center shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${
+          selected ? 'border-[#F26522] ring-2 ring-[#F26522]/30 shadow-md' : 'border-slate-200'
+        }`}
+        style={{ '--ff-card-tint': option.tint }}
+      >
+        {option.value === 'Volunteer Registration' && (
+          <span
+            className={`absolute top-2 right-2 rounded-full bg-emerald-600 px-2 py-0.5 text-[9.5px] font-extrabold text-white shadow-xs ${
+              isHi ? 'font-devanagari' : ''
+            }`}
+          >
+            {bi('Active', 'सक्रिय')}
+          </span>
+        )}
+        <div
+          className="mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-xs"
+          style={{ border: `1.5px solid ${option.color}25` }}
+        >
+          <Icon className="h-6 w-6" strokeWidth={2.2} style={{ color: option.color }} />
+        </div>
+        <span
+          className={`text-[12.5px] font-extrabold leading-snug text-[#0B2C52] pr-4 ${
+            isHi ? 'font-devanagari' : ''
+          }`}
+        >
+          {bi(option.en, option.hi)}
+        </span>
+        <span
+          className="absolute bottom-2.5 right-2.5 flex h-5 w-5 items-center justify-center rounded-full text-white transition-transform group-hover:translate-x-0.5"
+          style={{ backgroundColor: option.color }}
+        >
+          <ArrowRight className="h-3 w-3" />
+        </span>
+      </button>
+    );
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F4F7FA]">
+      <HomeNavbar />
+
+      <main>
+        {/* 1. HERO BANNER — Clean Group Photo with Left Dark Navy Wash & Right Curved Checklist Card */}
+        <section className="relative mx-auto max-w-[1360px] overflow-hidden bg-[#0B2C52] text-white">
+          <div
+            className="absolute inset-0 lg:left-[31%] lg:right-[14%]"
+            style={{
+              maskImage: 'linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.55) 8%, #000000 18%, #000000 100%)',
+              WebkitMaskImage:
+                'linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.55) 8%, #000000 18%, #000000 100%)',
+            }}
+          >
+            <img
+              src="/assets/hero-youth.png"
+              alt={bi('Future Forge Community Youth and Citizens', 'फ्यूचर फोर्ज समुदाय के युवा और नागरिक')}
+              className="h-full w-full object-cover object-[center_18%]"
+            />
+          </div>
+          <div
+            className="lg:hidden absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(90deg, rgba(8,36,70,0.92) 0%, rgba(11,44,82,0.72) 55%, rgba(11,44,82,0.28) 100%)',
+            }}
+          />
+
+          <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between min-h-[245px]">
+            {/* Left Heading & Saffron Brush Bar */}
+            <div className="max-w-[540px] px-5 py-7 sm:px-8 lg:pl-10 lg:pr-4 z-10">
+              <h1
+                className={`text-3xl sm:text-4xl lg:text-[42px] font-black leading-tight text-white drop-shadow ${
+                  isHi ? 'font-devanagari' : ''
+                }`}
+              >
+                {bi('Registration', 'पंजीकरण')}
+              </h1>
+              <p
+                className={`mt-2.5 text-sm sm:text-[15px] font-semibold leading-relaxed text-slate-100 max-w-[470px] ${
+                  isHi ? 'font-devanagari' : ''
+                }`}
+              >
+                {bi(
+                  'Join Future Forge and become part of a transformative initiative in education, skills, employment, entrepreneurship and social development.',
+                  'फ्यूचर फोर्ज के साथ जुड़ें और शिक्षा, कौशल, रोज़गार, उद्यमिता और सामाजिक विकास की परिवर्तनकारी पहल का हिस्सा बनें।'
+                )}
+              </p>
+
+              {/* Ragged Saffron Brush CTA Strip */}
+              <div className="mt-4 inline-flex items-center rounded-md bg-gradient-to-r from-[#E65100] via-[#F26522] to-[#FB8C00] px-4 py-2 shadow-lg -rotate-[0.7deg] border border-orange-300/40">
+                <span
+                  className={`text-xs sm:text-[13.5px] font-extrabold tracking-wide text-white ${
+                    isHi ? 'font-devanagari' : ''
+                  }`}
+                >
+                  {bi(
+                    'Register • Connect • Learn • Work • Serve',
+                    'पंजीकरण करें • जुड़ें • सीखें • काम करें • समाज के लिए योगदान दें'
+                  )}
+                </span>
+              </div>
+            </div>
+
+            {/* Right Curved White Checklist Card */}
+            <div className="hidden lg:flex relative z-10 self-stretch items-center">
+              <div className="relative bg-white/95 text-[#0B2C52] pl-9 pr-7 py-5 rounded-l-[52px] shadow-2xl border-l-4 border-t border-b border-[#53A548] min-w-[275px]">
+                {/* Green decorative edge stripe */}
+                <div className="ff-tricolor-stripe absolute right-0 top-0 bottom-0 w-2 bg-gradient-to-b from-[#F26522] via-white to-[#16A34A]" />
+                <ul className="space-y-3">
+                  {[
+                    { en: 'Opportunity for All', hi: 'सभी के लिए अवसर' },
+                    { en: 'Skills & Employment', hi: 'कौशल और रोजगार' },
+                    { en: 'Social Empowerment', hi: 'सामाजिक सशक्तिकरण' },
+                    { en: 'Volunteering & Leadership', hi: 'स्वयंसेवा और नेतृत्व' },
+                  ].map((item) => (
+                    <li key={item.en} className="flex items-center gap-2.5">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#49A045] text-white shadow-xs">
+                        <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                      </span>
+                      <span
+                        className={`text-[13px] font-extrabold text-[#0B2C52] leading-snug ${
+                          isHi ? 'font-devanagari' : ''
+                        }`}
+                      >
+                        {bi(item.en, item.hi)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 2. REGISTRATION OPTIONS — 11 Clickable Cards (Top Row 6 + Bottom Row 5) */}
+        <section className="mx-auto max-w-[1360px] px-4 py-6 sm:px-6 lg:px-8">
+          <div className="mb-3 flex items-center justify-center gap-3">
+            <span className="hidden h-px flex-1 max-w-[140px] bg-slate-300 sm:block" />
+            <Users className="h-5 w-5 shrink-0 text-[#0B2C52]" />
+            <h2
+              className={`text-center text-lg font-black text-[#0B2C52] sm:text-xl ${
+                isHi ? 'font-devanagari' : ''
+              }`}
+            >
+              {bi('Registration Options', 'पंजीकरण के विकल्प')}
+            </h2>
+            <span className="hidden h-px flex-1 max-w-[140px] bg-slate-300 sm:block" />
+          </div>
+          <p className={`mb-4 text-center text-xs text-slate-600 ${isHi ? 'font-devanagari' : ''}`}>
+            {bi(
+              'Select the category that best suits your purpose to pre-fill the registration form below.',
+              'नीचे दिया गया पंजीकरण फॉर्म भरने के लिए अपनी उपयुक्त श्रेणी चुनें।'
+            )}
+          </p>
+
+          {/* Row 1: 6 Cards */}
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {TOP_REGISTRATION_OPTIONS.map(renderOptionCard)}
+          </div>
+
+          {/* Row 2: 5 Wider Cards */}
+          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {BOTTOM_REGISTRATION_OPTIONS.map(renderOptionCard)}
+          </div>
+
+          {/* 3. LEFT SIDEBAR (Online Registration) + RIGHT WIDE PUBLIC REGISTRATION FORM */}
+          <div
+            id="public-registration-form"
+            ref={formSectionRef}
+            className="mt-6 grid items-stretch gap-4 lg:grid-cols-[270px_minmax(0,1fr)] scroll-mt-24"
+          >
+            {/* Left Sidebar Panel */}
+            <aside className="flex flex-col overflow-hidden rounded-xl bg-[#07294F] text-white shadow-md">
+              <div className="relative h-[220px] sm:h-[240px] w-full shrink-0 overflow-hidden">
+                <img
+                  src="/assets/student-girl.jpg"
+                  alt={bi('Student holding books', 'पुस्तकें थामे छात्रा')}
+                  className="h-full w-full object-cover object-top"
+                />
+                <div
+                  className="absolute inset-x-0 bottom-0 h-16"
+                  style={{
+                    background: 'linear-gradient(180deg, rgba(7,41,79,0) 0%, #07294F 100%)',
+                  }}
+                />
+              </div>
+
+              <div className="relative flex flex-1 flex-col justify-between px-5 pb-5 pt-2">
+                <GraduationCap
+                  className="pointer-events-none absolute right-2 top-8 h-20 w-20 text-white/10"
+                  aria-hidden="true"
+                />
+                <div>
+                  <h2
+                    className={`text-[22px] font-black leading-tight text-[#FACC15] ${
+                      isHi ? 'font-devanagari' : ''
+                    }`}
+                  >
+                    {bi('Online Registration', 'ऑनलाइन पंजीकरण')}
+                  </h2>
+                  <p
+                    className={`mt-2.5 text-[13px] font-semibold leading-relaxed text-slate-100 ${
+                      isHi ? 'font-devanagari' : ''
+                    }`}
+                  >
+                    {bi(
+                      'Complete your registration in just a few minutes and benefit from Future Forge programs, opportunities and support services.',
+                      'कुछ ही मिनटों में अपना पंजीकरण पूरा करें और फ्यूचर फोर्ज के कार्यक्रमों, अवसरों और सहायता सेवाओं का लाभ उठाएँ।'
+                    )}
+                  </p>
+                </div>
+
+                <ul className="mt-5 space-y-2.5 border-t border-white/15 pt-4">
+                  {[
+                    { en: 'Simple & Secure Process', hi: 'सरल और सुरक्षित प्रक्रिया' },
+                    { en: 'Free Registration for All', hi: 'सभी के लिए निःशुल्क पंजीकरण' },
+                    { en: 'Multiple Ways to Get Involved', hi: 'विभिन्न भूमिकाओं में जुड़ने का अवसर' },
+                    { en: 'Regular Updates & Opportunities', hi: 'समय-समय पर अपडेट और अवसर' },
+                  ].map((item) => (
+                    <li key={item.en} className="flex items-start gap-2.5 text-[12px] font-semibold">
+                      <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#4ADE80] text-[#052E16]">
+                        <Check className="h-3 w-3" strokeWidth={3} />
+                      </span>
+                      <span className={isHi ? 'font-devanagari' : ''}>{bi(item.en, item.hi)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </aside>
+
+            {/* Right Public Registration Form Card */}
+            <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-md sm:p-6">
+              <div className="mb-4 flex items-center justify-between gap-4 border-b border-slate-100 pb-3.5">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F26522] text-white shadow-sm">
+                    <ClipboardList className="h-6 w-6" />
+                  </span>
+                  <div>
+                    <h2
+                      className={`text-lg font-black leading-tight text-[#0B2C52] sm:text-xl ${
+                        isHi ? 'font-devanagari' : ''
+                      }`}
+                    >
+                      {bi('Public Registration Form', 'सार्वजनिक पंजीकरण फॉर्म')}
+                    </h2>
+                    <p
+                      className={`mt-0.5 text-xs leading-relaxed text-slate-600 ${
+                        isHi ? 'font-devanagari' : ''
+                      }`}
+                    >
+                      {bi(
+                        'Fill in the details below to register with Future Forge.',
+                        'फ्यूचर फोर्ज से जुड़ने के लिए नीचे दी गई जानकारी भरें।'
+                      )}
+                    </p>
+                  </div>
+                </div>
+                <ClipboardIllustration />
+              </div>
+
+              {form.category && form.category !== 'Volunteer Registration' && (
+                <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950">
+                  <p className={isHi ? 'font-devanagari' : ''}>
+                    <strong>{bi('Note:', 'सूचना:')}</strong>{' '}
+                    {bi(
+                      'Only Volunteer Registration is active right now. Other registration categories are coming soon.',
+                      'वर्तमान में केवल स्वयंसेवक पंजीकरण सक्रिय है। अन्य पंजीकरण श्रेणियाँ शीघ्र प्रारंभ की जाएँगी।'
+                    )}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectOption('Volunteer Registration')}
+                    className="shrink-0 rounded-md bg-[#F26522] px-3 py-1.5 text-[11.5px] font-bold text-white hover:bg-[#D95416] transition"
+                  >
+                    {bi('Select Volunteer Registration', 'स्वयंसेवक पंजीकरण चुनें')}
+                  </button>
+                </div>
+              )}
+
+              {registrationId && (
+                <div
+                  role="status"
+                  className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-900"
+                >
+                  <div className="flex items-start gap-2.5">
+                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
+                    <div className={isHi ? 'font-devanagari' : ''}>
+                      <p>
+                        <strong>
+                          {bi('Volunteer registration submitted successfully!', 'स्वयंसेवक पंजीकरण सफलतापूर्वक जमा हो गया!')}
+                        </strong>{' '}
+                        <span>
+                          {bi('Your Volunteer ID is:', 'आपका स्वयंसेवक आईडी:')}{' '}
+                          <b className="font-mono text-emerald-950">{registrationId}</b>
+                        </span>
+                      </p>
+                      {registeredVolunteer && (
+                        <p className="mt-1 text-xs text-emerald-800">
+                          {registeredVolunteer.fullName} &bull; {registeredVolunteer.cityBlock}, {registeredVolunteer.district} ({registeredVolunteer.state}) &bull;{' '}
+                          {bi('Login Access:', 'लॉगिन अनुमति:')}{' '}
+                          <strong>
+                            {registeredVolunteer.loginApproved
+                              ? bi('Approved', 'अनुमोदित')
+                              : bi('Pending Admin Approval', 'एडमिन अनुमोदन लंबित')}
+                          </strong>
+                        </p>
+                      )}
+                      <p className="mt-1 text-xs text-emerald-700 font-semibold">
+                        {bi(
+                          'Once the Admin approves your account in the Admin Dashboard, you can sign in via the Login button.',
+                          'एडमिन डैशबोर्ड से अनुमोदन के बाद आप लॉगिन बटन से अपना खाता खोल सकेंगे।'
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLookupResult(null);
+                      setLookupErr('');
+                      setLookupOpen(true);
+                    }}
+                    className="shrink-0 rounded-md border border-emerald-300 bg-white px-3 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition"
+                  >
+                    {bi('Check Status', 'स्थिति जाँचें')}
+                  </button>
+                </div>
+              )}
+
+              <form
+                onSubmit={handleSubmit}
+                onReset={(event) => {
+                  event.preventDefault();
+                  resetForm();
+                }}
+                className="space-y-4"
+              >
+                <div className="grid gap-5 md:grid-cols-2">
+                  {/* Left Column: Registration Details */}
+                  <div className="space-y-3">
+                    <div
+                      className={`flex items-center gap-2 rounded-md bg-[#E1EFFB] px-3 py-2 text-xs font-extrabold text-[#0B2C52] ${
+                        isHi ? 'font-devanagari' : ''
+                      }`}
+                    >
+                      <User className="h-4 w-4 text-[#0B2C52]" />
+                      <span>{bi('Registration Details', 'पंजीकरण विवरण')}</span>
+                    </div>
+
+                    <div>
+                      <FieldLabel
+                        label={bi('Registration Type', 'पंजीकरण का प्रकार')}
+                        htmlFor="category"
+                        required
+                        isHi={isHi}
+                      />
+                      <select
+                        id="category"
+                        name="category"
+                        value={form.category}
+                        onChange={updateField}
+                        required
+                        className={`${controlClass} ${isHi ? 'font-devanagari' : ''}`}
+                      >
+                        <option value="">
+                          {bi('-- Select Registration Type --', '-- पंजीकरण प्रकार चुनें --')}
+                        </option>
+                        {ALL_REGISTRATION_OPTIONS.map((item) => (
+                          <option key={item.value} value={item.value}>
+                            {bi(item.en, item.hi)}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <FieldLabel label={bi('Full Name', 'पूरा नाम')} htmlFor="fullName" required isHi={isHi} />
+                      <input
+                        id="fullName"
+                        name="fullName"
+                        autoComplete="name"
+                        value={form.fullName}
+                        onChange={updateField}
+                        required
+                        maxLength={120}
+                        className={`${controlClass} ${isHi ? 'font-devanagari' : ''}`}
+                        placeholder={bi('Enter your full name', 'अपना पूरा नाम लिखें')}
+                      />
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div>
+                        <FieldLabel label={bi('Gender', 'लिंग')} htmlFor="gender" required isHi={isHi} />
+                        <select
+                          id="gender"
+                          name="gender"
+                          value={form.gender}
+                          onChange={updateField}
+                          required
+                          className={`${controlClass} ${isHi ? 'font-devanagari' : ''}`}
+                        >
+                          <option value="">{bi('Select', 'चयन करें')}</option>
+                          <option value="Female">{bi('Female', 'महिला')}</option>
+                          <option value="Male">{bi('Male', 'पुरुष')}</option>
+                          <option value="Other">{bi('Other', 'अन्य')}</option>
+                          <option value="Prefer not to say">
+                            {bi('Prefer not to say', 'बताना नहीं चाहते')}
+                          </option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <FieldLabel
+                          label={bi('Date of Birth', 'जन्म तिथि')}
+                          htmlFor="dateOfBirth"
+                          required
+                          isHi={isHi}
+                        />
+                        <input
+                          id="dateOfBirth"
+                          name="dateOfBirth"
+                          type="date"
+                          max={new Date().toISOString().slice(0, 10)}
+                          value={form.dateOfBirth}
+                          onChange={updateField}
+                          required
+                          className={controlClass}
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <FieldLabel
+                        label={bi('Mobile Number', 'मोबाइल नंबर')}
+                        htmlFor="mobile"
+                        required
+                        isHi={isHi}
+                      />
+                      <div className="flex overflow-hidden rounded-md border border-slate-300 focus-within:border-[#0B2C52] focus-within:ring-2 focus-within:ring-[#0B2C52]/15">
+                        <span className="border-r border-slate-200 bg-slate-50 px-3 py-2 text-[13px] font-bold text-slate-700">
+                          +91
+                        </span>
+                        <input
+                          id="mobile"
+                          name="mobile"
+                          type="tel"
+                          inputMode="numeric"
+                          autoComplete="tel-national"
+                          pattern="[0-9]{10}"
+                          maxLength={10}
+                          value={form.mobile}
+                          onChange={updateField}
+                          required
+                          className={`min-w-0 flex-1 px-3 py-2 text-[13px] outline-none ${
+                            isHi ? 'font-devanagari' : ''
+                          }`}
+                          placeholder={bi('Enter 10-digit mobile number', '10 अंकों का मोबाइल नंबर लिखें')}
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <FieldLabel label={bi('Email Address', 'ईमेल')} htmlFor="email" isHi={isHi} />
+                      <input
+                        id="email"
+                        name="email"
+                        type="email"
+                        autoComplete="email"
+                        value={form.email}
+                        onChange={updateField}
+                        maxLength={254}
+                        className={`${controlClass} ${isHi ? 'font-devanagari' : ''}`}
+                        placeholder={bi('Enter your email address', 'अपना ईमेल लिखें')}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Right Column: Additional Information */}
+                  <div className="space-y-3">
+                    <div
+                      className={`flex items-center gap-2 rounded-md bg-[#E1EFFB] px-3 py-2 text-xs font-extrabold text-[#0B2C52] ${
+                        isHi ? 'font-devanagari' : ''
+                      }`}
+                    >
+                      <Info className="h-4 w-4 text-[#0B2C52]" />
+                      <span>{bi('Additional Information', 'अतिरिक्त जानकारी')}</span>
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div>
+                        <FieldLabel label={bi('State', 'राज्य')} htmlFor="state" required isHi={isHi} />
+                        <select
+                          id="state"
+                          name="state"
+                          value={form.state}
+                          onChange={updateField}
+                          required
+                          className={`${controlClass} ${isHi ? 'font-devanagari' : ''}`}
+                        >
+                          <option value="">{bi('Select State', 'राज्य चुनें')}</option>
+                          {STATES.map((item) => (
+                            <option key={item.value} value={item.value}>
+                              {bi(item.en, item.hi)}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <FieldLabel label={bi('District', 'जिला')} htmlFor="district" required isHi={isHi} />
+                        <input
+                          id="district"
+                          name="district"
+                          value={form.district}
+                          onChange={updateField}
+                          required
+                          maxLength={100}
+                          className={`${controlClass} ${isHi ? 'font-devanagari' : ''}`}
+                          placeholder={bi('Enter district', 'जिला लिखें')}
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <FieldLabel
+                        label={bi('City / Block', 'शहर / ब्लॉक')}
+                        htmlFor="cityBlock"
+                        required
+                        isHi={isHi}
+                      />
+                      <input
+                        id="cityBlock"
+                        name="cityBlock"
+                        value={form.cityBlock}
+                        onChange={updateField}
+                        required
+                        maxLength={100}
+                        className={`${controlClass} ${isHi ? 'font-devanagari' : ''}`}
+                        placeholder={bi('Enter city or block', 'शहर/ब्लॉक का नाम लिखें')}
+                      />
+                    </div>
+
+                    <div>
+                      <FieldLabel
+                        label={bi('Education Qualification', 'शैक्षणिक योग्यता')}
+                        htmlFor="qualification"
+                        isHi={isHi}
+                      />
+                      <select
+                        id="qualification"
+                        name="qualification"
+                        value={form.qualification}
+                        onChange={updateField}
+                        className={`${controlClass} ${isHi ? 'font-devanagari' : ''}`}
+                      >
+                        <option value="">{bi('Select Qualification', 'योग्यता चुनें')}</option>
+                        {QUALIFICATIONS.map((item) => (
+                          <option key={item.value} value={item.value}>
+                            {bi(item.en, item.hi)}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <fieldset>
+                      <legend
+                        className={`mb-2 text-[12px] font-bold leading-tight text-[#0B2C52] ${
+                          isHi ? 'font-devanagari' : ''
+                        }`}
+                      >
+                        {bi('Area of Interest (Select one or more)', 'रुचि क्षेत्र (एक या अधिक चुनें)')}
+                        <span className="ml-1 text-rose-600" aria-hidden="true">
+                          *
+                        </span>
+                      </legend>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-2 gap-y-2.5">
+                        {INTERESTS.map(({ en, hi }) => (
+                          <label
+                            key={en}
+                            className={`flex cursor-pointer items-center gap-1.5 text-[11.5px] font-medium leading-tight text-slate-700 ${
+                              isHi ? 'font-devanagari' : ''
+                            }`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={form.areasOfInterest.includes(en)}
+                              onChange={() => toggleInterest(en)}
+                              className="h-3.5 w-3.5 shrink-0 accent-[#0B2C52]"
+                            />
+                            <span>{bi(en, hi)}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+                  </div>
+                </div>
+
+                {/* Terms & Privacy Policy Row */}
+                <div className="flex flex-col gap-3 border-t border-slate-100 pt-3.5 sm:flex-row sm:items-center sm:justify-between">
+                  <label
+                    className={`flex cursor-pointer items-start gap-2 text-xs leading-relaxed text-slate-700 ${
+                      isHi ? 'font-devanagari' : ''
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      name="agreedToTerms"
+                      checked={form.agreedToTerms}
+                      onChange={updateField}
+                      required
+                      className="mt-0.5 h-4 w-4 shrink-0 accent-[#0B2C52]"
+                    />
+                    <span>
+                      <strong>
+                        {bi(
+                          'I agree to the Terms & Privacy Policy of Future Forge.',
+                          'मैं फ्यूचर फोर्ज के नियम एवं गोपनीयता नीति से सहमत हूँ।'
+                        )}
+                      </strong>
+                      <span className="ml-1 text-rose-600">*</span>
+                    </span>
+                  </label>
+
+                  <div
+                    className={`flex flex-wrap gap-3 text-[11.5px] font-bold text-[#0B2C52] ${
+                      isHi ? 'font-devanagari' : ''
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setPolicyModal('terms')}
+                      className="inline-flex items-center gap-1 hover:text-[#F26522] transition"
+                    >
+                      <ClipboardList className="h-4 w-4" />
+                      {bi('Terms & Conditions', 'नियम व शर्तें')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPolicyModal('privacy')}
+                      className="inline-flex items-center gap-1 hover:text-[#F26522] transition"
+                    >
+                      <ShieldCheck className="h-4 w-4 text-[#15803D]" />
+                      {bi('Privacy Policy', 'गोपनीयता नीति')}
+                    </button>
+                  </div>
+                </div>
+
+                {error && (
+                  <p
+                    role="alert"
+                    className={`rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-800 ${
+                      isHi ? 'font-devanagari' : ''
+                    }`}
+                  >
+                    {error}
+                  </p>
+                )}
+
+                <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr]">
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className={`inline-flex items-center justify-center gap-2 rounded-lg bg-[#F26522] px-5 py-3 text-sm font-extrabold text-white shadow transition hover:bg-[#D95416] disabled:cursor-not-allowed disabled:opacity-60 ${
+                      isHi ? 'font-devanagari' : ''
+                    }`}
+                  >
+                    <Send className="h-4 w-4" />
+                    {submitting
+                      ? bi('Submitting...', 'जमा हो रहा है...')
+                      : bi('Register Now', 'पंजीकरण करें')}
+                  </button>
+
+                  <button
+                    type="reset"
+                    disabled={submitting}
+                    className={`inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-extrabold text-[#0B2C52] transition hover:bg-slate-50 disabled:opacity-60 ${
+                      isHi ? 'font-devanagari' : ''
+                    }`}
+                  >
+                    <RotateCcw className="h-4 w-4" />
+                    {bi('Reset Form', 'फॉर्म रीसेट करें')}
+                  </button>
+                </div>
+              </form>
+            </section>
+          </div>
+
+          {/* 4. WHAT HAPPENS AFTER REGISTRATION? 4-STEP HORIZONTAL PROCESS STRIP */}
+          <div className="mt-5 rounded-xl border border-amber-200 bg-[#FFFDF7] px-3 py-3.5 shadow-sm">
+            <div className="grid grid-cols-1 items-center gap-3 lg:grid-cols-[auto_1fr]">
+              {/* Left Yellow/Amber Brush Ribbon Badge */}
+              <div className="inline-flex items-center justify-center rounded-lg bg-gradient-to-r from-[#FACC15] to-[#FBBF24] px-4 py-2.5 text-center shadow-xs -rotate-[0.6deg]">
+                <span
+                  className={`text-xs sm:text-[13px] font-black text-[#0B2C52] sm:whitespace-nowrap ${
+                    isHi ? 'font-devanagari' : ''
+                  }`}
+                >
+                  {bi('What Happens After Registration?', 'पंजीकरण के बाद क्या होगा?')}
+                </span>
+              </div>
+
+              {/* 4 Steps with Orange Chevrons */}
+              <div className="grid grid-cols-1 items-center gap-y-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-1.5">
+                {[
+                  {
+                    en: 'Registration Confirmation',
+                    hi: 'पंजीकरण की पुष्टि',
+                    Icon: CheckCircle2,
+                    bg: 'bg-[#16A34A]',
+                  },
+                  {
+                    en: 'Update via Email / SMS',
+                    hi: 'ईमेल / SMS द्वारा जानकारी',
+                    Icon: Mail,
+                    bg: 'bg-[#F26522]',
+                  },
+                  {
+                    en: 'Connect to Relevant Programs',
+                    hi: 'उपयुक्त कार्यक्रम से जुड़ाव',
+                    Icon: Users,
+                    bg: 'bg-[#6D28D9]',
+                  },
+                  {
+                    en: 'Access to Opportunities, Training & Support',
+                    hi: 'अवसर, प्रशिक्षण और सहायता',
+                    Icon: BarChart3,
+                    bg: 'bg-[#15803D]',
+                  },
+                ].map(({ en, hi, Icon, bg }, index) => (
+                  <React.Fragment key={en}>
+                    <div className="flex min-w-0 items-center justify-start gap-2 px-1">
+                      <span
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white shadow-xs ${bg}`}
+                      >
+                        <Icon className="h-4 w-4" strokeWidth={2.5} />
+                      </span>
+                      <span
+                        className={`text-[11px] sm:text-[11.5px] font-bold leading-snug text-[#0B2C52] ${
+                          isHi ? 'font-devanagari' : ''
+                        }`}
+                      >
+                        {bi(en, hi)}
+                      </span>
+                    </div>
+                    {index < 3 && (
+                      <ChevronRight
+                        className="hidden h-5 w-5 shrink-0 text-[#F26522] lg:block"
+                        strokeWidth={3}
+                      />
+                    )}
+                  </React.Fragment>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* 5. NEED HELP? CONTACT STRIP */}
+          <div className="mt-3 grid grid-cols-1 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-700 shadow-sm sm:grid-cols-2 sm:divide-y-0 sm:gap-3 lg:grid-cols-4 lg:divide-x">
+            <div className="flex items-center gap-2.5 py-1 lg:justify-center">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-orange-50 text-[#F26522]">
+                <Headphones className="h-4 w-4" />
+              </span>
+              <span className={`font-extrabold text-[#0B2C52] text-[13px] ${isHi ? 'font-devanagari' : ''}`}>
+                {bi('Need Help?', 'सहायता चाहिए?')}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2.5 py-1 lg:pl-4">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-[#16A34A]">
+                <Phone className="h-4 w-4" />
+              </span>
+              <div>
+                <p className="font-extrabold text-[#0B2C52]">+91 62669 09267</p>
+                <p className={`text-[10.5px] text-slate-500 ${isHi ? 'font-devanagari' : ''}`}>
+                  {bi('(Mon – Sat, 10:00 AM – 6:00 PM)', '(सोम – शनि, सुबह 10:00 – शाम 6:00 बजे)')}
+                </p>
+              </div>
+            </div>
+
+            <a
+              href="mailto:register@futureforgefoundation.org"
+              className="flex items-center gap-2.5 py-1 lg:pl-4 hover:text-[#F26522] transition"
+            >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-orange-50 text-[#F26522]">
+                <Mail className="h-4 w-4" />
+              </span>
+              <span className="font-bold text-[#0B2C52] break-all">
+                register@futureforgefoundation.org
+              </span>
+            </a>
+
+            <button
+              type="button"
+              onClick={() => {
+                setSupportOpen((prev) => !prev);
+              }}
+              className="flex items-center gap-2.5 py-1 text-left lg:pl-4 hover:opacity-85 transition"
+            >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-orange-50 text-[#F26522]">
+                <MessageCircle className="h-4 w-4" />
+              </span>
+              <div>
+                <p className={`font-extrabold text-[#0B2C52] ${isHi ? 'font-devanagari' : ''}`}>
+                  {bi('Live Support', 'लाइव सहायता')}
+                </p>
+                <p className={`text-[10.5px] text-slate-500 ${isHi ? 'font-devanagari' : ''}`}>
+                  {bi('Check volunteer status or ask help', 'स्वयंसेवक स्थिति जाँचें या सहायता लें')}
+                </p>
+              </div>
+            </button>
+          </div>
+
+          {supportOpen && (
+            <div
+              className={`mt-2 rounded-lg border border-sky-200 bg-sky-50 px-4 py-2.5 text-xs text-[#0B2C52] flex flex-wrap items-center justify-between gap-2 ${
+                isHi ? 'font-devanagari' : ''
+              }`}
+            >
+              <span>
+                {bi(
+                  'Our facilitation desk responds within 24 hours. Call +91 62669 09267 or email register@futureforgefoundation.org.',
+                  'हमारा सहायता डेस्क 24 घंटे के भीतर जवाब देता है। +91 62669 09267 पर कॉल करें या register@futureforgefoundation.org पर ईमेल करें।'
+                )}
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLookupResult(null);
+                    setLookupErr('');
+                    setLookupOpen(true);
+                  }}
+                  className="rounded-md bg-[#0B2C52] px-3 py-1 text-[11px] font-bold text-white hover:bg-[#14447A] transition"
+                >
+                  {bi('Check Volunteer Status', 'स्वयंसेवक स्थिति जाँचें')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSupportOpen(false)}
+                  className="font-bold text-slate-600 hover:text-slate-900"
+                  aria-label={bi('Close notice', 'सूचना बंद करें')}
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          )}
+        </section>
+      </main>
+
+      {/* Policy Modal */}
+      {policyModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4">
+          <div className="max-w-lg w-full rounded-xl bg-white p-6 shadow-2xl border border-slate-200">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+              <h3 className={`text-lg font-black text-[#0B2C52] ${isHi ? 'font-devanagari' : ''}`}>
+                {policyModal === 'terms'
+                  ? bi('Terms & Conditions', 'नियम एवं शर्तें')
+                  : bi('Privacy Policy', 'गोपनीयता नीति')}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setPolicyModal(null)}
+                className="p-1 text-slate-500 hover:text-slate-800"
+                aria-label={bi('Close modal', 'बंद करें')}
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div
+              className={`mt-4 space-y-2.5 text-sm text-slate-700 leading-relaxed ${
+                isHi ? 'font-devanagari' : ''
+              }`}
+            >
+              {policyModal === 'terms' ? (
+                <>
+                  <p>
+                    {bi(
+                      'Registration with Future Forge is completely free of cost across all citizen, student, job seeker, skill, and volunteer categories.',
+                      'फ्यूचर फोर्ज में नागरिक, छात्र, रोजगार अभ्यर्थी, कौशल एवं स्वयंसेवक सहित सभी श्रेणियों का पंजीकरण पूर्णतः निःशुल्क है।'
+                    )}
+                  </p>
+                  <p>
+                    {bi(
+                      'Applicants are requested to enter accurate contact and district details so program coordinators can share verified updates and opportunities.',
+                      'आवेदकों से अनुरोध है कि वे सही संपर्क और जिले का विवरण दर्ज करें ताकि कार्यक्रम समन्वयक प्रमाणित अपडेट और अवसर साझा कर सकें।'
+                    )}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p>
+                    {bi(
+                      'Your personal contact information, qualification, and district data are used strictly to connect you with Future Forge training, employment, and welfare initiatives.',
+                      'आपकी व्यक्तिगत संपर्क जानकारी, योग्यता और जिले का विवरण केवल आपको फ्यूचर फोर्ज  के प्रशिक्षण, रोजगार और जन-कल्याण कार्यक्रमों से जोड़ने के लिए उपयोग किया जाता है।'
+                    )}
+                  </p>
+                  <p>
+                    {bi(
+                      'We never sell or rent applicant records to third-party advertisers.',
+                      'हम आवेदकों के डेटा को किसी भी तीसरे पक्ष को कभी बेचते या किराए पर नहीं देते।'
+                    )}
+                  </p>
+                </>
+              )}
+            </div>
+            <div className="mt-5 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setPolicyModal(null)}
+                className={`px-4 py-2 rounded-lg bg-[#0B2C52] text-white text-xs font-bold hover:bg-[#14447A] ${
+                  isHi ? 'font-devanagari' : ''
+                }`}
+              >
+                {bi('I Understand', 'मैं सहमत हूँ')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Volunteer Status Lookup Modal */}
+      {lookupOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4">
+          <div className="max-w-md w-full rounded-xl bg-white p-6 shadow-2xl border border-slate-200">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+              <h3 className={`text-base font-black text-[#0B2C52] ${isHi ? 'font-devanagari' : ''}`}>
+                {bi('Check Volunteer Registration Status', 'स्वयंसेवक पंजीकरण स्थिति जाँचें')}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setLookupOpen(false)}
+                className="p-1 text-slate-500 hover:text-slate-800"
+                aria-label={bi('Close modal', 'बंद करें')}
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleVolunteerLookup} className="mt-4 space-y-3 text-xs">
+              <div>
+                <FieldLabel
+                  label={bi('Volunteer ID', 'स्वयंसेवक आईडी')}
+                  htmlFor="lookup-volunteer-id"
+                  required
+                  isHi={isHi}
+                />
+                <input
+                  id="lookup-volunteer-id"
+                  type="text"
+                  required
+                  value={lookupId}
+                  onChange={(e) => setLookupId(e.target.value)}
+                  placeholder="FFF-VOL-2026-0001"
+                  className={controlClass}
+                />
+              </div>
+
+              <div>
+                <FieldLabel
+                  label={bi('Registered Mobile Number', 'पंजीकृत मोबाइल नंबर')}
+                  htmlFor="lookup-mobile"
+                  required
+                  isHi={isHi}
+                />
+                <input
+                  id="lookup-mobile"
+                  type="tel"
+                  required
+                  maxLength={10}
+                  value={lookupMobile}
+                  onChange={(e) => setLookupMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                  placeholder="10-digit mobile"
+                  className={controlClass}
+                />
+              </div>
+
+              {lookupErr && (
+                <p className="rounded-md bg-rose-50 border border-rose-200 px-3 py-2 text-rose-700 font-semibold">
+                  {lookupErr}
+                </p>
+              )}
+
+              {lookupResult && (
+                <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-3 space-y-1 text-emerald-950">
+                  <p className="font-mono font-bold text-[#0B2C52]">{lookupResult.volunteerId}</p>
+                  <p className="font-bold">{lookupResult.fullName}</p>
+                  <p>
+                    {lookupResult.cityBlock}, {lookupResult.district}, {lookupResult.state}
+                  </p>
+                  <p>
+                    {bi('Role:', 'भूमिका:')} <strong>{lookupResult.assignedRole}</strong> &bull;{' '}
+                    {bi('Status:', 'स्थिति:')} <strong>{lookupResult.status}</strong>
+                  </p>
+                  <p>
+                    {bi('Login Access:', 'लॉगिन अनुमति:')}{' '}
+                    <strong>
+                      {lookupResult.loginApproved
+                        ? bi('Approved by Admin', 'एडमिन द्वारा अनुमोदित')
+                        : lookupResult.loginApprovalStatus === 'Rejected'
+                        ? bi('Rejected / Blocked', 'अस्वीकृत')
+                        : bi('Pending Admin Approval', 'एडमिन अनुमोदन लंबित')}
+                    </strong>
+                  </p>
+                </div>
+              )}
+
+              <div className="flex justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setLookupOpen(false)}
+                  className="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 font-bold"
+                >
+                  {bi('Close', 'बंद करें')}
+                </button>
+                <button
+                  type="submit"
+                  disabled={lookupLoading}
+                  className="px-4 py-2 rounded-lg bg-[#F26522] hover:bg-[#D95416] text-white font-bold"
+                >
+                  {lookupLoading ? bi('Checking...', 'जाँच रहे हैं...') : bi('Check Status', 'स्थिति देखें')}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      <HomeFooter />
+    </div>
+  );
+}
