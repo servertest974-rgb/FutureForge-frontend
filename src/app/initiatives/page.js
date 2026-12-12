@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   Home,
@@ -26,6 +26,10 @@ import {
 import { useLanguage } from '@/context/LanguageContext';
 import HomeNavbar from '@/components/HomeNavbar';
 import HomeFooter from '@/components/HomeFooter';
+
+const API_BASE = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') || 'http://localhost:5000';
+
+const normalizeInitCat = (cat = '') => String(cat || '').trim().toLowerCase();
 
 const TEN_PROGRAMS = [
   {
@@ -479,8 +483,110 @@ export default function InitiativesPage() {
   const isHi = lang === 'hi';
 
   const [selectedProgram, setSelectedProgram] = useState(null);
+  const [liveInitiatives, setLiveInitiatives] = useState([]);
+  const [liveImpact, setLiveImpact] = useState(null);
   const [storyStart, setStoryStart] = useState(0);
   const [showAllStories, setShowAllStories] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      fetch(`${API_BASE}/api/initiatives`).then((r) => r.json()).catch(() => ({ initiatives: [] })),
+      fetch(`${API_BASE}/api/impact`).then((r) => r.json()).catch(() => ({ impact: null })),
+    ]).then(([iData, impData]) => {
+      if (!active) return;
+      if (Array.isArray(iData?.initiatives)) setLiveInitiatives(iData.initiatives);
+      if (impData?.impact) setLiveImpact(impData.impact);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const displayedPrograms = useMemo(() => {
+    if (!liveInitiatives.length) return TEN_PROGRAMS;
+    const merged = TEN_PROGRAMS.map((base) => {
+      const match = liveInitiatives.find((doc) => {
+        const dCat = normalizeInitCat(doc.category);
+        const bId = normalizeInitCat(base.id);
+        const bTitle = normalizeInitCat(base.enTitle);
+        return (
+          normalizeInitCat(doc.titleEn) === bTitle ||
+          (dCat && (bId.includes(dCat) || bTitle.includes(dCat)))
+        );
+      });
+      if (!match) return base;
+      return {
+        ...base,
+        enTitle: match.titleEn || base.enTitle,
+        hiTitle: match.titleHi || base.hiTitle,
+        enDesc: match.descriptionEn || base.enDesc,
+        hiDesc: match.descriptionHi || base.hiDesc,
+        enDetails: match.descriptionEn || base.enDetails,
+        hiDetails: match.descriptionHi || base.hiDetails,
+        img: match.image || base.img,
+        beneficiariesCount: match.beneficiariesCount,
+        districtsCovered: match.districtsCovered,
+        leadName: match.leadName,
+        status: match.status,
+      };
+    });
+
+    const extraFromAdmin = liveInitiatives
+      .filter((doc) => !merged.some((m) => normalizeInitCat(m.enTitle) === normalizeInitCat(doc.titleEn)))
+      .map((doc) => ({
+        id: doc._id,
+        enTitle: doc.titleEn,
+        hiTitle: doc.titleHi || doc.titleEn,
+        enDesc: doc.descriptionEn || 'Active community empowerment initiative managed by Future Forge.',
+        hiDesc: doc.descriptionHi || doc.descriptionEn || 'फ्यूचर फोर्ज द्वारा संचालित सक्रिय सामाजिक पहल।',
+        enDetails: doc.descriptionEn || '',
+        hiDetails: doc.descriptionHi || doc.descriptionEn || '',
+        pointsEn: [],
+        pointsHi: [],
+        impactEn: `${Number(doc.beneficiariesCount || 0).toLocaleString()}+ beneficiaries across ${doc.districtsCovered || 1} districts`,
+        impactHi: `${doc.districtsCovered || 1} जिलों में ${Number(doc.beneficiariesCount || 0).toLocaleString()}+ लाभार्थी जुड़े`,
+        img: doc.image || '/assets/init-education.jpg',
+        icon: Settings,
+        iconColor: 'text-[#0B2C52]',
+        cornerBorder: 'border-[#F26522]',
+        cat: doc.category || 'Member',
+        beneficiariesCount: doc.beneficiariesCount,
+        districtsCovered: doc.districtsCovered,
+        leadName: doc.leadName,
+        status: doc.status,
+      }));
+
+    return [...merged, ...extraFromAdmin];
+  }, [liveInitiatives]);
+
+  const dynamicImpactSix = useMemo(() => {
+    if (!liveImpact) return IMPACT_SIX;
+    const overrides = {
+      'Students Mentored': liveImpact.educationAndCareerCount
+        ? `${Number(liveImpact.educationAndCareerCount).toLocaleString()}+`
+        : IMPACT_SIX[0].value,
+      'Employment Support': liveImpact.employmentBeneficiaries
+        ? `${Number(liveImpact.employmentBeneficiaries + (liveImpact.liveOpenJobs || 0)).toLocaleString()}+`
+        : IMPACT_SIX[1].value,
+      'Youth Trained': liveImpact.skillsBeneficiaries
+        ? `${Number(liveImpact.skillsBeneficiaries).toLocaleString()}+`
+        : IMPACT_SIX[2].value,
+      'Women Empowered': liveImpact.womenBeneficiaries
+        ? `${Number(liveImpact.womenBeneficiaries + (liveImpact.womenConnectedLive || 0)).toLocaleString()}+`
+        : IMPACT_SIX[3].value,
+      'Villages Covered': liveImpact.districtsCovered
+        ? `${Number(liveImpact.districtsCovered + (liveImpact.villagesSurveyed || 0)).toLocaleString()}+`
+        : IMPACT_SIX[4].value,
+      'Health Camps': liveImpact.healthBeneficiaries
+        ? `${Number(liveImpact.healthBeneficiaries).toLocaleString()}+`
+        : IMPACT_SIX[5].value,
+    };
+    return IMPACT_SIX.map((item) => ({
+      ...item,
+      value: overrides[item.labelEn] || item.value,
+    }));
+  }, [liveImpact]);
 
   const visibleStories = showAllStories
     ? SUCCESS_STORIES
@@ -700,7 +806,7 @@ export default function InitiativesPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            {TEN_PROGRAMS.map((prog) => {
+            {displayedPrograms.map((prog) => {
               const Icon = prog.icon;
               return (
                 <article
@@ -855,7 +961,7 @@ export default function InitiativesPage() {
             </div>
 
             <div className="flex-1 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 py-2.5">
-              {IMPACT_SIX.map((stat) => {
+              {dynamicImpactSix.map((stat) => {
                 const Icon = stat.icon;
                 return (
                   <div key={stat.labelEn} className="px-3 py-1.5 flex items-center gap-2.5 justify-center">
@@ -1064,7 +1170,12 @@ export default function InitiativesPage() {
 
       {/* Initiative Know More Detail Modal */}
       {selectedProgram && (
-        <div className="fixed inset-0 z-50 bg-[#0B2C52]/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div
+          className="fixed inset-0 z-[100] bg-[#0B2C52]/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSelectedProgram(null);
+          }}
+        >
           <div className="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 my-auto">
             <div className="relative h-44 sm:h-48 bg-slate-100 shrink-0">
               <img

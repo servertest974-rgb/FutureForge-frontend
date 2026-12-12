@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { MapPin, Phone, Mail, Globe, Send, CheckCircle2 } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
@@ -12,6 +12,20 @@ export default function HomeFooter() {
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState('idle');
   const [msg, setMsg] = useState('');
+  const [siteInfo, setSiteInfo] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch(`${API_BASE}/api/site-settings`)
+      .then((r) => r.json())
+      .then((data) => {
+        if (active && data?.settings) setSiteInfo(data.settings);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleNewsletter = async (e) => {
     e.preventDefault();
@@ -91,7 +105,10 @@ export default function HomeFooter() {
               <li><Link href="/initiatives" className="hover:text-[#F26522] transition">&bull; {bi('Our Initiatives', 'हमारी पहलें')}</Link></li>
               <li><Link href="/employment-portal" className="hover:text-[#F26522] transition">&bull; {bi('Employment Portal', 'रोजगार पोर्टल')}</Link></li>
               <li><Link href="/registration" className="hover:text-[#F26522] transition">&bull; {bi('Registration', 'पंजीकरण')}</Link></li>
-              <li><Link href="/blog" className="hover:text-[#F26522] transition">&bull; {bi('Blog & Media Centre', 'ब्लॉग एवं मीडिया केंद्र')}</Link></li>
+              <li><Link href="/join-us" className="hover:text-[#F26522] transition">&bull; {bi('Join Us', 'हमसे जुड़ें')}</Link></li>
+              <li><Link href="/government-schemes" className="hover:text-[#F26522] transition">&bull; {bi('Govt Schemes', 'सरकारी योजनाएँ')}</Link></li>
+              <li><Link href="/blog" className="hover:text-[#F26522] transition">&bull; {bi('Blog & Articles', 'ब्लॉग एवं लेख')}</Link></li>
+              <li><Link href="/media-centre" className="hover:text-[#F26522] transition">&bull; {bi('Media Centre', 'मीडिया केंद्र')}</Link></li>
               <li><Link href="/contact-us" className="hover:text-[#F26522] transition">&bull; {bi('Contact Us', 'संपर्क करें')}</Link></li>
               <li><Link href="/master-admin" className="hover:text-[#F26522] transition">&bull; {bi('Admin Portal', 'एडमिन पोर्टल')}</Link></li>
             </ul>
@@ -121,22 +138,26 @@ export default function HomeFooter() {
                 <MapPin className="w-3.5 h-3.5 text-sky-200 shrink-0 mt-0.5" />
                 <span className={lang === 'hi' ? 'font-devanagari' : ''}>
                   {bi(
-                    'Ward 12, Chand Road, In front of Shriram Engineering, Chourai, Dist. Chhindwara, Madhya Pradesh, 489115',
-                    'वार्ड 12, चाँद रोड, श्रीराम इंजीनियरिंग के सामने, चौरई, जिला छिंदवाड़ा, मध्य प्रदेश - 489115'
+                    siteInfo?.addressEn ||
+                      'Ward 12, Chand Road, In front of Shriram Engineering, Chourai, Dist. Chhindwara, Madhya Pradesh, 489115',
+                    siteInfo?.addressHi ||
+                      'वार्ड 12, चाँद रोड, श्रीराम इंजीनियरिंग के सामने, चौरई, जिला छिंदवाड़ा, मध्य प्रदेश - 489115'
                   )}
                 </span>
               </p>
               <p className="flex items-center gap-2">
                 <Phone className="w-3.5 h-3.5 text-sky-200 shrink-0" />
-                <span>+91 62669 09267</span>
+                <span>{siteInfo?.contactPhone || '+91 62669 09267'}</span>
               </p>
               <p className="flex items-center gap-2">
                 <Mail className="w-3.5 h-3.5 text-sky-200 shrink-0" />
-                <span className="truncate">hariom@futureforge.in</span>
+                <span className="truncate">{siteInfo?.contactEmail || 'hariom@futureforge.in'}</span>
               </p>
               <p className="flex items-center gap-2">
                 <Globe className="w-3.5 h-3.5 text-sky-200 shrink-0" />
-                <span className="truncate">www.futureforge.in</span>
+                <span className="truncate">
+                  {(siteInfo?.siteUrl || 'https://www.futureforge.in').replace(/^https?:\/\//, '')}
+                </span>
               </p>
             </div>
           </div>
@@ -176,11 +197,24 @@ export default function HomeFooter() {
               {bi('Follow Us', 'हमें फॉलो करें')}
             </p>
             <div className="flex items-center gap-2">
-              <a href="#top" aria-label="YouTube" className="w-8 h-8 rounded-full bg-[#DC2626] text-white flex items-center justify-center text-xs font-bold hover:opacity-90">▶</a>
-              <a href="#top" aria-label="Facebook" className="w-8 h-8 rounded-full bg-[#1877F2] text-white flex items-center justify-center text-sm font-black hover:opacity-90">f</a>
-              <a href="#top" aria-label="Instagram" className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#F59E0B] via-[#EC4899] to-[#8B5CF6] text-white flex items-center justify-center text-[11px] font-black hover:opacity-90">IG</a>
-              <a href="#top" aria-label="LinkedIn" className="w-8 h-8 rounded-full bg-[#0A66C2] text-white flex items-center justify-center text-xs font-black hover:opacity-90">in</a>
-              <a href="#top" aria-label="X" className="w-8 h-8 rounded-full bg-[#111827] border border-white/20 text-white flex items-center justify-center text-xs font-black hover:opacity-90">𝕏</a>
+              {[
+                { key: 'youtubeUrl', fallback: 'https://www.youtube.com', label: 'YouTube', cls: 'bg-[#DC2626] text-xs font-bold', symbol: '▶' },
+                { key: 'facebookUrl', fallback: 'https://www.facebook.com', label: 'Facebook', cls: 'bg-[#1877F2] text-sm font-black', symbol: 'f' },
+                { key: 'instagramUrl', fallback: 'https://www.instagram.com', label: 'Instagram', cls: 'bg-gradient-to-tr from-[#F59E0B] via-[#EC4899] to-[#8B5CF6] text-[11px] font-black', symbol: 'IG' },
+                { key: 'linkedinUrl', fallback: 'https://www.linkedin.com', label: 'LinkedIn', cls: 'bg-[#0A66C2] text-xs font-black', symbol: 'in' },
+                { key: 'twitterUrl', fallback: 'https://x.com', label: 'X', cls: 'bg-[#111827] border border-white/20 text-xs font-black', symbol: '𝕏' },
+              ].map((soc) => (
+                <a
+                  key={soc.key}
+                  href={siteInfo?.[soc.key] || soc.fallback}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={soc.label}
+                  className={`w-8 h-8 rounded-full ${soc.cls} text-white flex items-center justify-center hover:opacity-90`}
+                >
+                  {soc.symbol}
+                </a>
+              ))}
             </div>
           </div>
         </div>
@@ -196,13 +230,13 @@ export default function HomeFooter() {
             )}
           </p>
           <div className="flex flex-wrap items-center gap-3">
-            <a href="#top" className="hover:underline">{bi('Privacy Policy', 'गोपनीयता नीति')}</a>
+            <Link href="/privacy-policy" className="hover:underline">{bi('Privacy Policy', 'गोपनीयता नीति')}</Link>
             <span>|</span>
-            <a href="#top" className="hover:underline">{bi('Terms & Conditions', 'नियम एवं शर्तें')}</a>
+            <Link href="/terms-and-conditions" className="hover:underline">{bi('Terms & Conditions', 'नियम एवं शर्तें')}</Link>
             <span>|</span>
-            <a href="#top" className="hover:underline">{bi('Disclaimer', 'अस्वीकरण')}</a>
+            <Link href="/disclaimer" className="hover:underline">{bi('Disclaimer', 'अस्वीकरण')}</Link>
             <span>|</span>
-            <a href="#top" className="hover:underline">{bi('Sitemap', 'साइटमैप')}</a>
+            <Link href="/registration" className="hover:underline">{bi('Sitemap & Forms', 'साइटमैप एवं फॉर्म')}</Link>
           </div>
         </div>
       </div>

@@ -22,11 +22,25 @@ const NAV_LINKS = [
   { key: 'initiatives', en: 'Our Initiatives', hi: 'हमारी पहलें', href: '/initiatives', chevron: true },
   { key: 'employment', en: 'Employment Portal', hi: 'रोजगार पोर्टल', href: '/employment-portal' },
   { key: 'registration', en: 'Registration', hi: 'पंजीकरण', href: '/registration', chevron: true },
+  { key: 'join', en: 'Join Us', hi: 'हमसे जुड़ें', href: '/join-us' },
+  { key: 'schemes', en: 'Govt Schemes', hi: 'सरकारी योजनाएँ', href: '/government-schemes' },
   { key: 'blog', en: 'Blog', hi: 'ब्लॉग', href: '/blog' },
-  { key: 'media', en: 'Media Centre', hi: 'मीडिया केंद्र', href: '/blog', chevron: true },
+  { key: 'media', en: 'Media Centre', hi: 'मीडिया केंद्र', href: '/media-centre', chevron: true },
   { key: 'support', en: 'Support Us', hi: 'हमारा समर्थन करें', href: '/support-us', chevron: true },
   { key: 'contact', en: 'Contact Us', hi: 'संपर्क करें', href: '/contact-us' },
 ];
+
+const isNavActive = (key, pathname) =>
+  (key === 'about' && pathname === '/about') ||
+  (key === 'initiatives' && pathname === '/initiatives') ||
+  (key === 'employment' && pathname === '/employment-portal') ||
+  (key === 'registration' && pathname === '/registration') ||
+  (key === 'join' && pathname === '/join-us') ||
+  (key === 'schemes' && pathname === '/government-schemes') ||
+  (key === 'blog' && (pathname === '/blog' || pathname?.startsWith('/blog/'))) ||
+  (key === 'media' && pathname === '/media-centre') ||
+  (key === 'support' && (pathname === '/support-us' || pathname === '/support')) ||
+  (key === 'contact' && (pathname === '/contact-us' || pathname === '/contact'));
 
 export default function HomeNavbar({ onFocusSearch }) {
   const { lang, setLang, bi } = useLanguage();
@@ -38,7 +52,7 @@ export default function HomeNavbar({ onFocusSearch }) {
     if (typeof onFocusSearch === 'function') {
       onFocusSearch();
     } else {
-      router.push('/#schemes');
+      router.push('/government-schemes');
     }
   };
 
@@ -163,30 +177,23 @@ export default function HomeNavbar({ onFocusSearch }) {
 
       {/* 2. MAIN NAVIGATION BAR (Deep Navy #0B2C52) — Strictly Single Active Language */}
       <div className="bg-[#0B2C52] text-white">
-        <div className="max-w-[1360px] mx-auto px-4 xl:pl-[136px] hidden lg:flex items-center justify-between">
+        <div className="max-w-[1360px] mx-auto px-3 xl:pl-[122px] hidden lg:flex items-center justify-between gap-1">
           <nav className="flex items-center divide-x divide-white/10" aria-label={bi('Main navigation', 'मुख्य नेविगेशन')}>
             {NAV_LINKS.map((item) => {
-              const isActive =
-                (item.key === 'about' && pathname === '/about') ||
-                (item.key === 'initiatives' && pathname === '/initiatives') ||
-                (item.key === 'employment' && pathname === '/employment-portal') ||
-                (item.key === 'registration' && pathname === '/registration') ||
-                (item.key === 'blog' && pathname === '/blog') ||
-                (item.key === 'support' && (pathname === '/support-us' || pathname === '/support')) ||
-                (item.key === 'contact' && (pathname === '/contact-us' || pathname === '/contact'));
+              const isActive = isNavActive(item.key, pathname);
               return (
-                <div key={item.key} className="px-0.5 xl:px-1 py-1 flex items-center">
+                <div key={item.key} className="px-0.5 py-1 flex items-center">
                   <Link
                     href={item.href}
-                    className={`flex items-center gap-0.5 xl:gap-1 px-1.5 xl:px-3 py-2 transition ${
+                    className={`flex items-center gap-0.5 xl:gap-1 px-1.5 xl:px-2 py-2 transition ${
                       isActive
                         ? 'bg-[#F26522] text-white rounded-full shadow-sm'
                         : 'hover:bg-[#14447A] rounded-md'
                     }`}
                   >
-                    {item.isHome && <Home className="w-3.5 h-3.5 xl:w-4 xl:h-4 text-white shrink-0" />}
+                    {item.isHome && <Home className="w-3.5 h-3.5 text-white shrink-0" />}
                     <span
-                      className={`text-[11px] xl:text-[13px] font-bold text-white whitespace-nowrap ${
+                      className={`text-[10.5px] xl:text-[11.5px] 2xl:text-[12.5px] font-bold text-white whitespace-nowrap ${
                         lang === 'hi' ? 'font-devanagari' : ''
                       }`}
                     >
@@ -194,7 +201,7 @@ export default function HomeNavbar({ onFocusSearch }) {
                     </span>
                     {item.chevron && (
                       <ChevronDown
-                        className={`w-3 h-3 xl:w-3.5 xl:h-3.5 shrink-0 ${isActive ? 'text-white' : 'text-sky-200'}`}
+                        className={`w-3 h-3 shrink-0 ${isActive ? 'text-white' : 'text-sky-200'}`}
                       />
                     )}
                   </Link>
@@ -237,14 +244,7 @@ export default function HomeNavbar({ onFocusSearch }) {
           </div>
           <nav className="px-4 py-3 grid grid-cols-2 gap-2">
             {NAV_LINKS.map((item) => {
-              const isActive =
-                (item.key === 'about' && pathname === '/about') ||
-                (item.key === 'initiatives' && pathname === '/initiatives') ||
-                (item.key === 'employment' && pathname === '/employment-portal') ||
-                (item.key === 'registration' && pathname === '/registration') ||
-                (item.key === 'blog' && pathname === '/blog') ||
-                (item.key === 'support' && (pathname === '/support-us' || pathname === '/support')) ||
-                (item.key === 'contact' && (pathname === '/contact-us' || pathname === '/contact'));
+              const isActive = isNavActive(item.key, pathname);
               return (
                 <Link
                   key={item.key}

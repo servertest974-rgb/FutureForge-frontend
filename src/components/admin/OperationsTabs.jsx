@@ -1,12 +1,12 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { Download, Send, Trash2, UserPlus, Save, Loader2, Shield, KeyRound } from 'lucide-react';
+import { Download, Send, Trash2, UserPlus, Save, Loader2, Shield, KeyRound, Globe, Database } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
-import { adminFetch, downloadAdminCsv } from './adminApi';
+import { adminFetch, downloadAdminBackup, downloadAdminExport } from './adminApi';
 import { AdminModal, SectionToolbar, StatusBadge } from './AdminSharedUi';
 
-export function ReportsExportTab({ autoOpenUpdates = false, onModalHandled, onNotify, onUnauthorized }) {
+export function ReportsExportTab({ currentAdmin, autoOpenUpdates = false, onModalHandled, onNotify, onUnauthorized }) {
   const { bi } = useLanguage();
   const [reports, setReports] = useState(null);
   const [updates, setUpdates] = useState({ broadcasts: [], subscribers: [] });
@@ -47,10 +47,22 @@ export function ReportsExportTab({ autoOpenUpdates = false, onModalHandled, onNo
     }
   }, [autoOpenUpdates, onModalHandled]);
 
-  const handleExport = async (type) => {
+  const handleExport = async (type, format = 'csv') => {
     try {
-      await downloadAdminCsv(type);
-      onNotify?.(bi(`Exported ${type} CSV.`, `${type} डेटा डाउनलोड हो गया।`), 'success');
+      await downloadAdminExport(type, format);
+      onNotify?.(
+        bi(`Exported ${type} (${format.toUpperCase()}).`, `${type} डेटा (${format.toUpperCase()}) डाउनलोड हो गया।`),
+        'success'
+      );
+    } catch (err) {
+      onNotify?.(err.message, 'error');
+    }
+  };
+
+  const handleBackup = async () => {
+    try {
+      await downloadAdminBackup();
+      onNotify?.(bi('Full database JSON backup downloaded.', 'पूर्ण डेटाबेस बैकअप (.json) डाउनलोड हो गया।'), 'success');
     } catch (err) {
       onNotify?.(err.message, 'error');
     }
@@ -98,30 +110,45 @@ export function ReportsExportTab({ autoOpenUpdates = false, onModalHandled, onNo
   return (
     <div className="space-y-4">
       <SectionToolbar
-        title={bi('Reports, CSV Exports & Citizen Updates', 'रिपोर्ट्स, डेटा निर्यात एवं सूचना प्रसारण')}
+        title={bi('Reports, Excel/CSV Exports & Citizen Updates', 'रिपोर्ट्स, Excel/CSV निर्यात एवं सूचना प्रसारण')}
         subtitle={bi(
-          'Download structured datasets or broadcast updates to subscribers',
-          'पंजीकरण, न्यूज़लेटर व कार्यक्रम डेटा डाउनलोड करें और अपडेट भेजें'
+          'Download Excel (.xlsx) or CSV datasets, inspect District/Block analytics, or broadcast updates',
+          'Excel (.xlsx) या CSV डेटा डाउनलोड करें, जिला/ब्लॉक विश्लेषण देखें और अपडेट भेजें'
         )}
         primaryLabel={bi('Send Updates', 'अपडेट भेजें')}
         onPrimary={() => setComposeOpen(true)}
-      />
+      >
+        {currentAdmin?.role === 'Super Admin' && (
+          <button
+            type="button"
+            onClick={handleBackup}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold transition"
+          >
+            <Database className="w-3.5 h-3.5" />
+            <span>{bi('Download JSON Backup', 'डेटाबेस बैकअप (.json)')}</span>
+          </button>
+        )}
+      </SectionToolbar>
 
       {/* Export Tiles */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {[
           { key: 'registrations', label: bi('All Registrations', 'सभी पंजीकरण'), count: reports?.totals?.registrations ?? 0 },
-          { key: 'volunteers', label: bi('Volunteers CSV', 'स्वयंसेवक CSV'), count: null },
-          { key: 'quick', label: bi('Quick & Contact Forms', 'त्वरित एवं संपर्क फॉर्म'), count: null },
+          { key: 'contact-inquiries', label: bi('Contact Inquiries', 'संपर्क पूछताछ'), count: reports?.totals?.inquiries ?? 0 },
+          { key: 'support-pledges', label: bi('Support Pledges', 'सहयोग प्रस्ताव'), count: reports?.totals?.pledges ?? 0 },
+          { key: 'job-vacancies', label: bi('Submitted Vacancies', 'प्राप्त रिक्तियाँ'), count: reports?.totals?.vacancies ?? 0 },
+          { key: 'blog', label: bi('Blog Articles', 'ब्लॉग लेख'), count: reports?.totals?.blogs ?? 0 },
+          { key: 'blog-submissions', label: bi('Guest Blog Pitches', 'अतिथि लेख'), count: reports?.totals?.blogSubmissions ?? 0 },
+          { key: 'blog-comments', label: bi('Reader Comments', 'पाठक टिप्पणियाँ'), count: reports?.totals?.blogComments ?? 0 },
+          { key: 'volunteers', label: bi('Volunteers', 'स्वयंसेवक सूची'), count: null },
+          { key: 'quick', label: bi('Quick Registrations', 'त्वरित पंजीकरण'), count: null },
           { key: 'newsletter', label: bi('Newsletter List', 'न्यूज़लेटर सदस्य'), count: reports?.totals?.subscribers ?? 0 },
           { key: 'jobs', label: bi('Job Listings', 'रोज़गार सूची'), count: reports?.totals?.jobs ?? 0 },
           { key: 'events', label: bi('Events Schedule', 'कार्यक्रम सूची'), count: reports?.totals?.events ?? 0 },
         ].map((exp) => (
-          <button
+          <div
             key={exp.key}
-            type="button"
-            onClick={() => handleExport(exp.key)}
-            className="bg-white rounded-xl border border-slate-200 p-4 text-left hover:border-[#16A34A] hover:shadow-md transition flex flex-col justify-between gap-3"
+            className="bg-white rounded-xl border border-slate-200 p-4 flex flex-col justify-between gap-3 hover:border-emerald-300 transition"
           >
             <div className="flex items-center justify-between">
               <span className="p-2 rounded-lg bg-emerald-50 text-[#16A34A]">
@@ -133,19 +160,34 @@ export function ReportsExportTab({ autoOpenUpdates = false, onModalHandled, onNo
             </div>
             <div>
               <p className="text-xs font-bold text-slate-800">{exp.label}</p>
-              <p className="text-[11px] text-emerald-700 font-semibold mt-0.5">Download CSV &rarr;</p>
+              <div className="mt-2.5 flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => handleExport(exp.key, 'csv')}
+                  className="flex-1 py-1 px-2 rounded-md border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-bold transition"
+                >
+                  .CSV
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleExport(exp.key, 'xlsx')}
+                  className="flex-1 py-1 px-2 rounded-md bg-[#0B2C52] hover:bg-[#14447A] text-white text-[11px] font-bold transition"
+                >
+                  .XLSX (Excel)
+                </button>
+              </div>
             </div>
-          </button>
+          </div>
         ))}
       </div>
 
-      {/* Category & State Breakdown */}
+      {/* Category, State, District & Block Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="bg-white rounded-xl border border-slate-200 p-4">
           <h3 className="text-sm font-bold text-[#0B2C52] mb-3">
             {bi('Registrations by Category', 'श्रेणी के अनुसार वितरण')}
           </h3>
-          <div className="space-y-2 text-xs">
+          <div className="space-y-2 text-xs max-h-64 overflow-y-auto">
             {(reports?.byCategory || []).length === 0 ? (
               <p className="text-slate-500">No registration records yet.</p>
             ) : (
@@ -163,7 +205,7 @@ export function ReportsExportTab({ autoOpenUpdates = false, onModalHandled, onNo
           <h3 className="text-sm font-bold text-[#0B2C52] mb-3">
             {bi('Geographic Reach (By State)', 'राज्य के अनुसार पहुँच')}
           </h3>
-          <div className="space-y-2 text-xs">
+          <div className="space-y-2 text-xs max-h-64 overflow-y-auto">
             {(reports?.byState || []).length === 0 ? (
               <p className="text-slate-500">No geographic data yet.</p>
             ) : (
@@ -175,6 +217,60 @@ export function ReportsExportTab({ autoOpenUpdates = false, onModalHandled, onNo
               ))
             )}
           </div>
+        </div>
+
+        <div className="bg-white rounded-xl border border-slate-200 p-4">
+          <h3 className="text-sm font-bold text-[#0B2C52] mb-3">
+            {bi('District-Wise Breakdown', 'जिला-वार विश्लेषण')}
+          </h3>
+          <div className="space-y-2 text-xs max-h-64 overflow-y-auto">
+            {(reports?.byDistrict || []).length === 0 ? (
+              <p className="text-slate-500">No district records yet.</p>
+            ) : (
+              reports.byDistrict.map((row) => (
+                <div key={row.name} className="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-50">
+                  <span className="font-semibold text-slate-700">{row.name}</span>
+                  <span className="font-black text-[#15803D]">{row.count}</span>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        <div className="bg-white rounded-xl border border-slate-200 p-4">
+          <h3 className="text-sm font-bold text-[#0B2C52] mb-3">
+            {bi('Block / City Breakdown', 'ब्लॉक / नगर विश्लेषण')}
+          </h3>
+          <div className="space-y-2 text-xs max-h-64 overflow-y-auto">
+            {(reports?.byBlock || []).length === 0 ? (
+              <p className="text-slate-500">No block/city records yet.</p>
+            ) : (
+              reports.byBlock.map((row) => (
+                <div key={row.name} className="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-50">
+                  <span className="font-semibold text-slate-700">{row.name}</span>
+                  <span className="font-black text-[#6D28D9]">{row.count}</span>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        <div className="bg-white rounded-xl border border-slate-200 p-4 lg:col-span-2">
+          <h3 className="text-sm font-bold text-[#0B2C52] mb-3">
+            {bi('Village / Gram Panchayat Breakdown (Registrations + Surveys)', 'ग्राम / पंचायत-वार विश्लेषण (पंजीकरण एवं सर्वेक्षण)')}
+          </h3>
+          {(reports?.byVillage || []).length === 0 ? (
+            <p className="text-xs text-slate-500">No village records yet.</p>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs max-h-64 overflow-y-auto">
+              {reports.byVillage.map((row) => (
+                <div key={row.name} className="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-50">
+                  <span className="font-semibold text-slate-700">{row.name}</span>
+                  <span className="font-black text-[#0284C7]">{row.count}</span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
@@ -672,16 +768,161 @@ export function SettingsTab({ currentAdmin, onProfileUpdated, onNotify, onUnauth
               <span>Maintenance Notice Banner</span>
             </label>
           </div>
+          <div className="sm:col-span-2 pt-2 border-t border-slate-100">
+            <h4 className="text-xs font-extrabold text-[#0B2C52] uppercase tracking-wide flex items-center gap-1.5 mb-2">
+              <Globe className="w-3.5 h-3.5 text-[#F26522]" />
+              <span>{bi('SEO, Sitemap & Founder Desk Settings', 'SEO, साइटमैप एवं संस्थापक संदेश सेटिंग्स')}</span>
+            </h4>
+          </div>
+          <div className="sm:col-span-2">
+            <label className="block font-bold text-slate-700 mb-1">SEO Website Title</label>
+            <input
+              type="text"
+              value={settings.seoTitle || ''}
+              onChange={(e) => setSettings({ ...settings, seoTitle: e.target.value })}
+              className="w-full px-3 py-2 rounded-lg border border-slate-300"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="block font-bold text-slate-700 mb-1">SEO Meta Description</label>
+            <textarea
+              rows={2}
+              value={settings.seoDescription || ''}
+              onChange={(e) => setSettings({ ...settings, seoDescription: e.target.value })}
+              className="w-full px-3 py-2 rounded-lg border border-slate-300"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="block font-bold text-slate-700 mb-1">SEO Keywords (comma-separated)</label>
+            <input
+              type="text"
+              value={settings.seoKeywords || ''}
+              onChange={(e) => setSettings({ ...settings, seoKeywords: e.target.value })}
+              className="w-full px-3 py-2 rounded-lg border border-slate-300"
+            />
+          </div>
+          <div>
+            <label className="block font-bold text-slate-700 mb-1">Canonical Website URL</label>
+            <input
+              type="url"
+              value={settings.siteUrl || ''}
+              onChange={(e) => setSettings({ ...settings, siteUrl: e.target.value })}
+              className="w-full px-3 py-2 rounded-lg border border-slate-300"
+            />
+          </div>
+          <div>
+            <label className="block font-bold text-slate-700 mb-1">Google Site Verification Code</label>
+            <input
+              type="text"
+              value={settings.googleVerificationCode || ''}
+              onChange={(e) => setSettings({ ...settings, googleVerificationCode: e.target.value })}
+              placeholder="Optional verification meta token"
+              className="w-full px-3 py-2 rounded-lg border border-slate-300"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="block font-bold text-slate-700 mb-1">Founder Desk Quote (EN)</label>
+            <textarea
+              rows={2}
+              value={settings.founderDeskQuoteEn || ''}
+              onChange={(e) => setSettings({ ...settings, founderDeskQuoteEn: e.target.value })}
+              className="w-full px-3 py-2 rounded-lg border border-slate-300"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="block font-bold text-slate-700 mb-1">Founder Desk Quote (HI)</label>
+            <textarea
+              rows={2}
+              value={settings.founderDeskQuoteHi || ''}
+              onChange={(e) => setSettings({ ...settings, founderDeskQuoteHi: e.target.value })}
+              className="w-full px-3 py-2 rounded-lg border border-slate-300"
+            />
+          </div>
+          <div className="sm:col-span-2 pt-2 border-t border-slate-100">
+            <h4 className="text-xs font-extrabold text-[#0B2C52] uppercase tracking-wide mb-2">
+              {bi('Official Social Media Links (Footer)', 'आधिकारिक सोशल मीडिया लिंक (फुटर)')}
+            </h4>
+          </div>
+          <div>
+            <label className="block font-bold text-slate-700 mb-1">YouTube URL</label>
+            <input
+              type="url"
+              value={settings.youtubeUrl || ''}
+              onChange={(e) => setSettings({ ...settings, youtubeUrl: e.target.value })}
+              className="w-full px-3 py-2 rounded-lg border border-slate-300"
+            />
+          </div>
+          <div>
+            <label className="block font-bold text-slate-700 mb-1">Facebook URL</label>
+            <input
+              type="url"
+              value={settings.facebookUrl || ''}
+              onChange={(e) => setSettings({ ...settings, facebookUrl: e.target.value })}
+              className="w-full px-3 py-2 rounded-lg border border-slate-300"
+            />
+          </div>
+          <div>
+            <label className="block font-bold text-slate-700 mb-1">Instagram URL</label>
+            <input
+              type="url"
+              value={settings.instagramUrl || ''}
+              onChange={(e) => setSettings({ ...settings, instagramUrl: e.target.value })}
+              className="w-full px-3 py-2 rounded-lg border border-slate-300"
+            />
+          </div>
+          <div>
+            <label className="block font-bold text-slate-700 mb-1">LinkedIn URL</label>
+            <input
+              type="url"
+              value={settings.linkedinUrl || ''}
+              onChange={(e) => setSettings({ ...settings, linkedinUrl: e.target.value })}
+              className="w-full px-3 py-2 rounded-lg border border-slate-300"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="block font-bold text-slate-700 mb-1">X / Twitter URL</label>
+            <input
+              type="url"
+              value={settings.twitterUrl || ''}
+              onChange={(e) => setSettings({ ...settings, twitterUrl: e.target.value })}
+              className="w-full px-3 py-2 rounded-lg border border-slate-300"
+            />
+          </div>
         </div>
-        <div className="pt-2">
+        <div className="pt-2 flex flex-wrap items-center justify-between gap-2">
           <button
             type="submit"
-            disabled={savingSettings}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0B2C52] hover:bg-[#14447A] text-white font-bold"
+            disabled={savingSettings || currentAdmin?.role !== 'Super Admin'}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0B2C52] hover:bg-[#14447A] text-white font-bold disabled:opacity-50"
           >
             <Save className="w-4 h-4" />
             <span>{savingSettings ? 'Saving...' : bi('Save Settings', 'सेटिंग्स सहेजें')}</span>
           </button>
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+            <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer" className="px-2.5 py-1.5 rounded border border-slate-200 hover:bg-slate-50 text-[#0B2C52]">
+              View /sitemap.xml
+            </a>
+            <a href="/robots.txt" target="_blank" rel="noopener noreferrer" className="px-2.5 py-1.5 rounded border border-slate-200 hover:bg-slate-50 text-[#0B2C52]">
+              View /robots.txt
+            </a>
+            {currentAdmin?.role === 'Super Admin' && (
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await downloadAdminBackup();
+                    onNotify?.(bi('Database backup downloaded.', 'डेटाबेस बैकअप डाउनलोड हो गया।'), 'success');
+                  } catch (err) {
+                    onNotify?.(err.message, 'error');
+                  }
+                }}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900"
+              >
+                <Database className="w-3.5 h-3.5" />
+                <span>{bi('Backup (.json)', 'बैकअप')}</span>
+              </button>
+            )}
+          </div>
         </div>
       </form>
 

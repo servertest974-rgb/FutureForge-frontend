@@ -236,6 +236,14 @@ export default function SupportUsPage() {
   const [donorName, setDonorName] = useState('');
   const [donorMobile, setDonorMobile] = useState('');
   const [donorEmail, setDonorEmail] = useState('');
+  const [donorCity, setDonorCity] = useState('');
+  const [donorState, setDonorState] = useState('');
+  const [supporterType, setSupporterType] = useState('Individual');
+  const [preferredInitiative, setPreferredInitiative] = useState('Education & Learning Support');
+  const [supportMode, setSupportMode] = useState('Financial');
+  const [proposedContribution, setProposedContribution] = useState('');
+  const [donorMessage, setDonorMessage] = useState('');
+  const [agreedToTerms, setAgreedToTerms] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [pledgeId, setPledgeId] = useState('');
   const [pledgeErr, setPledgeErr] = useState('');
@@ -264,27 +272,36 @@ export default function SupportUsPage() {
     setPledgeErr('');
     setPledgeId('');
 
-    const categoryLabel =
-      supportType === 'Financial Contribution' && amount
-        ? `${supportType} (INR ${amount})`
-        : supportType;
-
     try {
-      const res = await fetch(`${API_BASE}/api/quick-registration`, {
+      const res = await fetch(`${API_BASE}/api/support-pledges`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          category: categoryLabel,
-          fullName: donorName.trim(),
+          organizationOrName: donorName.trim(),
           mobile: donorMobile.trim(),
+          email: donorEmail.trim(),
+          city: donorCity.trim(),
+          state: donorState.trim(),
+          supporterType,
+          preferredInitiative,
+          supportMode: supportType === 'CSR & Institutional Partnership' ? 'CSR / Institutional' : supportMode,
+          supportCategory: supportType,
+          amountInr: supportType === 'Financial Contribution' ? Number(amount || 0) : 0,
+          proposedContribution: proposedContribution.trim(),
+          message: donorMessage.trim(),
+          agreedToTerms,
         }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Submission failed');
-      setPledgeId(data.registrationId);
+      setPledgeId(data.pledgeId || data.registrationId);
       setDonorName('');
       setDonorMobile('');
       setDonorEmail('');
+      setDonorCity('');
+      setDonorState('');
+      setProposedContribution('');
+      setDonorMessage('');
     } catch (err) {
       setPledgeErr(
         err.message ||
@@ -930,9 +947,14 @@ export default function SupportUsPage() {
 
       {/* CONTRIBUTION / SUPPORT PLEDGE MODAL */}
       {supportModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 overflow-y-auto">
-          <div className="max-w-lg w-full rounded-xl bg-white p-6 shadow-2xl border border-slate-200 my-8">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/65 backdrop-blur-[2px] p-3 sm:p-6"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSupportModalOpen(false);
+          }}
+        >
+          <div className="max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden rounded-2xl bg-white shadow-2xl border border-slate-200">
+            <div className="shrink-0 flex items-center justify-between border-b border-slate-200 bg-slate-50/95 px-5 sm:px-6 py-4">
               <div className="flex items-center gap-2">
                 <Heart className="w-5 h-5 text-[#F26522]" />
                 <h3 className={`text-lg font-black text-[#0B2C52] ${isHi ? 'font-devanagari' : ''}`}>
@@ -943,12 +965,13 @@ export default function SupportUsPage() {
                 type="button"
                 onClick={() => setSupportModalOpen(false)}
                 aria-label={bi('Close modal', 'बंद करें')}
-                className="p-1 text-slate-500 hover:text-slate-800"
+                className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200/70 hover:text-slate-800 transition"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
+            <div className="flex-1 overflow-y-auto px-5 sm:px-6 py-4">
             {pledgeId ? (
               <div className="py-6 text-center space-y-3">
                 <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
@@ -1079,6 +1102,100 @@ export default function SupportUsPage() {
                   </div>
                 </div>
 
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className={`block text-xs font-bold text-[#0B2C52] mb-1 ${isHi ? 'font-devanagari' : ''}`}>
+                      {bi('City', 'शहर')}
+                    </label>
+                    <input
+                      type="text"
+                      value={donorCity}
+                      onChange={(e) => setDonorCity(e.target.value)}
+                      placeholder={bi('Enter city', 'शहर का नाम')}
+                      className="w-full rounded-md border border-slate-300 px-3 py-2 text-xs outline-none focus:border-[#0B2C52]"
+                    />
+                  </div>
+                  <div>
+                    <label className={`block text-xs font-bold text-[#0B2C52] mb-1 ${isHi ? 'font-devanagari' : ''}`}>
+                      {bi('State', 'राज्य')}
+                    </label>
+                    <input
+                      type="text"
+                      value={donorState}
+                      onChange={(e) => setDonorState(e.target.value)}
+                      placeholder={bi('Enter state', 'राज्य')}
+                      className="w-full rounded-md border border-slate-300 px-3 py-2 text-xs outline-none focus:border-[#0B2C52]"
+                    />
+                  </div>
+                  <div>
+                    <label className={`block text-xs font-bold text-[#0B2C52] mb-1 ${isHi ? 'font-devanagari' : ''}`}>
+                      {bi('Individual / Corporate', 'व्यक्तिगत / कॉर्पोरेट')}
+                    </label>
+                    <select
+                      value={supporterType}
+                      onChange={(e) => setSupporterType(e.target.value)}
+                      className="w-full rounded-md border border-slate-300 px-3 py-2 text-xs outline-none focus:border-[#0B2C52]"
+                    >
+                      <option value="Individual">{bi('Individual Supporter', 'व्यक्तिगत सहयोगी')}</option>
+                      <option value="Corporate">{bi('Corporate / CSR', 'कॉर्पोरेट / CSR')}</option>
+                      <option value="Institution">{bi('Institution / Trust', 'संस्था / ट्रस्ट')}</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className={`block text-xs font-bold text-[#0B2C52] mb-1 ${isHi ? 'font-devanagari' : ''}`}>
+                      {bi('Support Mode', 'सहयोग प्रकार')}
+                    </label>
+                    <select
+                      value={supportMode}
+                      onChange={(e) => setSupportMode(e.target.value)}
+                      className="w-full rounded-md border border-slate-300 px-3 py-2 text-xs outline-none focus:border-[#0B2C52]"
+                    >
+                      <option value="Financial">{bi('Financial', 'वित्तीय')}</option>
+                      <option value="Non-Financial">{bi('Non-Financial', 'गैर-वित्तीय')}</option>
+                      <option value="Resource / In-Kind">{bi('Resource / In-Kind', 'सामग्री / सेवा सहयोग')}</option>
+                      <option value="CSR / Institutional">{bi('CSR / Institutional', 'CSR / संस्थागत')}</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className={`block text-xs font-bold text-[#0B2C52] mb-1 ${isHi ? 'font-devanagari' : ''}`}>
+                    {bi('Preferred Initiative & Additional Message', 'पसंदीदा अभियान एवं संदेश')}
+                  </label>
+                  <select
+                    value={preferredInitiative}
+                    onChange={(e) => setPreferredInitiative(e.target.value)}
+                    className="w-full rounded-md border border-slate-300 px-3 py-2 text-xs outline-none focus:border-[#0B2C52] mb-2"
+                  >
+                    <option value="Education & Learning Support">{bi('Support Education', 'शिक्षा सहयोग')}</option>
+                    <option value="Skill Development & Training">{bi('Support Skill Development', 'कौशल विकास सहयोग')}</option>
+                    <option value="Women Empowerment & SHGs">{bi('Support Women Empowerment', 'महिला सशक्तिकरण सहयोग')}</option>
+                    <option value="Rural Development & Villages">{bi('Support Rural Development', 'ग्रामीण विकास सहयोग')}</option>
+                    <option value="Health & Community Welfare">{bi('Support Community Welfare', 'सामुदायिक कल्याण सहयोग')}</option>
+                  </select>
+                  <textarea
+                    rows={2}
+                    value={proposedContribution || donorMessage}
+                    onChange={(e) => {
+                      setProposedContribution(e.target.value);
+                      setDonorMessage(e.target.value);
+                    }}
+                    placeholder={bi('Proposed contribution or message (optional)...', 'प्रस्तावित सहयोग विवरण या संदेश (वैकल्पिक)...')}
+                    className="w-full rounded-md border border-slate-300 px-3 py-2 text-xs outline-none focus:border-[#0B2C52]"
+                  />
+                </div>
+
+                <label className="flex items-center gap-2 text-[11px] font-medium text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    required
+                    checked={agreedToTerms}
+                    onChange={(e) => setAgreedToTerms(e.target.checked)}
+                    className="h-3.5 w-3.5 accent-[#0B2C52]"
+                  />
+                  <span>{bi('I consent to Future Forge contacting me regarding this support request.', 'मैं सहमत हूँ कि संस्था इस सहयोग प्रस्ताव हेतु संपर्क कर सकती है।')}</span>
+                </label>
+
                 {pledgeErr && (
                   <p className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700">
                     {pledgeErr}
@@ -1110,13 +1227,14 @@ export default function SupportUsPage() {
                 </div>
               </form>
             )}
+            </div>
           </div>
         </div>
       )}
 
       {/* TRANSPARENCY & ACCOUNTABILITY REPORTS MODAL */}
       {reportsOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4">
           <div className="max-w-lg w-full rounded-xl bg-white p-6 shadow-2xl border border-slate-200">
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <div className="flex items-center gap-2">

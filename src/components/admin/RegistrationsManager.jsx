@@ -1,23 +1,29 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { Download, Eye, Trash2, CheckCircle2, Loader2 } from 'lucide-react';
+import { Download, Eye, Paperclip, Trash2, CheckCircle2, Loader2 } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
-import { adminFetch, downloadAdminCsv } from './adminApi';
+import { adminFetch, downloadAdminAttachment, downloadAdminExport } from './adminApi';
 import { AdminModal, SectionToolbar, StatusBadge } from './AdminSharedUi';
 
 const CATEGORIES = [
   'All',
+  'Member Registration',
   'Student Registration',
   'Job Seeker Registration',
   'Employer Registration',
-  'Member Registration',
-  'Volunteer Registration',
-  'Mentor Registration',
-  'Village Representative Registration',
-  'Women Empowerment Registration',
   'Skill Development Registration',
+  'Women Empowerment Registration',
+  'Entrepreneurship Registration',
+  'Volunteer Registration',
+  'Village Representative Registration',
+  'Mentor Registration',
   'Partnership Registration',
+  'Health Awareness Registration',
+  'Legal Awareness Registration',
+  'Government Scheme Registration',
+  'Local Talent Registration',
+  'Event Registration',
 ];
 
 const STATUSES = ['All', 'Pending', 'Verified', 'Active', 'Reviewed', 'Approved', 'Rejected'];
@@ -25,6 +31,9 @@ const STATUSES = ['All', 'Pending', 'Verified', 'Active', 'Reviewed', 'Approved'
 export default function RegistrationsManager({
   membersOnly = false,
   initialCategory = 'All',
+  lockCategory = false,
+  customTitle = '',
+  customSubtitle = '',
   onNotify,
   onUnauthorized,
   onDataChanged,
@@ -36,6 +45,11 @@ export default function RegistrationsManager({
   const [category, setCategory] = useState(initialCategory || 'All');
   const [status, setStatus] = useState('All');
   const [source, setSource] = useState('all');
+  const [geoState, setGeoState] = useState('All');
+  const [geoDistrict, setGeoDistrict] = useState('All');
+  const [geoBlock, setGeoBlock] = useState('All');
+  const [geoVillage, setGeoVillage] = useState('All');
+  const [geoOptions, setGeoOptions] = useState({ states: [], districts: [], blocks: [], villages: [] });
 
   const [selected, setSelected] = useState(null);
   const [editStatus, setEditStatus] = useState('Pending');
@@ -68,16 +82,21 @@ export default function RegistrationsManager({
       if (category && category !== 'All') params.set('category', category);
       if (status && status !== 'All') params.set('status', status);
       if (source && source !== 'all') params.set('source', source);
+      if (geoState && geoState !== 'All') params.set('state', geoState);
+      if (geoDistrict && geoDistrict !== 'All') params.set('district', geoDistrict);
+      if (geoBlock && geoBlock !== 'All') params.set('block', geoBlock);
+      if (geoVillage && geoVillage !== 'All') params.set('village', geoVillage);
       if (membersOnly) params.set('group', 'members');
 
       const data = await adminFetch(`/api/admin/registrations?${params.toString()}`, {}, onUnauthorized);
       setItems(data.items || []);
+      if (data.geoOptions) setGeoOptions(data.geoOptions);
     } catch (err) {
       onNotify?.(err.message, 'error');
     } finally {
       setLoading(false);
     }
-  }, [search, category, status, source, membersOnly, onNotify, onUnauthorized]);
+  }, [search, category, status, source, geoState, geoDistrict, geoBlock, geoVillage, membersOnly, onNotify, onUnauthorized]);
 
   useEffect(() => {
     loadList();
@@ -165,7 +184,7 @@ export default function RegistrationsManager({
     }
   };
 
-  const handleExport = async () => {
+  const handleExport = async (format = 'csv') => {
     try {
       const exportType =
         source === 'volunteer' || category.toLowerCase().includes('volunteer')
@@ -173,8 +192,11 @@ export default function RegistrationsManager({
           : source === 'quick'
           ? 'quick'
           : 'registrations';
-      await downloadAdminCsv(exportType);
-      onNotify?.(bi('CSV exported.', 'सीएसवी फाइल डाउनलोड हो गई।'), 'success');
+      await downloadAdminExport(exportType, format);
+      onNotify?.(
+        bi(`${format.toUpperCase()} exported.`, `${format.toUpperCase()} फाइल डाउनलोड हो गई।`),
+        'success'
+      );
     } catch (err) {
       onNotify?.(err.message, 'error');
     }
@@ -184,31 +206,37 @@ export default function RegistrationsManager({
     <div className="space-y-4">
       <SectionToolbar
         title={
-          membersOnly
+          customTitle ||
+          (membersOnly
             ? bi('Members, Volunteers & Village Representatives', 'सदस्य, स्वयंसेवक एवं ग्राम प्रतिनिधि')
-            : bi('Registrations & Intake Forms', 'पंजीकरण एवं फॉर्म प्रबंधन')
+            : bi('Registrations & Intake Forms', 'पंजीकरण एवं फॉर्म प्रबंधन'))
         }
-        subtitle={bi(
-          `${items.length} matching records across public & portal submissions`,
-          `कुल ${items.length} रिकॉर्ड प्राप्त हुए`
-        )}
+        subtitle={
+          customSubtitle ||
+          bi(
+            `${items.length} matching records across public & portal submissions`,
+            `कुल ${items.length} रिकॉर्ड प्राप्त हुए`
+          )
+        }
         search={search}
         onSearchChange={setSearch}
         searchPlaceholder={bi('Search by name, mobile, ID, district...', 'नाम, मोबाइल, आईडी या जिला खोजें...')}
         primaryLabel={bi('Add Record', 'नया जोड़ें')}
         onPrimary={() => setAddOpen(true)}
       >
-        <select
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-          className="px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white text-slate-700 font-semibold"
-        >
-          {CATEGORIES.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </select>
+        {!lockCategory && (
+          <select
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            className="px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white text-slate-700 font-semibold"
+          >
+            {CATEGORIES.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+        )}
 
         <select
           value={status}
@@ -222,24 +250,98 @@ export default function RegistrationsManager({
           ))}
         </select>
 
+        {!lockCategory && (
+          <select
+            value={source}
+            onChange={(e) => setSource(e.target.value)}
+            className="px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white text-slate-700 font-semibold"
+          >
+            <option value="all">{bi('All Forms', 'सभी फॉर्म')}</option>
+            <option value="volunteer">{bi('Volunteer Portal', 'स्वयंसेवक पोर्टल')}</option>
+            <option value="full">{bi('Full Forms', 'विस्तृत फॉर्म')}</option>
+            <option value="quick">{bi('Quick / Inquiry / Support', 'त्वरित / पूछताछ / सहयोग')}</option>
+          </select>
+        )}
+
         <select
-          value={source}
-          onChange={(e) => setSource(e.target.value)}
+          value={geoState}
+          onChange={(e) => {
+            setGeoState(e.target.value);
+            setGeoDistrict('All');
+            setGeoBlock('All');
+            setGeoVillage('All');
+          }}
           className="px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white text-slate-700 font-semibold"
         >
-          <option value="all">{bi('All Forms', 'सभी फॉर्म')}</option>
-          <option value="volunteer">{bi('Volunteer Portal', 'स्वयंसेवक पोर्टल')}</option>
-          <option value="full">{bi('Full Forms', 'विस्तृत फॉर्म')}</option>
-          <option value="quick">{bi('Quick / Inquiry / Support', 'त्वरित / पूछताछ / सहयोग')}</option>
+          <option value="All">{bi('All States', 'सभी राज्य')}</option>
+          {geoOptions.states.map((st) => (
+            <option key={st} value={st}>
+              {st}
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={geoDistrict}
+          onChange={(e) => {
+            setGeoDistrict(e.target.value);
+            setGeoBlock('All');
+            setGeoVillage('All');
+          }}
+          className="px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white text-slate-700 font-semibold"
+        >
+          <option value="All">{bi('All Districts', 'सभी जिले')}</option>
+          {geoOptions.districts.map((dist) => (
+            <option key={dist} value={dist}>
+              {dist}
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={geoBlock}
+          onChange={(e) => {
+            setGeoBlock(e.target.value);
+            setGeoVillage('All');
+          }}
+          className="px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white text-slate-700 font-semibold"
+        >
+          <option value="All">{bi('All Blocks / Cities', 'सभी ब्लॉक / शहर')}</option>
+          {geoOptions.blocks.map((blk) => (
+            <option key={blk} value={blk}>
+              {blk}
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={geoVillage}
+          onChange={(e) => setGeoVillage(e.target.value)}
+          className="px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white text-slate-700 font-semibold"
+        >
+          <option value="All">{bi('All Villages', 'सभी ग्राम')}</option>
+          {(geoOptions.villages || []).map((vil) => (
+            <option key={vil} value={vil}>
+              {vil}
+            </option>
+          ))}
         </select>
 
         <button
           type="button"
-          onClick={handleExport}
+          onClick={() => handleExport('csv')}
           className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition"
         >
           <Download className="w-3.5 h-3.5" />
-          <span>{bi('Export CSV', 'CSV निर्यात')}</span>
+          <span>{bi('Export CSV', 'CSV')}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => handleExport('xlsx')}
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#0B2C52] bg-[#0B2C52] hover:bg-[#14447A] text-white text-xs font-bold transition"
+        >
+          <Download className="w-3.5 h-3.5" />
+          <span>{bi('Export Excel (.xlsx)', 'Excel (.xlsx)')}</span>
         </button>
       </SectionToolbar>
 
@@ -283,7 +385,7 @@ export default function RegistrationsManager({
                       {item.email && <p className="text-[11px] text-slate-500">{item.email}</p>}
                     </td>
                     <td className="py-3 px-4 text-slate-600">
-                      {[item.district, item.state].filter(Boolean).join(', ') || '—'}
+                      {[item.village || item.cityBlock, item.district, item.state].filter(Boolean).join(', ') || '—'}
                     </td>
                     <td className="py-3 px-4 whitespace-nowrap">
                       <StatusBadge status={item.status} />
@@ -346,13 +448,70 @@ export default function RegistrationsManager({
                   <p className="font-bold text-slate-800 mt-0.5">{selected.qualification}</p>
                 </div>
               )}
-              {selected.areasOfInterest?.length > 0 && (
+              {selected.whatsappNumber && (
                 <div>
+                  <p className="text-slate-400 font-semibold">WhatsApp</p>
+                  <p className="font-bold text-slate-800 mt-0.5">{selected.whatsappNumber}</p>
+                </div>
+              )}
+              {selected.cityBlock && (
+                <div>
+                  <p className="text-slate-400 font-semibold">City / Block / Village</p>
+                  <p className="font-bold text-slate-800 mt-0.5">{selected.cityBlock}</p>
+                </div>
+              )}
+              {selected.areasOfInterest?.length > 0 && (
+                <div className="col-span-2">
                   <p className="text-slate-400 font-semibold">Interests</p>
                   <p className="font-bold text-slate-800 mt-0.5">{selected.areasOfInterest.join(', ')}</p>
                 </div>
               )}
             </div>
+
+            {selected.details && Object.keys(selected.details).length > 0 && (
+              <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
+                <p className="text-[11px] font-extrabold text-[#0B2C52] uppercase tracking-wider">
+                  {bi('Category-Specific Form Details', 'श्रेणी-विशिष्ट फॉर्म विवरण')}
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {Object.entries(selected.details).map(([k, v]) => (
+                    <div key={k} className="min-w-0">
+                      <p className="text-[10.5px] font-semibold text-slate-400 capitalize">
+                        {k.replace(/([A-Z])/g, ' $1')}
+                      </p>
+                      <p className="font-bold text-slate-800 break-words">
+                        {Array.isArray(v) ? v.join(', ') : String(v)}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {selected.attachments?.length > 0 && (
+              <div className="bg-emerald-50/70 p-3 rounded-xl border border-emerald-200 space-y-2">
+                <p className="text-[11px] font-extrabold text-emerald-900">
+                  {bi('Uploaded Documents & Attachments', 'अपलोड किए गए दस्तावेज़')}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {selected.attachments.map((att, idx) => (
+                    <button
+                      key={att.fileId || idx}
+                      type="button"
+                      onClick={() =>
+                        downloadAdminAttachment(att.fileId, att.fileName).catch((err) =>
+                          onNotify?.(err.message, 'error')
+                        )
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-white border border-emerald-300 px-3 py-1.5 text-[11px] font-bold text-emerald-900 hover:bg-emerald-100 transition"
+                    >
+                      <Paperclip className="w-3.5 h-3.5" />
+                      <span>{att.label}: {att.fileName}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div>
               <label className="block font-bold text-slate-700 mb-1">{bi('Review Status', 'समीक्षा स्थिति')}</label>

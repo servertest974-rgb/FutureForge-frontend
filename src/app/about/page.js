@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   GraduationCap,
@@ -29,6 +29,8 @@ import {
 import { useLanguage } from '@/context/LanguageContext';
 import HomeNavbar from '@/components/HomeNavbar';
 import HomeFooter from '@/components/HomeFooter';
+
+const API_BASE = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') || 'http://localhost:5000';
 
 const NINE_PILLARS = [
   { en: 'Education', hi: 'शिक्षा', icon: GraduationCap, color: 'text-[#0B2C52]' },
@@ -278,6 +280,24 @@ const STRATEGIC_GOALS = [
 export default function AboutPage() {
   const { lang, bi } = useLanguage();
   const isHi = lang === 'hi';
+  const [founderQuote, setFounderQuote] = useState({ en: '', hi: '' });
+
+  useEffect(() => {
+    let active = true;
+    fetch(`${API_BASE}/api/site-settings`)
+      .then((r) => r.json())
+      .then((data) => {
+        if (!active || !data?.settings) return;
+        setFounderQuote({
+          en: data.settings.founderDeskQuoteEn || '',
+          hi: data.settings.founderDeskQuoteHi || '',
+        });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F4F7FA]">
@@ -494,8 +514,10 @@ export default function AboutPage() {
                     }`}
                   >
                     {bi(
-                      'With this conviction, Future Forge works tirelessly to help youth, women, and underserved groups become self-reliant with dignified opportunities.',
-                      'फ्यूचर फोर्ज इसी सोच के साथ युवाओं, महिलाओं और वंचित वर्गों को आत्मनिर्भर बनाने और उन्हें सम्मानजनक अवसर देने के लिए निरंतर कार्य कर रहा है।'
+                      founderQuote.en ||
+                        'With this conviction, Future Forge works tirelessly to help youth, women, and underserved groups become self-reliant with dignified opportunities.',
+                      founderQuote.hi ||
+                        'फ्यूचर फोर्ज इसी सोच के साथ युवाओं, महिलाओं और वंचित वर्गों को आत्मनिर्भर बनाने और उन्हें सम्मानजनक अवसर देने के लिए निरंतर कार्य कर रहा है।'
                     )}
                     <span className="inline-block text-[#F26522] font-serif font-black text-2xl leading-[0] align-[-6px] ml-1">
                       &rdquo;
@@ -847,6 +869,47 @@ export default function AboutPage() {
                   );
                 })}
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 6B. VISION 2047 — VIKSIT BHARAT SECTION */}
+        <section className="max-w-7xl mx-auto px-4 pb-4">
+          <div className="rounded-2xl bg-gradient-to-r from-[#0B2C52] via-[#12427A] to-[#15803D] text-white p-5 sm:p-6 shadow-md grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+            <div className="lg:col-span-8 space-y-2">
+              <div className="inline-flex items-center gap-2 rounded-full bg-white/15 border border-white/20 px-3 py-1 text-[11px] font-extrabold text-amber-200">
+                <Flag className="w-3.5 h-3.5 text-[#FACC15]" />
+                <span className={isHi ? 'font-devanagari' : ''}>
+                  {bi('Vision 2047 – Viksit Bharat', 'विज़न 2047 – विकसित भारत')}
+                </span>
+              </div>
+              <h2 className={`text-lg sm:text-2xl font-black leading-snug ${isHi ? 'font-devanagari' : ''}`}>
+                {bi(
+                  'Contributing to a Self-Reliant & Developed India by 2047 Through Empowered Citizens',
+                  'शिक्षित, कुशल, सशक्त एवं आत्मनिर्भर नागरिकों के माध्यम से विकसित भारत 2047 के निर्माण में योगदान'
+                )}
+              </h2>
+              <p className={`text-xs sm:text-[13px] text-sky-100 leading-relaxed ${isHi ? 'font-devanagari' : ''}`}>
+                {bi(
+                  'Aligned with Viksit Bharat 2047, Future Forge prepares rural youth, women entrepreneurs, students, and local innovators with digital fluency, career readiness, and grassroots leadership.',
+                  'विकसित भारत 2047 के संकल्प के अनुरूप फ्यूचर फोर्ज गाँव-गाँव के युवाओं, महिलाओं और विद्यार्थियों को डिजिटल साक्षरता, कौशल विकास, रोजगार और सामाजिक नेतृत्व के अवसरों से जोड़ रहा है।'
+                )}
+              </p>
+            </div>
+            <div className="lg:col-span-4 flex flex-wrap lg:justify-end gap-2.5">
+              <Link
+                href="/initiatives"
+                className={`inline-flex items-center gap-1.5 rounded-full bg-white text-[#0B2C52] hover:bg-amber-50 px-4 py-2 text-xs font-extrabold shadow transition ${isHi ? 'font-devanagari' : ''}`}
+              >
+                <Rocket className="w-3.5 h-3.5 text-[#F26522]" />
+                <span>{bi('Explore Missions', 'हमारी पहलें देखें')}</span>
+              </Link>
+              <Link
+                href="/blog/role-of-youth-in-viksit-bharat-2047"
+                className={`inline-flex items-center gap-1.5 rounded-full bg-[#F26522] hover:bg-[#D95416] text-white px-4 py-2 text-xs font-extrabold shadow transition ${isHi ? 'font-devanagari' : ''}`}
+              >
+                <span>{bi('Read Vision 2047 Article', 'विज़न 2047 लेख पढ़ें')}</span>
+              </Link>
             </div>
           </div>
         </section>

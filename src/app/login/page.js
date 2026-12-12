@@ -593,11 +593,33 @@ export default function LoginPage() {
             {BOTTOM_LOGIN_OPTIONS.map(renderRoleCard)}
           </div>
 
+          <div className="mt-3.5">
+            <Link
+              href="/master-admin"
+              title="/master-admin"
+              className={`group flex w-full sm:w-[270px] items-center justify-between gap-3 rounded-xl border border-[#F26522]/60 bg-gradient-to-r from-[#0B2C52] to-[#123D6E] px-4 py-2.5 text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${
+                isHi ? 'font-devanagari' : ''
+              }`}
+            >
+              <span className="flex items-center gap-2.5">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#F26522] text-white shadow-xs">
+                  <ShieldCheck className="h-4 w-4" strokeWidth={2.3} />
+                </span>
+                <span className="text-[13px] font-extrabold tracking-wide">
+                  {bi('Admin Login', 'एडमिन लॉगिन')}
+                </span>
+              </span>
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 text-white transition-transform group-hover:translate-x-0.5 group-hover:bg-[#F26522]">
+                <ArrowRight className="h-3 w-3" />
+              </span>
+            </Link>
+          </div>
+
           {/* 3. LEFT SIDEBAR + RIGHT LOGIN / ACCOUNT PORTAL */}
           <div
             id="login-form-panel"
             ref={loginPanelRef}
-            className="mt-6 grid items-stretch gap-4 lg:grid-cols-[270px_minmax(0,1fr)] scroll-mt-24"
+            className="mt-4 grid items-stretch gap-4 lg:grid-cols-[270px_minmax(0,1fr)] scroll-mt-24"
           >
             <aside className="flex flex-col overflow-hidden rounded-xl bg-[#07294F] text-white shadow-md">
               <div className="relative h-[220px] sm:h-[240px] w-full shrink-0 overflow-hidden">

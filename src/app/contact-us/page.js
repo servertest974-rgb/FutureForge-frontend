@@ -33,6 +33,7 @@ import {
 import { useLanguage } from '@/context/LanguageContext';
 import HomeNavbar from '@/components/HomeNavbar';
 import HomeFooter from '@/components/HomeFooter';
+import FileUploadField from '@/components/FileUploadField';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') || 'http://localhost:5000';
 
@@ -69,8 +70,12 @@ const INITIAL_FORM = {
   fullName: '',
   email: '',
   mobile: '',
+  state: '',
+  district: '',
+  cityVillage: '',
   subject: '',
   message: '',
+  agreedToTerms: true,
   captchaInput: '',
 };
 
@@ -80,7 +85,7 @@ export default function ContactUsPage() {
   const formRef = useRef(null);
 
   const [form, setForm] = useState(INITIAL_FORM);
-  const [attachedFileName, setAttachedFileName] = useState('');
+  const [attachment, setAttachment] = useState(null);
   const [captchaIdx, setCaptchaIdx] = useState(0);
   const [mapZoom, setMapZoom] = useState(1);
   const [mapExpanded, setMapExpanded] = useState(false);
@@ -92,8 +97,14 @@ export default function ContactUsPage() {
   const activeCaptcha = CAPTCHA_POOL[captchaIdx];
 
   const handleFieldChange = (e) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
+    const { name, value, type, checked } = e.target;
+    const nextValue =
+      name === 'mobile'
+        ? String(value || '').replace(/\D/g, '').slice(0, 10)
+        : type === 'checkbox'
+        ? checked
+        : value;
+    setForm((prev) => ({ ...prev, [name]: nextValue }));
   };
 
   const handleQuickCategorySelect = (subjectValue) => {
@@ -102,21 +113,6 @@ export default function ContactUsPage() {
     if (formRef.current) {
       formRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-  };
-
-  const handleFileChange = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) {
-      setAttachedFileName('');
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      setErrorMsg(bi('Attachment must be 5 MB or less.', 'संलग्न फ़ाइल 5 MB से कम होनी चाहिए।'));
-      e.target.value = '';
-      return;
-    }
-    setErrorMsg('');
-    setAttachedFileName(file.name);
   };
 
   const refreshCaptcha = () => {
@@ -138,22 +134,30 @@ export default function ContactUsPage() {
 
     setSubmitting(true);
     try {
-      const res = await fetch(`${API_BASE}/api/quick-registration`, {
+      const res = await fetch(`${API_BASE}/api/contact-inquiries`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          category: `Contact: ${form.subject || 'General Inquiry'}`,
           fullName: form.fullName.trim(),
           mobile: form.mobile.trim(),
+          email: form.email.trim(),
+          state: form.state.trim(),
+          district: form.district.trim(),
+          cityVillage: form.cityVillage.trim(),
+          enquiryCategory: form.subject || 'General Inquiry',
+          subject: form.subject || 'General Inquiry',
+          message: form.message.trim(),
+          attachment,
+          agreedToTerms: form.agreedToTerms,
         }),
       });
       const data = await res.json();
       if (!res.ok) {
         throw new Error(data.message || bi('Could not submit inquiry.', 'संदेश भेजा नहीं जा सका।'));
       }
-      setTicketId(data.registrationId);
+      setTicketId(data.inquiryId || data.registrationId);
       setForm(INITIAL_FORM);
-      setAttachedFileName('');
+      setAttachment(null);
       refreshCaptcha();
     } catch (err) {
       setErrorMsg(
@@ -579,6 +583,51 @@ export default function ContactUsPage() {
                     </div>
                   </div>
 
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label htmlFor="contact-state" className={`block text-[11.5px] font-bold text-[#0B2C52] mb-1 ${isHi ? 'font-devanagari' : ''}`}>
+                        {bi('State', 'राज्य')}
+                      </label>
+                      <input
+                        id="contact-state"
+                        name="state"
+                        type="text"
+                        value={form.state}
+                        onChange={handleFieldChange}
+                        placeholder={bi('e.g. Madhya Pradesh', 'उदा. मध्य प्रदेश')}
+                        className={`w-full rounded-md border border-slate-300 px-2.5 py-2 text-xs text-slate-800 outline-none focus:border-[#0B2C52] ${isHi ? 'font-devanagari' : ''}`}
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="contact-district" className={`block text-[11.5px] font-bold text-[#0B2C52] mb-1 ${isHi ? 'font-devanagari' : ''}`}>
+                        {bi('District', 'जिला')}
+                      </label>
+                      <input
+                        id="contact-district"
+                        name="district"
+                        type="text"
+                        value={form.district}
+                        onChange={handleFieldChange}
+                        placeholder={bi('Enter district', 'जिला लिखें')}
+                        className={`w-full rounded-md border border-slate-300 px-2.5 py-2 text-xs text-slate-800 outline-none focus:border-[#0B2C52] ${isHi ? 'font-devanagari' : ''}`}
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="contact-cityVillage" className={`block text-[11.5px] font-bold text-[#0B2C52] mb-1 ${isHi ? 'font-devanagari' : ''}`}>
+                        {bi('Village / City', 'गाँव / शहर')}
+                      </label>
+                      <input
+                        id="contact-cityVillage"
+                        name="cityVillage"
+                        type="text"
+                        value={form.cityVillage}
+                        onChange={handleFieldChange}
+                        placeholder={bi('Enter village or city', 'गाँव या शहर')}
+                        className={`w-full rounded-md border border-slate-300 px-2.5 py-2 text-xs text-slate-800 outline-none focus:border-[#0B2C52] ${isHi ? 'font-devanagari' : ''}`}
+                      />
+                    </div>
+                  </div>
+
                   <div>
                     <label
                       htmlFor="contact-message"
@@ -607,23 +656,14 @@ export default function ContactUsPage() {
 
                   {/* Attachment + Security Captcha */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                    <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-2 hover:border-[#F26522] transition">
-                      <Paperclip className="w-4 h-4 text-[#0B2C52] shrink-0" />
-                      <div className="min-w-0">
-                        <p className={`text-[11px] font-bold text-[#0B2C52] ${isHi ? 'font-devanagari' : ''}`}>
-                          {attachedFileName || bi('Attach File', 'दस्तावेज़ संलग्न करें')}
-                        </p>
-                        <p className="text-[10px] text-slate-500">
-                          {bi('(PDF, DOC, JPG, PNG – Max 5 MB)', '(PDF, DOC, JPG, PNG – अधिकतम 5 MB)')}
-                        </p>
-                      </div>
-                      <input
-                        type="file"
-                        accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
-                        onChange={handleFileChange}
-                        className="sr-only"
-                      />
-                    </label>
+                    <FileUploadField
+                      apiBase={API_BASE}
+                      category="contact-attachment"
+                      value={attachment}
+                      onChange={setAttachment}
+                      isHi={isHi}
+                      bi={bi}
+                    />
 
                     <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2">
                       <label

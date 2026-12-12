@@ -26,6 +26,7 @@ import {
   Loader2,
   CheckCircle2,
   AlertCircle,
+  MessageSquare,
 } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import ThemeToggle from '@/components/ThemeToggle';
@@ -35,6 +36,7 @@ import OverviewDashboardView from '@/components/admin/OverviewDashboardView';
 import RegistrationsManager from '@/components/admin/RegistrationsManager';
 import VolunteerApprovalsTab from '@/components/admin/VolunteerApprovalsTab';
 import AdminSurveysTab from '@/components/admin/AdminSurveysTab';
+import { InquiriesSupportTab } from '@/components/admin/SubmissionsInboxTab';
 import {
   EmploymentTab,
   BlogTab,
@@ -51,6 +53,7 @@ import {
 const SIDEBAR_ITEMS = [
   { key: 'dashboard', en: 'Dashboard', hi: 'डैशबोर्ड', Icon: Home },
   { key: 'registrations', en: 'Registrations', hi: 'पंजीकरण', Icon: UserCheck, chevron: true },
+  { key: 'inquiries', en: 'Inquiries & Support', hi: 'पूछताछ एवं सहयोग', Icon: MessageSquare, chevron: true },
   { key: 'volunteers', en: 'Volunteer Logins', hi: 'स्वयंसेवक लॉगिन', Icon: ShieldCheck, chevron: true },
   { key: 'surveys', en: 'Gram Surveys', hi: 'ग्राम सर्वेक्षण', Icon: FileSpreadsheet, chevron: true },
   { key: 'members', en: 'Members', hi: 'सदस्य', Icon: Users, chevron: true },
@@ -488,6 +491,14 @@ export default function AdminDashboardPage() {
             />
           )}
 
+          {activeTab === 'inquiries' && (
+            <InquiriesSupportTab
+              onNotify={showToast}
+              onUnauthorized={handleUnauthorized}
+              onDataChanged={loadOverview}
+            />
+          )}
+
           {activeTab === 'members' && (
             <RegistrationsManager
               membersOnly
@@ -542,6 +553,7 @@ export default function AdminDashboardPage() {
 
           {activeTab === 'reports' && (
             <ReportsExportTab
+              currentAdmin={adminUser}
               autoOpenUpdates={quickTrigger === 'send-updates'}
               onModalHandled={() => setQuickTrigger(null)}
               onNotify={showToast}

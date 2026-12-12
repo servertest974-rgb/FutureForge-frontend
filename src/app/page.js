@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import {
   GraduationCap,
@@ -30,6 +30,7 @@ import {
 import { useLanguage } from '@/context/LanguageContext';
 import HomeNavbar from '@/components/HomeNavbar';
 import HomeFooter from '@/components/HomeFooter';
+import { formatBlogDate } from '@/data/blogCategories';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') || 'http://localhost:5000';
 
@@ -136,6 +137,67 @@ export default function HomePage() {
   const [schemeCat, setSchemeCat] = useState('All');
   const [schemeResults, setSchemeResults] = useState(null);
   const [schemeLoading, setSchemeLoading] = useState(false);
+
+  // Live MongoDB Impact & Blog Feeds
+  const [liveImpact, setLiveImpact] = useState(null);
+  const [liveBlogs, setLiveBlogs] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      fetch(`${API_BASE}/api/impact`).then((r) => r.json()).catch(() => ({ impact: null })),
+      fetch(`${API_BASE}/api/blog`).then((r) => r.json()).catch(() => ({ posts: [] })),
+    ]).then(([impData, bData]) => {
+      if (!active) return;
+      if (impData?.impact) setLiveImpact(impData.impact);
+      if (Array.isArray(bData?.posts) && bData.posts.length > 0) {
+        setLiveBlogs(bData.posts.slice(0, 3));
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const dynamicImpactStats = useMemo(() => {
+    if (!liveImpact) return IMPACT_STATS;
+    const vals = [
+      `${Number((liveImpact.initiativeBeneficiaries || 0) + (liveImpact.totalRegistrations || 0)).toLocaleString()}+`,
+      `${Number((liveImpact.employmentBeneficiaries || 0) + (liveImpact.liveOpenJobs || 0)).toLocaleString()}+`,
+      `${Number(liveImpact.skillsBeneficiaries || liveImpact.educationAndCareerCount || 2916).toLocaleString()}+`,
+      `${Number((liveImpact.womenBeneficiaries || 0) + (liveImpact.womenConnectedLive || 0)).toLocaleString()}+`,
+      `${Number((liveImpact.districtsCovered || 0) + (liveImpact.villagesSurveyed || 0)).toLocaleString()}+`,
+    ];
+    return IMPACT_STATS.map((st, idx) => ({
+      ...st,
+      value: liveImpact.initiativeBeneficiaries > 0 ? vals[idx] : st.value,
+    }));
+  }, [liveImpact]);
+
+  const homeBlogCards = useMemo(() => {
+    if (!liveBlogs.length) {
+      return BLOG_CARDS.map((b) => ({
+        slug: '',
+        img: b.img,
+        en: b.en,
+        hi: b.hi,
+        dateEn: b.date,
+        dateHi: b.dateHi,
+        viewsLabelEn: b.views,
+        viewsLabelHi: b.viewsHi,
+      }));
+    }
+    return liveBlogs.map((post) => ({
+      slug: post.slug,
+      img: post.coverImage || '/assets/blog-1.jpg',
+      en: post.titleEn,
+      hi: post.titleHi || post.titleEn,
+      dateEn: formatBlogDate(post.publishedAt || post.createdAt, false),
+      dateHi: formatBlogDate(post.publishedAt || post.createdAt, true),
+      viewsLabelEn: Number(post.views || 0).toLocaleString(),
+      viewsLabelHi: Number(post.views || 0).toLocaleString(),
+    }));
+  }, [liveBlogs]);
 
   const translateCategory = (catVal) => {
     if (!catVal || catVal === 'All') return bi('All Categories', 'सभी श्रेणियाँ');
@@ -685,7 +747,7 @@ export default function HomePage() {
 
             {/* Center: 5 Stat Columns */}
             <div className="flex-1 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 py-2.5">
-              {IMPACT_STATS.map((st) => {
+              {dynamicImpactStats.map((st) => {
                 const Icon = st.icon;
                 return (
                   <div key={st.en} className="px-3 py-2 text-center flex flex-col items-center justify-center">
@@ -753,17 +815,18 @@ export default function HomePage() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {BLOG_CARDS.map((card) => (
-                  <article
-                    key={card.en}
-                    className="bg-[#F8FAFC] rounded-xl border border-slate-200 overflow-hidden hover:border-[#F26522] transition flex flex-col"
+                {homeBlogCards.map((card) => (
+                  <Link
+                    key={card.slug || card.en}
+                    href={card.slug ? `/blog/${card.slug}` : '/blog'}
+                    className="group bg-[#F8FAFC] rounded-xl border border-slate-200 overflow-hidden hover:border-[#F26522] transition flex flex-col"
                   >
                     <div className="aspect-[16/10] bg-slate-200 overflow-hidden">
-                      <img src={card.img} alt={bi(card.en, card.hi)} className="w-full h-full object-cover" />
+                      <img src={card.img} alt={bi(card.en, card.hi)} className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
                     </div>
                     <div className="p-2.5 flex-1 flex flex-col justify-between">
                       <h3
-                        className={`font-extrabold text-[#0B2C52] text-[11.5px] leading-snug ${
+                        className={`font-extrabold text-[#0B2C52] group-hover:text-[#F26522] text-[11.5px] leading-snug line-clamp-2 ${
                           isHi ? 'font-devanagari' : ''
                         }`}
                       >
@@ -772,15 +835,15 @@ export default function HomePage() {
                       <div className="pt-2 mt-2 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-500">
                         <span className="inline-flex items-center gap-1">
                           <Calendar className="w-3 h-3 text-[#F26522]" />
-                          {bi(card.date, card.dateHi)}
+                          {bi(card.dateEn, card.dateHi)}
                         </span>
                         <span className="inline-flex items-center gap-1 font-bold text-[#0B2C52]">
                           <Eye className="w-3 h-3 text-[#F26522]" />
-                          {bi(card.views, card.viewsHi)}
+                          {bi(card.viewsLabelEn, card.viewsLabelHi)}
                         </span>
                       </div>
                     </div>
-                  </article>
+                  </Link>
                 ))}
               </div>
             </div>

@@ -4,142 +4,30 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   BarChart3,
-  Briefcase,
-  Building2,
   Check,
   CheckCircle2,
   ChevronRight,
   ClipboardList,
   GraduationCap,
-  Handshake,
   Headphones,
-  HeartHandshake,
-  Home as HomeIcon,
   Info,
   Mail,
   MessageCircle,
   Phone,
   RotateCcw,
   Send,
-  Settings,
   ShieldCheck,
   User,
-  UserCheck,
   Users,
   X,
 } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import HomeNavbar from '@/components/HomeNavbar';
 import HomeFooter from '@/components/HomeFooter';
+import DynamicFormSections from '@/components/DynamicFormSections';
+import { REGISTRATION_FORMS_CONFIG, findFormConfig } from '@/data/registrationFormsConfig';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') || 'http://localhost:5000';
-
-const TOP_REGISTRATION_OPTIONS = [
-  {
-    value: 'Member Registration',
-    queryKey: 'Member',
-    en: 'Member Registration',
-    hi: 'सदस्य पंजीकरण',
-    icon: Users,
-    color: '#F26522',
-    tint: '#FFF7ED',
-  },
-  {
-    value: 'Student Registration',
-    queryKey: 'Student',
-    en: 'Student Registration',
-    hi: 'छात्र पंजीकरण',
-    icon: GraduationCap,
-    color: '#6D28D9',
-    tint: '#F5F3FF',
-  },
-  {
-    value: 'Job Seeker Registration',
-    queryKey: 'Job Seeker',
-    en: 'Job Seeker Registration',
-    hi: 'रोजगार अभ्यर्थी पंजीकरण',
-    icon: Briefcase,
-    color: '#D97706',
-    tint: '#FFFBEB',
-  },
-  {
-    value: 'Employer Registration',
-    queryKey: 'Employer',
-    en: 'Employer Registration',
-    hi: 'नियोक्ता पंजीकरण',
-    icon: Building2,
-    color: '#2563EB',
-    tint: '#EFF6FF',
-  },
-  {
-    value: 'Skill Development Registration',
-    queryKey: 'Skill Development',
-    en: 'Skill Development Registration',
-    hi: 'कौशल विकास पंजीकरण',
-    icon: Settings,
-    color: '#16A34A',
-    tint: '#F0FDF4',
-  },
-  {
-    value: 'Women Empowerment Registration',
-    queryKey: 'Women Empowerment',
-    en: 'Women Empowerment Registration',
-    hi: 'महिला सशक्तिकरण पंजीकरण',
-    icon: User,
-    color: '#DB2777',
-    tint: '#FDF2F8',
-  },
-];
-
-const BOTTOM_REGISTRATION_OPTIONS = [
-  {
-    value: 'Volunteer Registration',
-    queryKey: 'Volunteer',
-    en: 'Volunteer Registration',
-    hi: 'स्वयंसेवक पंजीकरण',
-    icon: HeartHandshake,
-    color: '#7C3AED',
-    tint: '#F5F3FF',
-  },
-  {
-    value: 'Village Representative Registration',
-    queryKey: 'Village Representative',
-    en: 'Village Representative Registration',
-    hi: 'ग्राम प्रतिनिधि पंजीकरण',
-    icon: HomeIcon,
-    color: '#15803D',
-    tint: '#F0FDF4',
-  },
-  {
-    value: 'Mentor Registration',
-    queryKey: 'Mentor',
-    en: 'Mentor Registration',
-    hi: 'मार्गदर्शक (मेंटर) पंजीकरण',
-    icon: UserCheck,
-    color: '#EA580C',
-    tint: '#FFF7ED',
-  },
-  {
-    value: 'Partnership Registration',
-    queryKey: 'Partnership',
-    en: 'Partnership Registration',
-    hi: 'साझेदारी (पार्टनरशिप) पंजीकरण',
-    icon: Handshake,
-    color: '#15803D',
-    tint: '#F0FDF4',
-  },
-  {
-    value: 'Newsletter Subscription',
-    queryKey: 'Newsletter',
-    en: 'Newsletter Subscription',
-    hi: 'न्यूज़लेटर सदस्यता',
-    icon: Mail,
-    color: '#0284C7',
-    tint: '#F0F9FF',
-  },
-];
-
-const ALL_REGISTRATION_OPTIONS = [...TOP_REGISTRATION_OPTIONS, ...BOTTOM_REGISTRATION_OPTIONS];
 
 const INTERESTS = [
   { en: 'Education', hi: 'शिक्षा' },
@@ -202,7 +90,9 @@ const INITIAL_FORM = {
   fullName: '',
   gender: '',
   dateOfBirth: '',
+  age: '',
   mobile: '',
+  whatsappNumber: '',
   email: '',
   state: '',
   district: '',
@@ -210,6 +100,13 @@ const INITIAL_FORM = {
   qualification: '',
   areasOfInterest: [],
   agreedToTerms: false,
+};
+
+const INITIAL_CUSTOM_FORM = {
+  job: { numberOfVacancies: '1', employmentType: 'Full Time', experienceRequired: '0 - 2 Years' },
+  support: { supporterType: 'Individual', preferredInitiative: 'Education & Learning Support', supportMode: 'Financial' },
+  newsletter: { areaOfInterest: 'All Future Forge Updates' },
+  contact: {},
 };
 
 function FieldLabel({ label, required = false, htmlFor, isHi }) {
@@ -283,8 +180,12 @@ export default function RegistrationPage() {
   const formSectionRef = useRef(null);
 
   const [form, setForm] = useState(INITIAL_FORM);
+  const [details, setDetails] = useState({});
+  const [attachments, setAttachments] = useState({});
+  const [customForm, setCustomForm] = useState(INITIAL_CUSTOM_FORM);
   const [submitting, setSubmitting] = useState(false);
   const [registrationId, setRegistrationId] = useState('');
+  const [submittedLabel, setSubmittedLabel] = useState('');
   const [registeredVolunteer, setRegisteredVolunteer] = useState(null);
   const [error, setError] = useState('');
   const [policyModal, setPolicyModal] = useState(null);
@@ -297,17 +198,33 @@ export default function RegistrationPage() {
   const [lookupResult, setLookupResult] = useState(null);
   const [lookupErr, setLookupErr] = useState('');
 
+  const activeConfig = findFormConfig(form.category) || REGISTRATION_FORMS_CONFIG[0];
+  const isCustomStandalone = ['custom_job', 'custom_support', 'custom_newsletter', 'custom_contact'].includes(
+    activeConfig.identityMode
+  );
+
+  const setDetailField = (key, value) => {
+    setDetails((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const setAttachmentField = (key, value) => {
+    setAttachments((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const setCustomField = (bucket, key, value) => {
+    setCustomForm((prev) => ({
+      ...prev,
+      [bucket]: { ...(prev[bucket] || {}), [key]: value },
+    }));
+  };
+
   // Sync optional ?type= query param from Home/Footer links
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
     const typeParam = params.get('type');
     if (!typeParam) return;
-    const match = ALL_REGISTRATION_OPTIONS.find(
-      (opt) =>
-        opt.queryKey.toLowerCase() === typeParam.toLowerCase() ||
-        opt.value.toLowerCase() === typeParam.toLowerCase()
-    );
+    const match = findFormConfig(typeParam);
     if (match) {
       setForm((prev) => ({ ...prev, category: match.value }));
     }
@@ -316,7 +233,7 @@ export default function RegistrationPage() {
   const updateField = (event) => {
     const { name, value, checked, type } = event.target;
     const nextValue =
-      name === 'mobile'
+      name === 'mobile' || name === 'whatsappNumber'
         ? String(value || '').replace(/\D/g, '').slice(0, 10)
         : type === 'checkbox'
         ? checked
@@ -329,7 +246,10 @@ export default function RegistrationPage() {
 
   const handleSelectOption = (optionValue) => {
     setForm((current) => ({ ...current, category: optionValue }));
+    setDetails({});
+    setAttachments({});
     setRegistrationId('');
+    setSubmittedLabel('');
     setRegisteredVolunteer(null);
     setError('');
     if (formSectionRef.current) {
@@ -347,8 +267,12 @@ export default function RegistrationPage() {
   };
 
   const resetForm = () => {
-    setForm(INITIAL_FORM);
+    setForm((prev) => ({ ...INITIAL_FORM, category: prev.category || 'Volunteer Registration' }));
+    setDetails({});
+    setAttachments({});
+    setCustomForm(INITIAL_CUSTOM_FORM);
     setRegistrationId('');
+    setSubmittedLabel('');
     setRegisteredVolunteer(null);
     setError('');
   };
@@ -357,44 +281,83 @@ export default function RegistrationPage() {
     event.preventDefault();
     setError('');
     setRegistrationId('');
+    setSubmittedLabel('');
     setRegisteredVolunteer(null);
 
-    if (form.category !== 'Volunteer Registration') {
-      setError(
-        bi(
-          'Online registration is currently active for Volunteer Registration only. Please select Volunteer Registration to continue.',
-          'वर्तमान में ऑनलाइन पंजीकरण केवल स्वयंसेवक पंजीकरण के लिए सक्रिय है। कृपया आगे बढ़ने के लिए स्वयंसेवक पंजीकरण चुनें।'
-        )
-      );
+    if (!form.agreedToTerms) {
+      setError(bi('Please agree to the Terms & Privacy Policy.', 'कृपया नियम एवं गोपनीयता नीति से सहमत हों।'));
       return;
     }
 
-    if (!form.state || !form.district.trim() || !form.cityBlock.trim()) {
-      setError(
-        bi(
-          'Please fill in State, District, and City / Block.',
-          'कृपया राज्य, जिला और शहर / ब्लॉक भरें।'
-        )
-      );
-      return;
-    }
-
-    if (!form.areasOfInterest || form.areasOfInterest.length === 0) {
-      setError(
-        bi(
-          'Please select at least one Area of Interest.',
-          'कृपया कम से कम एक रुचि क्षेत्र चुनें।'
-        )
-      );
+    const cfg = findFormConfig(form.category);
+    if (!cfg) {
+      setError(bi('Please select a valid form category.', 'कृपया मान्य फॉर्म श्रेणी चुनें।'));
       return;
     }
 
     setSubmitting(true);
     try {
-      const response = await fetch(`${API_BASE}/api/volunteers`, {
+      let endpoint = `${API_BASE}${cfg.endpoint}`;
+      let payload;
+
+      if (cfg.identityMode === 'custom_job') {
+        const j = customForm.job || {};
+        payload = { ...j, numberOfVacancies: Number(j.numberOfVacancies || 1), agreedToTerms: form.agreedToTerms };
+      } else if (cfg.identityMode === 'custom_support') {
+        const s = customForm.support || {};
+        payload = {
+          ...s,
+          supportCategory: s.preferredInitiative || 'Support Our Mission',
+          amountInr: Number(s.amountInr || 0),
+          agreedToTerms: form.agreedToTerms,
+        };
+      } else if (cfg.identityMode === 'custom_newsletter') {
+        const nl = customForm.newsletter || {};
+        payload = { ...nl, consent: form.agreedToTerms };
+      } else if (cfg.identityMode === 'custom_contact') {
+        const c = customForm.contact || {};
+        payload = { ...c, agreedToTerms: form.agreedToTerms };
+      } else if (cfg.value === 'Volunteer Registration') {
+        if (!form.state || !form.district.trim() || !form.cityBlock.trim()) {
+          throw new Error(bi('Please fill in State, District, and City / Block.', 'कृपया राज्य, जिला और शहर / ब्लॉक भरें।'));
+        }
+        if (!form.areasOfInterest.length) {
+          throw new Error(bi('Please select at least one Area of Interest.', 'कृपया कम से कम एक रुचि क्षेत्र चुनें।'));
+        }
+        payload = {
+          ...form,
+          availability: details.availableHours || '',
+          skills: details.skills || '',
+        };
+      } else {
+        if (!form.state || !form.district.trim() || !form.cityBlock.trim()) {
+          throw new Error(bi('Please fill in State, District, and City / Block.', 'कृपया राज्य, जिला और शहर / ब्लॉक भरें।'));
+        }
+        if (cfg.needsInterestGroup && !form.areasOfInterest.length) {
+          throw new Error(bi('Please select at least one Area of Interest.', 'कृपया कम से कम एक रुचि क्षेत्र चुनें।'));
+        }
+        const packedAttachments = [];
+        Object.entries(attachments).forEach(([k, val]) => {
+          const attMeta = (cfg.attachmentFields || []).find((a) => a.key === k);
+          const lbl = attMeta?.labelEn || k;
+          if (Array.isArray(val)) {
+            val.forEach((f) => f?.fileId && packedAttachments.push({ label: lbl, fileId: f.fileId, fileName: f.fileName }));
+          } else if (val?.fileId) {
+            packedAttachments.push({ label: lbl, fileId: val.fileId, fileName: val.fileName });
+          }
+        });
+        payload = {
+          ...form,
+          formCode: cfg.formCode,
+          details,
+          attachments: packedAttachments,
+        };
+      }
+
+      const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify(payload),
       });
       const result = await response.json();
       if (!response.ok) {
@@ -408,16 +371,28 @@ export default function RegistrationPage() {
             )
           );
         }
-        throw new Error(
-          result.message || bi('Volunteer registration could not be completed.', 'स्वयंसेवक पंजीकरण पूरा नहीं हो सका।')
-        );
+        throw new Error(result.message || bi('Submission could not be completed.', 'सबमिट पूरा नहीं हो सका।'));
       }
 
-      setRegistrationId(result.volunteerId || result.registrationId);
+      const confirmedId =
+        result.volunteerId ||
+        result.registrationId ||
+        result.vacancyId ||
+        result.pledgeId ||
+        result.inquiryId ||
+        (result.alreadySubscribed ? 'SUBSCRIBED-ACTIVE' : 'SUBSCRIBED-NEW');
+
+      setRegistrationId(confirmedId);
+      setSubmittedLabel(bi(cfg.en, cfg.hi));
       setRegisteredVolunteer(result.volunteer || null);
-      setLookupId(result.volunteerId || result.registrationId || '');
-      setLookupMobile(form.mobile);
-      setForm(INITIAL_FORM);
+      if (result.volunteerId) {
+        setLookupId(result.volunteerId);
+        setLookupMobile(form.mobile);
+      }
+      setForm((prev) => ({ ...INITIAL_FORM, category: prev.category }));
+      setDetails({});
+      setAttachments({});
+      setCustomForm(INITIAL_CUSTOM_FORM);
     } catch (submitError) {
       setError(
         submitError.message ||
@@ -465,15 +440,15 @@ export default function RegistrationPage() {
         }`}
         style={{ '--ff-card-tint': option.tint }}
       >
-        {option.value === 'Volunteer Registration' && (
-          <span
-            className={`absolute top-2 right-2 rounded-full bg-emerald-600 px-2 py-0.5 text-[9.5px] font-extrabold text-white shadow-xs ${
-              isHi ? 'font-devanagari' : ''
-            }`}
-          >
-            {bi('Active', 'सक्रिय')}
-          </span>
-        )}
+        <span
+          className={`absolute top-2 right-2 rounded-full px-2 py-0.5 text-[9px] font-extrabold shadow-xs ${
+            option.value === 'Volunteer Registration'
+              ? 'bg-emerald-600 text-white'
+              : 'bg-white/80 text-slate-600 border border-slate-200'
+          }`}
+        >
+          {option.formCode.replace('_', ' ')}
+        </span>
         <div
           className="mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-xs"
           style={{ border: `1.5px solid ${option.color}25` }}
@@ -614,14 +589,9 @@ export default function RegistrationPage() {
             )}
           </p>
 
-          {/* Row 1: 6 Cards */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            {TOP_REGISTRATION_OPTIONS.map(renderOptionCard)}
-          </div>
-
-          {/* Row 2: 5 Wider Cards */}
-          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            {BOTTOM_REGISTRATION_OPTIONS.map(renderOptionCard)}
+          {/* 20 Interactive Form Cards (4 balanced rows of 5 cards on desktop) */}
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-5">
+            {REGISTRATION_FORMS_CONFIG.map(renderOptionCard)}
           </div>
 
           {/* 3. LEFT SIDEBAR (Online Registration) + RIGHT WIDE PUBLIC REGISTRATION FORM */}
@@ -702,41 +672,19 @@ export default function RegistrationPage() {
                         isHi ? 'font-devanagari' : ''
                       }`}
                     >
-                      {bi('Public Registration Form', 'सार्वजनिक पंजीकरण फॉर्म')}
+                      {bi(activeConfig.en, activeConfig.hi)}
                     </h2>
                     <p
                       className={`mt-0.5 text-xs leading-relaxed text-slate-600 ${
                         isHi ? 'font-devanagari' : ''
                       }`}
                     >
-                      {bi(
-                        'Fill in the details below to register with Future Forge.',
-                        'फ्यूचर फोर्ज से जुड़ने के लिए नीचे दी गई जानकारी भरें।'
-                      )}
+                      {bi(activeConfig.subtitleEn, activeConfig.subtitleHi)}
                     </p>
                   </div>
                 </div>
                 <ClipboardIllustration />
               </div>
-
-              {form.category && form.category !== 'Volunteer Registration' && (
-                <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950">
-                  <p className={isHi ? 'font-devanagari' : ''}>
-                    <strong>{bi('Note:', 'सूचना:')}</strong>{' '}
-                    {bi(
-                      'Only Volunteer Registration is active right now. Other registration categories are coming soon.',
-                      'वर्तमान में केवल स्वयंसेवक पंजीकरण सक्रिय है। अन्य पंजीकरण श्रेणियाँ शीघ्र प्रारंभ की जाएँगी।'
-                    )}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => handleSelectOption('Volunteer Registration')}
-                    className="shrink-0 rounded-md bg-[#F26522] px-3 py-1.5 text-[11.5px] font-bold text-white hover:bg-[#D95416] transition"
-                  >
-                    {bi('Select Volunteer Registration', 'स्वयंसेवक पंजीकरण चुनें')}
-                  </button>
-                </div>
-              )}
 
               {registrationId && (
                 <div
@@ -748,10 +696,13 @@ export default function RegistrationPage() {
                     <div className={isHi ? 'font-devanagari' : ''}>
                       <p>
                         <strong>
-                          {bi('Volunteer registration submitted successfully!', 'स्वयंसेवक पंजीकरण सफलतापूर्वक जमा हो गया!')}
+                          {bi(
+                            `${submittedLabel || 'Registration'} submitted successfully!`,
+                            `${submittedLabel || 'पंजीकरण'} सफलतापूर्वक जमा हो गया!`
+                          )}
                         </strong>{' '}
                         <span>
-                          {bi('Your Volunteer ID is:', 'आपका स्वयंसेवक आईडी:')}{' '}
+                          {bi('Reference ID:', 'संदर्भ आईडी:')}{' '}
                           <b className="font-mono text-emerald-950">{registrationId}</b>
                         </span>
                       </p>
@@ -766,25 +717,29 @@ export default function RegistrationPage() {
                           </strong>
                         </p>
                       )}
-                      <p className="mt-1 text-xs text-emerald-700 font-semibold">
-                        {bi(
-                          'Once the Admin approves your account in the Admin Dashboard, you can sign in via the Login button.',
-                          'एडमिन डैशबोर्ड से अनुमोदन के बाद आप लॉगिन बटन से अपना खाता खोल सकेंगे।'
-                        )}
-                      </p>
+                      {registeredVolunteer && (
+                        <p className="mt-1 text-xs text-emerald-700 font-semibold">
+                          {bi(
+                            'Once the Admin approves your account in the Admin Dashboard, you can sign in via the Login button.',
+                            'एडमिन डैशबोर्ड से अनुमोदन के बाद आप लॉगिन बटन से अपना खाता खोल सकेंगे।'
+                          )}
+                        </p>
+                      )}
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setLookupResult(null);
-                      setLookupErr('');
-                      setLookupOpen(true);
-                    }}
-                    className="shrink-0 rounded-md border border-emerald-300 bg-white px-3 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition"
-                  >
-                    {bi('Check Status', 'स्थिति जाँचें')}
-                  </button>
+                  {registeredVolunteer && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setLookupResult(null);
+                        setLookupErr('');
+                        setLookupOpen(true);
+                      }}
+                      className="shrink-0 rounded-md border border-emerald-300 bg-white px-3 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition"
+                    >
+                      {bi('Check Status', 'स्थिति जाँचें')}
+                    </button>
+                  )}
                 </div>
               )}
 
@@ -796,265 +751,355 @@ export default function RegistrationPage() {
                 }}
                 className="space-y-4"
               >
-                <div className="grid gap-5 md:grid-cols-2">
-                  {/* Left Column: Registration Details */}
-                  <div className="space-y-3">
-                    <div
-                      className={`flex items-center gap-2 rounded-md bg-[#E1EFFB] px-3 py-2 text-xs font-extrabold text-[#0B2C52] ${
-                        isHi ? 'font-devanagari' : ''
-                      }`}
-                    >
-                      <User className="h-4 w-4 text-[#0B2C52]" />
-                      <span>{bi('Registration Details', 'पंजीकरण विवरण')}</span>
-                    </div>
+                <div>
+                  <FieldLabel
+                    label={bi('Select Form / Registration Type', 'फॉर्म / पंजीकरण प्रकार चुनें')}
+                    htmlFor="category"
+                    required
+                    isHi={isHi}
+                  />
+                  <select
+                    id="category"
+                    name="category"
+                    value={form.category}
+                    onChange={(e) => handleSelectOption(e.target.value)}
+                    required
+                    className={`${controlClass} ${isHi ? 'font-devanagari' : ''}`}
+                  >
+                    {REGISTRATION_FORMS_CONFIG.map((item) => (
+                      <option key={item.formCode} value={item.value}>
+                        {item.formCode.replace('_', ' ')} — {bi(item.en, item.hi)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-                    <div>
-                      <FieldLabel
-                        label={bi('Registration Type', 'पंजीकरण का प्रकार')}
-                        htmlFor="category"
-                        required
-                        isHi={isHi}
-                      />
-                      <select
-                        id="category"
-                        name="category"
-                        value={form.category}
-                        onChange={updateField}
-                        required
-                        className={`${controlClass} ${isHi ? 'font-devanagari' : ''}`}
-                      >
-                        <option value="">
-                          {bi('-- Select Registration Type --', '-- पंजीकरण प्रकार चुनें --')}
-                        </option>
-                        {ALL_REGISTRATION_OPTIONS.map((item) => (
-                          <option key={item.value} value={item.value}>
-                            {bi(item.en, item.hi)}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div>
-                      <FieldLabel label={bi('Full Name', 'पूरा नाम')} htmlFor="fullName" required isHi={isHi} />
-                      <input
-                        id="fullName"
-                        name="fullName"
-                        autoComplete="name"
-                        value={form.fullName}
-                        onChange={updateField}
-                        required
-                        maxLength={120}
-                        className={`${controlClass} ${isHi ? 'font-devanagari' : ''}`}
-                        placeholder={bi('Enter your full name', 'अपना पूरा नाम लिखें')}
-                      />
-                    </div>
-
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <div>
-                        <FieldLabel label={bi('Gender', 'लिंग')} htmlFor="gender" required isHi={isHi} />
-                        <select
-                          id="gender"
-                          name="gender"
-                          value={form.gender}
-                          onChange={updateField}
-                          required
-                          className={`${controlClass} ${isHi ? 'font-devanagari' : ''}`}
-                        >
-                          <option value="">{bi('Select', 'चयन करें')}</option>
-                          <option value="Female">{bi('Female', 'महिला')}</option>
-                          <option value="Male">{bi('Male', 'पुरुष')}</option>
-                          <option value="Other">{bi('Other', 'अन्य')}</option>
-                          <option value="Prefer not to say">
-                            {bi('Prefer not to say', 'बताना नहीं चाहते')}
-                          </option>
-                        </select>
-                      </div>
-
-                      <div>
-                        <FieldLabel
-                          label={bi('Date of Birth', 'जन्म तिथि')}
-                          htmlFor="dateOfBirth"
-                          required
-                          isHi={isHi}
-                        />
-                        <input
-                          id="dateOfBirth"
-                          name="dateOfBirth"
-                          type="date"
-                          max={new Date().toISOString().slice(0, 10)}
-                          value={form.dateOfBirth}
-                          onChange={updateField}
-                          required
-                          className={controlClass}
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <FieldLabel
-                        label={bi('Mobile Number', 'मोबाइल नंबर')}
-                        htmlFor="mobile"
-                        required
-                        isHi={isHi}
-                      />
-                      <div className="flex overflow-hidden rounded-md border border-slate-300 focus-within:border-[#0B2C52] focus-within:ring-2 focus-within:ring-[#0B2C52]/15">
-                        <span className="border-r border-slate-200 bg-slate-50 px-3 py-2 text-[13px] font-bold text-slate-700">
-                          +91
-                        </span>
-                        <input
-                          id="mobile"
-                          name="mobile"
-                          type="tel"
-                          inputMode="numeric"
-                          autoComplete="tel-national"
-                          pattern="[0-9]{10}"
-                          maxLength={10}
-                          value={form.mobile}
-                          onChange={updateField}
-                          required
-                          className={`min-w-0 flex-1 px-3 py-2 text-[13px] outline-none ${
+                {isCustomStandalone ? (
+                  <DynamicFormSections
+                    config={activeConfig}
+                    details={details}
+                    setDetailField={setDetailField}
+                    attachments={attachments}
+                    setAttachmentField={setAttachmentField}
+                    customForm={customForm}
+                    setCustomField={setCustomField}
+                    statesList={STATES}
+                    controlClass={controlClass}
+                    apiBase={API_BASE}
+                    isHi={isHi}
+                    bi={bi}
+                  />
+                ) : (
+                  <>
+                    <div className="grid gap-5 md:grid-cols-2">
+                      {/* Left Column: Registration Details */}
+                      <div className="space-y-3">
+                        <div
+                          className={`flex items-center gap-2 rounded-md bg-[#E1EFFB] px-3 py-2 text-xs font-extrabold text-[#0B2C52] ${
                             isHi ? 'font-devanagari' : ''
                           }`}
-                          placeholder={bi('Enter 10-digit mobile number', '10 अंकों का मोबाइल नंबर लिखें')}
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <FieldLabel label={bi('Email Address', 'ईमेल')} htmlFor="email" isHi={isHi} />
-                      <input
-                        id="email"
-                        name="email"
-                        type="email"
-                        autoComplete="email"
-                        value={form.email}
-                        onChange={updateField}
-                        maxLength={254}
-                        className={`${controlClass} ${isHi ? 'font-devanagari' : ''}`}
-                        placeholder={bi('Enter your email address', 'अपना ईमेल लिखें')}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Right Column: Additional Information */}
-                  <div className="space-y-3">
-                    <div
-                      className={`flex items-center gap-2 rounded-md bg-[#E1EFFB] px-3 py-2 text-xs font-extrabold text-[#0B2C52] ${
-                        isHi ? 'font-devanagari' : ''
-                      }`}
-                    >
-                      <Info className="h-4 w-4 text-[#0B2C52]" />
-                      <span>{bi('Additional Information', 'अतिरिक्त जानकारी')}</span>
-                    </div>
-
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <div>
-                        <FieldLabel label={bi('State', 'राज्य')} htmlFor="state" required isHi={isHi} />
-                        <select
-                          id="state"
-                          name="state"
-                          value={form.state}
-                          onChange={updateField}
-                          required
-                          className={`${controlClass} ${isHi ? 'font-devanagari' : ''}`}
                         >
-                          <option value="">{bi('Select State', 'राज्य चुनें')}</option>
-                          {STATES.map((item) => (
-                            <option key={item.value} value={item.value}>
-                              {bi(item.en, item.hi)}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
+                          <User className="h-4 w-4 text-[#0B2C52]" />
+                          <span>{bi('Registration Details', 'पंजीकरण विवरण')}</span>
+                        </div>
 
-                      <div>
-                        <FieldLabel label={bi('District', 'जिला')} htmlFor="district" required isHi={isHi} />
-                        <input
-                          id="district"
-                          name="district"
-                          value={form.district}
-                          onChange={updateField}
-                          required
-                          maxLength={100}
-                          className={`${controlClass} ${isHi ? 'font-devanagari' : ''}`}
-                          placeholder={bi('Enter district', 'जिला लिखें')}
-                        />
-                      </div>
-                    </div>
+                        <div>
+                          <FieldLabel
+                            label={bi(
+                              activeConfig.nameLabelEn || 'Full Name',
+                              activeConfig.nameLabelHi || 'पूरा नाम'
+                            )}
+                            htmlFor="fullName"
+                            required
+                            isHi={isHi}
+                          />
+                          <input
+                            id="fullName"
+                            name="fullName"
+                            autoComplete="name"
+                            value={form.fullName}
+                            onChange={updateField}
+                            required
+                            maxLength={160}
+                            className={`${controlClass} ${isHi ? 'font-devanagari' : ''}`}
+                            placeholder={bi('Enter your full name', 'अपना पूरा नाम लिखें')}
+                          />
+                        </div>
 
-                    <div>
-                      <FieldLabel
-                        label={bi('City / Block', 'शहर / ब्लॉक')}
-                        htmlFor="cityBlock"
-                        required
-                        isHi={isHi}
-                      />
-                      <input
-                        id="cityBlock"
-                        name="cityBlock"
-                        value={form.cityBlock}
-                        onChange={updateField}
-                        required
-                        maxLength={100}
-                        className={`${controlClass} ${isHi ? 'font-devanagari' : ''}`}
-                        placeholder={bi('Enter city or block', 'शहर/ब्लॉक का नाम लिखें')}
-                      />
-                    </div>
+                        {activeConfig.identityMode !== 'none' && (
+                          <div className="grid gap-3 sm:grid-cols-2">
+                            {(activeConfig.identityMode === 'dob_gender' ||
+                              activeConfig.identityMode === 'age_gender') && (
+                              <div>
+                                <FieldLabel label={bi('Gender', 'लिंग')} htmlFor="gender" required isHi={isHi} />
+                                <select
+                                  id="gender"
+                                  name="gender"
+                                  value={form.gender}
+                                  onChange={updateField}
+                                  required
+                                  className={`${controlClass} ${isHi ? 'font-devanagari' : ''}`}
+                                >
+                                  <option value="">{bi('Select', 'चयन करें')}</option>
+                                  <option value="Female">{bi('Female', 'महिला')}</option>
+                                  <option value="Male">{bi('Male', 'पुरुष')}</option>
+                                  <option value="Other">{bi('Other', 'अन्य')}</option>
+                                  <option value="Prefer not to say">
+                                    {bi('Prefer not to say', 'बताना नहीं चाहते')}
+                                  </option>
+                                </select>
+                              </div>
+                            )}
 
-                    <div>
-                      <FieldLabel
-                        label={bi('Education Qualification', 'शैक्षणिक योग्यता')}
-                        htmlFor="qualification"
-                        isHi={isHi}
-                      />
-                      <select
-                        id="qualification"
-                        name="qualification"
-                        value={form.qualification}
-                        onChange={updateField}
-                        className={`${controlClass} ${isHi ? 'font-devanagari' : ''}`}
-                      >
-                        <option value="">{bi('Select Qualification', 'योग्यता चुनें')}</option>
-                        {QUALIFICATIONS.map((item) => (
-                          <option key={item.value} value={item.value}>
-                            {bi(item.en, item.hi)}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
+                            {activeConfig.identityMode === 'dob_gender' ? (
+                              <div>
+                                <FieldLabel
+                                  label={bi('Date of Birth', 'जन्म तिथि')}
+                                  htmlFor="dateOfBirth"
+                                  required
+                                  isHi={isHi}
+                                />
+                                <input
+                                  id="dateOfBirth"
+                                  name="dateOfBirth"
+                                  type="date"
+                                  max={new Date().toISOString().slice(0, 10)}
+                                  value={form.dateOfBirth}
+                                  onChange={updateField}
+                                  required
+                                  className={controlClass}
+                                />
+                              </div>
+                            ) : (
+                              <div>
+                                <FieldLabel label={bi('Age (Years)', 'आयु (वर्ष)')} htmlFor="age" isHi={isHi} />
+                                <input
+                                  id="age"
+                                  name="age"
+                                  type="number"
+                                  min={1}
+                                  max={120}
+                                  value={form.age}
+                                  onChange={updateField}
+                                  placeholder="e.g. 24"
+                                  className={controlClass}
+                                />
+                              </div>
+                            )}
+                          </div>
+                        )}
 
-                    <fieldset>
-                      <legend
-                        className={`mb-2 text-[12px] font-bold leading-tight text-[#0B2C52] ${
-                          isHi ? 'font-devanagari' : ''
-                        }`}
-                      >
-                        {bi('Area of Interest (Select one or more)', 'रुचि क्षेत्र (एक या अधिक चुनें)')}
-                        <span className="ml-1 text-rose-600" aria-hidden="true">
-                          *
-                        </span>
-                      </legend>
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-2 gap-y-2.5">
-                        {INTERESTS.map(({ en, hi }) => (
-                          <label
-                            key={en}
-                            className={`flex cursor-pointer items-center gap-1.5 text-[11.5px] font-medium leading-tight text-slate-700 ${
-                              isHi ? 'font-devanagari' : ''
-                            }`}
-                          >
-                            <input
-                              type="checkbox"
-                              checked={form.areasOfInterest.includes(en)}
-                              onChange={() => toggleInterest(en)}
-                              className="h-3.5 w-3.5 shrink-0 accent-[#0B2C52]"
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          <div>
+                            <FieldLabel
+                              label={bi('Mobile Number', 'मोबाइल नंबर')}
+                              htmlFor="mobile"
+                              required
+                              isHi={isHi}
                             />
-                            <span>{bi(en, hi)}</span>
-                          </label>
-                        ))}
+                            <div className="flex overflow-hidden rounded-md border border-slate-300 focus-within:border-[#0B2C52] focus-within:ring-2 focus-within:ring-[#0B2C52]/15">
+                              <span className="border-r border-slate-200 bg-slate-50 px-2.5 py-2 text-[12px] font-bold text-slate-700">
+                                +91
+                              </span>
+                              <input
+                                id="mobile"
+                                name="mobile"
+                                type="tel"
+                                inputMode="numeric"
+                                autoComplete="tel-national"
+                                pattern="[0-9]{10}"
+                                maxLength={10}
+                                value={form.mobile}
+                                onChange={updateField}
+                                required
+                                className={`min-w-0 flex-1 px-2.5 py-2 text-[13px] outline-none ${
+                                  isHi ? 'font-devanagari' : ''
+                                }`}
+                                placeholder={bi('10-digit mobile', '10 अंकों का नंबर')}
+                              />
+                            </div>
+                          </div>
+
+                          <div>
+                            <FieldLabel
+                              label={bi('WhatsApp Number', 'व्हाट्सएप नंबर')}
+                              htmlFor="whatsappNumber"
+                              isHi={isHi}
+                            />
+                            <input
+                              id="whatsappNumber"
+                              name="whatsappNumber"
+                              type="tel"
+                              inputMode="numeric"
+                              maxLength={10}
+                              value={form.whatsappNumber}
+                              onChange={updateField}
+                              className={controlClass}
+                              placeholder={bi('Optional (10-digit)', 'वैकल्पिक (10 अंक)')}
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <FieldLabel
+                            label={bi('Email Address', 'ईमेल')}
+                            htmlFor="email"
+                            required={Boolean(activeConfig.emailRequired)}
+                            isHi={isHi}
+                          />
+                          <input
+                            id="email"
+                            name="email"
+                            type="email"
+                            autoComplete="email"
+                            required={Boolean(activeConfig.emailRequired)}
+                            value={form.email}
+                            onChange={updateField}
+                            maxLength={254}
+                            className={`${controlClass} ${isHi ? 'font-devanagari' : ''}`}
+                            placeholder={bi('Enter your email address', 'अपना ईमेल लिखें')}
+                          />
+                        </div>
                       </div>
-                    </fieldset>
-                  </div>
-                </div>
+
+                      {/* Right Column: Additional Information */}
+                      <div className="space-y-3">
+                        <div
+                          className={`flex items-center gap-2 rounded-md bg-[#E1EFFB] px-3 py-2 text-xs font-extrabold text-[#0B2C52] ${
+                            isHi ? 'font-devanagari' : ''
+                          }`}
+                        >
+                          <Info className="h-4 w-4 text-[#0B2C52]" />
+                          <span>{bi('Location & Qualification', 'स्थान और शैक्षणिक जानकारी')}</span>
+                        </div>
+
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          <div>
+                            <FieldLabel label={bi('State', 'राज्य')} htmlFor="state" required isHi={isHi} />
+                            <select
+                              id="state"
+                              name="state"
+                              value={form.state}
+                              onChange={updateField}
+                              required
+                              className={`${controlClass} ${isHi ? 'font-devanagari' : ''}`}
+                            >
+                              <option value="">{bi('Select State', 'राज्य चुनें')}</option>
+                              {STATES.map((item) => (
+                                <option key={item.value} value={item.value}>
+                                  {bi(item.en, item.hi)}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+
+                          <div>
+                            <FieldLabel label={bi('District', 'जिला')} htmlFor="district" required isHi={isHi} />
+                            <input
+                              id="district"
+                              name="district"
+                              value={form.district}
+                              onChange={updateField}
+                              required
+                              maxLength={100}
+                              className={`${controlClass} ${isHi ? 'font-devanagari' : ''}`}
+                              placeholder={bi('Enter district', 'जिला लिखें')}
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <FieldLabel
+                            label={bi('City / Block / Village', 'शहर / ब्लॉक / ग्राम')}
+                            htmlFor="cityBlock"
+                            required
+                            isHi={isHi}
+                          />
+                          <input
+                            id="cityBlock"
+                            name="cityBlock"
+                            value={form.cityBlock}
+                            onChange={updateField}
+                            required
+                            maxLength={120}
+                            className={`${controlClass} ${isHi ? 'font-devanagari' : ''}`}
+                            placeholder={bi('Enter city, block, or village', 'शहर / ब्लॉक / ग्राम लिखें')}
+                          />
+                        </div>
+
+                        <div>
+                          <FieldLabel
+                            label={bi('Education Qualification', 'शैक्षणिक योग्यता')}
+                            htmlFor="qualification"
+                            isHi={isHi}
+                          />
+                          <select
+                            id="qualification"
+                            name="qualification"
+                            value={form.qualification}
+                            onChange={updateField}
+                            className={`${controlClass} ${isHi ? 'font-devanagari' : ''}`}
+                          >
+                            <option value="">{bi('Select Qualification', 'योग्यता चुनें')}</option>
+                            {QUALIFICATIONS.map((item) => (
+                              <option key={item.value} value={item.value}>
+                                {bi(item.en, item.hi)}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        {activeConfig.needsInterestGroup && (
+                          <fieldset>
+                            <legend
+                              className={`mb-2 text-[12px] font-bold leading-tight text-[#0B2C52] ${
+                                isHi ? 'font-devanagari' : ''
+                              }`}
+                            >
+                              {bi('Area of Interest (Select one or more)', 'रुचि क्षेत्र (एक या अधिक चुनें)')}
+                              <span className="ml-1 text-rose-600" aria-hidden="true">
+                                *
+                              </span>
+                            </legend>
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-2 gap-y-2.5">
+                              {INTERESTS.map(({ en, hi }) => (
+                                <label
+                                  key={en}
+                                  className={`flex cursor-pointer items-center gap-1.5 text-[11.5px] font-medium leading-tight text-slate-700 ${
+                                    isHi ? 'font-devanagari' : ''
+                                  }`}
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={form.areasOfInterest.includes(en)}
+                                    onChange={() => toggleInterest(en)}
+                                    className="h-3.5 w-3.5 shrink-0 accent-[#0B2C52]"
+                                  />
+                                  <span>{bi(en, hi)}</span>
+                                </label>
+                              ))}
+                            </div>
+                          </fieldset>
+                        )}
+                      </div>
+                    </div>
+
+                    <DynamicFormSections
+                      config={activeConfig}
+                      details={details}
+                      setDetailField={setDetailField}
+                      attachments={attachments}
+                      setAttachmentField={setAttachmentField}
+                      customForm={customForm}
+                      setCustomField={setCustomField}
+                      statesList={STATES}
+                      controlClass={controlClass}
+                      apiBase={API_BASE}
+                      isHi={isHi}
+                      bi={bi}
+                    />
+                  </>
+                )}
 
                 {/* Terms & Privacy Policy Row */}
                 <div className="flex flex-col gap-3 border-t border-slate-100 pt-3.5 sm:flex-row sm:items-center sm:justify-between">
@@ -1128,7 +1173,7 @@ export default function RegistrationPage() {
                     <Send className="h-4 w-4" />
                     {submitting
                       ? bi('Submitting...', 'जमा हो रहा है...')
-                      : bi('Register Now', 'पंजीकरण करें')}
+                      : bi(activeConfig.submitEn || 'Register Now', activeConfig.submitHi || 'पंजीकरण करें')}
                   </button>
 
                   <button

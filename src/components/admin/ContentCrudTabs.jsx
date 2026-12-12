@@ -5,9 +5,17 @@ import { Edit3, Trash2, Loader2, ExternalLink, MapPin, Calendar, Users } from 'l
 import { useLanguage } from '@/context/LanguageContext';
 import { adminFetch } from './adminApi';
 import { AdminModal, SectionToolbar, StatusBadge } from './AdminSharedUi';
+import {
+  JobVacanciesReviewPanel,
+  GuestBlogReviewPanel,
+  BlogCommentsReviewPanel,
+} from './SubmissionsInboxTab';
+import { ADMIN_BLOG_CATEGORY_OPTIONS } from '@/data/blogCategories';
+import RegistrationsManager from './RegistrationsManager';
 
 function ResourceCrudPanel({
   endpoint,
+  fixedCategory = '',
   title,
   subtitle,
   primaryLabel,
@@ -32,15 +40,18 @@ function ResourceCrudPanel({
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const q = search.trim() ? `?q=${encodeURIComponent(search.trim())}` : '';
-      const data = await adminFetch(`${endpoint}${q}`, {}, onUnauthorized);
+      const params = new URLSearchParams();
+      if (search.trim()) params.set('q', search.trim());
+      if (fixedCategory) params.set('category', fixedCategory);
+      const qs = params.toString() ? `?${params.toString()}` : '';
+      const data = await adminFetch(`${endpoint}${qs}`, {}, onUnauthorized);
       setItems(data.items || []);
     } catch (err) {
       onNotify?.(err.message, 'error');
     } finally {
       setLoading(false);
     }
-  }, [endpoint, search, onNotify, onUnauthorized]);
+  }, [endpoint, fixedCategory, search, onNotify, onUnauthorized]);
 
   useEffect(() => {
     load();
@@ -269,153 +280,335 @@ function ResourceCrudPanel({
 
 export function EmploymentTab({ autoOpenModal, onModalHandled, onNotify, onUnauthorized, onDataChanged }) {
   const { bi } = useLanguage();
+  const [subTab, setSubTab] = useState('listings');
+
   return (
-    <ResourceCrudPanel
-      endpoint="/api/admin/jobs"
-      title={bi('Employment Portal & Job Listings', 'रोज़गार पोर्टल एवं नौकरी प्रबंधन')}
-      subtitle={bi('Create, edit, pause or close public job openings', 'नौकरियों और प्लेसमेंट अवसरों को जोड़ें और अपडेट करें')}
-      primaryLabel={bi('Post Job', 'नई नौकरी पोस्ट करें')}
-      autoOpenModal={autoOpenModal}
-      onModalHandled={onModalHandled}
-      onNotify={onNotify}
-      onUnauthorized={onUnauthorized}
-      onDataChanged={onDataChanged}
-      defaultValues={{
-        titleEn: '',
-        titleHi: '',
-        companyEn: '',
-        category: 'IT / Software',
-        location: 'Chhindwara, MP',
-        salaryEn: '₹15,000 - ₹25,000 / month',
-        qualification: '12th Pass / Graduate',
-        status: 'Open',
-        descriptionEn: '',
-      }}
-      fields={[
-        { name: 'titleEn', label: 'Job Title (English)', required: true },
-        { name: 'titleHi', label: 'Job Title (Hindi)' },
-        { name: 'companyEn', label: 'Employer / Organization', required: true },
-        {
-          name: 'category',
-          label: 'Category',
-          type: 'select',
-          options: [
-            'IT / Software',
-            'Engineering',
-            'Healthcare',
-            'Education',
-            'Accounts & Finance',
-            'Sales & Marketing',
-            'Manufacturing',
-            'Agriculture',
-            'Development / NGO',
-          ],
-        },
-        { name: 'location', label: 'Location', required: true },
-        { name: 'salaryEn', label: 'Salary Range' },
-        { name: 'qualification', label: 'Qualification' },
-        { name: 'status', label: 'Status', type: 'select', options: ['Open', 'Paused', 'Closed'] },
-        { name: 'descriptionEn', label: 'Description', type: 'textarea', fullWidth: true },
-      ]}
-      columns={[
-        {
-          key: 'titleEn',
-          label: bi('Job Role', 'पद'),
-          render: (j) => (
-            <div>
-              <p className="font-bold text-slate-800">{j.titleEn}</p>
-              <p className="text-[11px] text-slate-500">{j.companyEn}</p>
-            </div>
-          ),
-        },
-        { key: 'category', label: bi('Category', 'श्रेणी') },
-        {
-          key: 'location',
-          label: bi('Location', 'स्थान'),
-          render: (j) => (
-            <span className="inline-flex items-center gap-1 text-slate-600">
-              <MapPin className="w-3.5 h-3.5 text-slate-400" />
-              {j.location}
-            </span>
-          ),
-        },
-        { key: 'salaryEn', label: bi('Compensation', 'वेतन') },
-        { key: 'status', label: bi('Status', 'स्थिति'), render: (j) => <StatusBadge status={j.status} /> },
-      ]}
-    />
+    <div className="space-y-4">
+      <div className="inline-flex rounded-xl bg-white p-1 border border-slate-200 shadow-sm">
+        <button
+          type="button"
+          onClick={() => setSubTab('listings')}
+          className={`px-4 py-1.5 rounded-lg text-xs font-bold transition ${
+            subTab === 'listings' ? 'bg-[#0B2C52] text-white' : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          {bi('Live Job Listings', 'सक्रिय नौकरियाँ')}
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubTab('vacancies')}
+          className={`px-4 py-1.5 rounded-lg text-xs font-bold transition ${
+            subTab === 'vacancies' ? 'bg-[#F26522] text-white' : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          {bi('Submitted Vacancies (Form 05)', 'प्राप्त रिक्तियाँ (फॉर्म 05)')}
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubTab('employers')}
+          className={`px-4 py-1.5 rounded-lg text-xs font-bold transition ${
+            subTab === 'employers' ? 'bg-[#15803D] text-white' : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          {bi('Employer Verification (Form 04)', 'नियोक्ता सत्यापन (फॉर्म 04)')}
+        </button>
+      </div>
+
+      {subTab === 'vacancies' ? (
+        <JobVacanciesReviewPanel
+          onNotify={onNotify}
+          onUnauthorized={onUnauthorized}
+          onDataChanged={onDataChanged}
+        />
+      ) : subTab === 'employers' ? (
+        <RegistrationsManager
+          initialCategory="Employer Registration"
+          lockCategory
+          customTitle={bi('Employer Verification Queue (Form 04)', 'नियोक्ता सत्यापन (फॉर्म 04)')}
+          customSubtitle={bi(
+            'Inspect and approve employer organizations, websites & company registrations',
+            'पंजीकृत कंपनियों एवं नियोक्ताओं की समीक्षा और अनुमोदन करें'
+          )}
+          onNotify={onNotify}
+          onUnauthorized={onUnauthorized}
+          onDataChanged={onDataChanged}
+        />
+      ) : (
+        <ResourceCrudPanel
+          endpoint="/api/admin/jobs"
+          title={bi('Employment Portal & Job Listings', 'रोज़गार पोर्टल एवं नौकरी प्रबंधन')}
+          subtitle={bi('Create, edit, pause or close public job openings', 'नौकरियों और प्लेसमेंट अवसरों को जोड़ें और अपडेट करें')}
+          primaryLabel={bi('Post Job', 'नई नौकरी पोस्ट करें')}
+          autoOpenModal={autoOpenModal}
+          onModalHandled={onModalHandled}
+          onNotify={onNotify}
+          onUnauthorized={onUnauthorized}
+          onDataChanged={onDataChanged}
+          defaultValues={{
+            titleEn: '',
+            titleHi: '',
+            companyEn: '',
+            category: 'IT / Software',
+            location: 'Chhindwara, MP',
+            salaryEn: '₹15,000 - ₹25,000 / month',
+            qualification: '12th Pass / Graduate',
+            status: 'Open',
+            descriptionEn: '',
+          }}
+          fields={[
+            { name: 'titleEn', label: 'Job Title (English)', required: true },
+            { name: 'titleHi', label: 'Job Title (Hindi)' },
+            { name: 'companyEn', label: 'Employer / Organization', required: true },
+            {
+              name: 'category',
+              label: 'Category',
+              type: 'select',
+              options: [
+                'IT / Software',
+                'Engineering',
+                'Healthcare',
+                'Education',
+                'Accounts & Finance',
+                'Sales & Marketing',
+                'Manufacturing',
+                'Agriculture',
+                'Development / NGO',
+              ],
+            },
+            { name: 'location', label: 'Location', required: true },
+            { name: 'salaryEn', label: 'Salary Range' },
+            { name: 'qualification', label: 'Qualification' },
+            { name: 'status', label: 'Status', type: 'select', options: ['Open', 'Paused', 'Closed'] },
+            { name: 'descriptionEn', label: 'Description', type: 'textarea', fullWidth: true },
+          ]}
+          columns={[
+            {
+              key: 'titleEn',
+              label: bi('Job Role', 'पद'),
+              render: (j) => (
+                <div>
+                  <p className="font-bold text-slate-800">{j.titleEn}</p>
+                  <p className="text-[11px] text-slate-500">{j.companyEn}</p>
+                </div>
+              ),
+            },
+            { key: 'category', label: bi('Category', 'श्रेणी') },
+            {
+              key: 'location',
+              label: bi('Location', 'स्थान'),
+              render: (j) => (
+                <span className="inline-flex items-center gap-1 text-slate-600">
+                  <MapPin className="w-3.5 h-3.5 text-slate-400" />
+                  {j.location}
+                </span>
+              ),
+            },
+            { key: 'salaryEn', label: bi('Compensation', 'वेतन') },
+            { key: 'status', label: bi('Status', 'स्थिति'), render: (j) => <StatusBadge status={j.status} /> },
+          ]}
+        />
+      )}
+    </div>
   );
 }
 
 export function BlogTab({ autoOpenModal, onModalHandled, onNotify, onUnauthorized, onDataChanged }) {
   const { bi } = useLanguage();
+  const [subTab, setSubTab] = useState('posts');
+
   return (
-    <ResourceCrudPanel
-      endpoint="/api/admin/blog"
-      title={bi('Blog & Articles', 'ब्लॉग एवं लेख प्रबंधन')}
-      subtitle={bi('Publish community stories, skill news, and updates', 'समुदाय की सफलता कहानियाँ और लेख प्रकाशित करें')}
-      primaryLabel={bi('Publish Blog', 'नया लेख प्रकाशित करें')}
-      autoOpenModal={autoOpenModal}
-      onModalHandled={onModalHandled}
-      onNotify={onNotify}
-      onUnauthorized={onUnauthorized}
-      onDataChanged={onDataChanged}
-      defaultValues={{
-        titleEn: '',
-        titleHi: '',
-        category: 'Education',
-        author: 'Shri Hariom Verma',
-        coverImage: '/assets/blog-1.jpg',
-        status: 'Published',
-        excerptEn: '',
-        excerptHi: '',
-      }}
-      fields={[
-        { name: 'titleEn', label: 'Headline (English)', required: true },
-        { name: 'titleHi', label: 'Headline (Hindi)' },
-        {
-          name: 'category',
-          label: 'Category',
-          type: 'select',
-          options: ['Education', 'Employment', 'Skills', 'Women Empowerment', 'Government Schemes', 'Rural Development'],
-        },
-        { name: 'author', label: 'Author' },
-        {
-          name: 'coverImage',
-          label: 'Cover Asset Image',
-          type: 'select',
-          options: [
-            '/assets/blog-1.jpg',
-            '/assets/blog-2.jpg',
-            '/assets/blog-3.jpg',
-            '/assets/blog-employment.jpg',
-            '/assets/blog-entrepreneur.jpg',
-            '/assets/blog-rural-road.jpg',
-          ],
-        },
-        { name: 'status', label: 'Status', type: 'select', options: ['Published', 'Draft'] },
-        { name: 'excerptEn', label: 'Summary (English)', type: 'textarea', fullWidth: true },
-        { name: 'excerptHi', label: 'Summary (Hindi)', type: 'textarea', fullWidth: true },
-      ]}
-      columns={[
-        {
-          key: 'titleEn',
-          label: bi('Article', 'लेख'),
-          render: (p) => (
-            <div className="flex items-center gap-2.5">
-              <img src={p.coverImage || '/assets/blog-1.jpg'} alt="" className="w-10 h-10 rounded-lg object-cover shrink-0 border border-slate-200" />
-              <div>
-                <p className="font-bold text-slate-800">{p.titleEn}</p>
-                {p.titleHi && <p className="text-[11px] text-slate-500 font-devanagari">{p.titleHi}</p>}
-              </div>
-            </div>
-          ),
-        },
-        { key: 'category', label: bi('Category', 'श्रेणी') },
-        { key: 'author', label: bi('Author', 'लेखक') },
-        { key: 'views', label: bi('Views', 'दृश्य') },
-        { key: 'status', label: bi('Status', 'स्थिति'), render: (p) => <StatusBadge status={p.status} /> },
-      ]}
-    />
+    <div className="space-y-4">
+      <div className="inline-flex rounded-xl bg-white p-1 border border-slate-200 shadow-sm">
+        <button
+          type="button"
+          onClick={() => setSubTab('posts')}
+          className={`px-4 py-1.5 rounded-lg text-xs font-bold transition ${
+            subTab === 'posts' ? 'bg-[#0B2C52] text-white' : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          {bi('Published Articles', 'प्रकाशित लेख')}
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubTab('submissions')}
+          className={`px-4 py-1.5 rounded-lg text-xs font-bold transition ${
+            subTab === 'submissions' ? 'bg-[#F26522] text-white' : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          {bi('Guest Submissions', 'प्राप्त अतिथि लेख')}
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubTab('comments')}
+          className={`px-4 py-1.5 rounded-lg text-xs font-bold transition ${
+            subTab === 'comments' ? 'bg-[#15803D] text-white' : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          {bi('Reader Comments', 'पाठक टिप्पणियाँ')}
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubTab('founder')}
+          className={`px-4 py-1.5 rounded-lg text-xs font-bold transition ${
+            subTab === 'founder' ? 'bg-[#6D28D9] text-white' : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          {bi("Founder's Desk", 'संस्थापक की कलम')}
+        </button>
+      </div>
+
+      {subTab === 'submissions' ? (
+        <GuestBlogReviewPanel
+          onNotify={onNotify}
+          onUnauthorized={onUnauthorized}
+          onDataChanged={onDataChanged}
+        />
+      ) : subTab === 'comments' ? (
+        <BlogCommentsReviewPanel
+          onNotify={onNotify}
+          onUnauthorized={onUnauthorized}
+          onDataChanged={onDataChanged}
+        />
+      ) : subTab === 'founder' ? (
+        <ResourceCrudPanel
+          endpoint="/api/admin/blog"
+          fixedCategory="Founder's Desk"
+          title={bi("Founder's Desk — Articles & Reflections", 'संस्थापक की कलम — श्री हरिओम वर्मा जी के लेख')}
+          subtitle={bi('Publish official messages and reflections by Shri Hariom Verma', 'श्री हरिओम वर्मा जी के विचार और संदेश प्रकाशित करें')}
+          primaryLabel={bi('New Founder Post', 'नया संस्थापक लेख')}
+          onNotify={onNotify}
+          onUnauthorized={onUnauthorized}
+          onDataChanged={onDataChanged}
+          defaultValues={{
+            titleEn: '',
+            titleHi: '',
+            category: "Founder's Desk",
+            author: 'Shri Hariom Verma',
+            coverImage: '/assets/founder-hariom3.png',
+            status: 'Published',
+            excerptEn: '',
+            excerptHi: '',
+            contentEn: '',
+            contentHi: '',
+          }}
+          fields={[
+            { name: 'titleEn', label: 'Headline (English)', required: true },
+            { name: 'titleHi', label: 'Headline (Hindi)' },
+            { name: 'author', label: 'Author' },
+            {
+              name: 'coverImage',
+              label: 'Cover Asset Image',
+              type: 'select',
+              options: [
+                '/assets/founder-hariom3.png',
+                '/assets/founder-hariom.png',
+                '/assets/about-hero.jpg',
+                '/assets/blog-1.jpg',
+              ],
+            },
+            { name: 'status', label: 'Status', type: 'select', options: ['Published', 'Draft'] },
+            { name: 'excerptEn', label: 'Summary (English)', type: 'textarea', fullWidth: true },
+            { name: 'excerptHi', label: 'Summary (Hindi)', type: 'textarea', fullWidth: true },
+            { name: 'contentEn', label: 'Article Body (English)', type: 'textarea', fullWidth: true },
+            { name: 'contentHi', label: 'Article Body (Hindi)', type: 'textarea', fullWidth: true },
+          ]}
+          columns={[
+            {
+              key: 'titleEn',
+              label: bi('Article', 'लेख'),
+              render: (p) => (
+                <div className="flex items-center gap-2.5">
+                  <img src={p.coverImage || '/assets/founder-hariom3.png'} alt="" className="w-10 h-10 rounded-lg object-cover shrink-0 border border-slate-200" />
+                  <div>
+                    <p className="font-bold text-slate-800">{p.titleEn}</p>
+                    {p.titleHi && <p className="text-[11px] text-slate-500 font-devanagari">{p.titleHi}</p>}
+                  </div>
+                </div>
+              ),
+            },
+            { key: 'author', label: bi('Author', 'लेखक') },
+            { key: 'views', label: bi('Views', 'दृश्य') },
+            { key: 'status', label: bi('Status', 'स्थिति'), render: (p) => <StatusBadge status={p.status} /> },
+          ]}
+        />
+      ) : (
+        <ResourceCrudPanel
+          endpoint="/api/admin/blog"
+          title={bi('Blog & Articles', 'ब्लॉग एवं लेख प्रबंधन')}
+          subtitle={bi('Publish community stories, skill news, and updates', 'समुदाय की सफलता कहानियाँ और लेख प्रकाशित करें')}
+          primaryLabel={bi('Publish Blog', 'नया लेख प्रकाशित करें')}
+          autoOpenModal={autoOpenModal}
+          onModalHandled={onModalHandled}
+          onNotify={onNotify}
+          onUnauthorized={onUnauthorized}
+          onDataChanged={onDataChanged}
+          defaultValues={{
+            titleEn: '',
+            titleHi: '',
+            category: ADMIN_BLOG_CATEGORY_OPTIONS[0],
+            author: 'Shri Hariom Verma',
+            coverImage: '/assets/blog-1.jpg',
+            status: 'Published',
+            excerptEn: '',
+            excerptHi: '',
+            contentEn: '',
+            contentHi: '',
+          }}
+          fields={[
+            { name: 'titleEn', label: 'Headline (English)', required: true },
+            { name: 'titleHi', label: 'Headline (Hindi)' },
+            {
+              name: 'category',
+              label: 'Category (13 Blog Categories)',
+              type: 'select',
+              options: ADMIN_BLOG_CATEGORY_OPTIONS,
+            },
+            { name: 'author', label: 'Author' },
+            {
+              name: 'coverImage',
+              label: 'Cover Asset Image',
+              type: 'select',
+              options: [
+                '/assets/blog-1.jpg',
+                '/assets/blog-2.jpg',
+                '/assets/blog-3.jpg',
+                '/assets/blog-employment.jpg',
+                '/assets/blog-entrepreneur.jpg',
+                '/assets/blog-rural-road.jpg',
+                '/assets/init-education.jpg',
+                '/assets/init-skills.jpg',
+                '/assets/init-health.jpg',
+                '/assets/init-legal.jpg',
+              ],
+            },
+            { name: 'status', label: 'Status', type: 'select', options: ['Published', 'Draft'] },
+            { name: 'excerptEn', label: 'Summary (English)', type: 'textarea', fullWidth: true },
+            { name: 'excerptHi', label: 'Summary (Hindi)', type: 'textarea', fullWidth: true },
+            { name: 'contentEn', label: 'Article Body (English)', type: 'textarea', fullWidth: true },
+            { name: 'contentHi', label: 'Article Body (Hindi)', type: 'textarea', fullWidth: true },
+          ]}
+          columns={[
+            {
+              key: 'titleEn',
+              label: bi('Article', 'लेख'),
+              render: (p) => (
+                <div className="flex items-center gap-2.5">
+                  <img src={p.coverImage || '/assets/blog-1.jpg'} alt="" className="w-10 h-10 rounded-lg object-cover shrink-0 border border-slate-200" />
+                  <div>
+                    <p className="font-bold text-slate-800">{p.titleEn}</p>
+                    {p.titleHi && <p className="text-[11px] text-slate-500 font-devanagari">{p.titleHi}</p>}
+                  </div>
+                </div>
+              ),
+            },
+            { key: 'category', label: bi('Category', 'श्रेणी') },
+            { key: 'author', label: bi('Author', 'लेखक') },
+            { key: 'views', label: bi('Views', 'दृश्य') },
+            { key: 'status', label: bi('Status', 'स्थिति'), render: (p) => <StatusBadge status={p.status} /> },
+          ]}
+        />
+      )}
+    </div>
   );
 }
 

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   Briefcase,
   Search,
@@ -36,6 +36,7 @@ import {
 import { useLanguage } from '@/context/LanguageContext';
 import HomeNavbar from '@/components/HomeNavbar';
 import HomeFooter from '@/components/HomeFooter';
+import EmploymentApplyModal from '@/components/EmploymentApplyModal';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') || 'http://localhost:5000';
 
@@ -360,6 +361,27 @@ const CAREER_RESOURCES = [
   },
 ];
 
+const CATEGORY_ALIASES = {
+  'IT / Software': ['it / software', 'it & computer', 'it', 'software'],
+  Engineering: ['engineering', 'technical & skilled workforce', 'technical'],
+  Healthcare: ['healthcare', 'health'],
+  Education: ['education', 'teaching & education', 'teaching'],
+  'Accounts & Finance': ['accounts & finance', 'banking & finance', 'accounting'],
+  'Sales & Marketing': ['sales & marketing', 'sales', 'retail & hospitality'],
+  Manufacturing: ['manufacturing'],
+  Agriculture: ['agriculture'],
+  'Development / NGO': ['development / ngo', 'internship & apprenticeship', 'other job opportunities', 'ngo'],
+};
+
+const matchesCategoryFilter = (jobCat = '', filterKey = 'All') => {
+  if (!filterKey || filterKey === 'All' || filterKey === 'More') return true;
+  const c = String(jobCat).trim().toLowerCase();
+  const f = String(filterKey).trim().toLowerCase();
+  if (c === f) return true;
+  const aliases = CATEGORY_ALIASES[filterKey] || [];
+  return aliases.includes(c);
+};
+
 export default function EmploymentPortalPage() {
   const { lang, bi } = useLanguage();
   const isHi = lang === 'hi';
@@ -374,19 +396,72 @@ export default function EmploymentPortalPage() {
   const [jobTypeFilter, setJobTypeFilter] = useState('All');
   const [showAllJobs, setShowAllJobs] = useState(false);
 
-  // Modals State
+  // Live Jobs from MongoDB + Modals State
+  const [liveJobs, setLiveJobs] = useState([]);
+  const [liveLoaded, setLiveLoaded] = useState(false);
   const [detailJob, setDetailJob] = useState(null);
-  const [applyModal, setApplyModal] = useState(null); // { title, categoryValue }
+  const [applyModal, setApplyModal] = useState(null); // { title, categoryValue, kind }
   const [resourceModal, setResourceModal] = useState(null);
-  const [fullName, setFullName] = useState('');
-  const [mobile, setMobile] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-  const [regId, setRegId] = useState('');
-  const [regError, setRegError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    fetch(`${API_BASE}/api/jobs`)
+      .then((r) => r.json())
+      .then((data) => {
+        if (!active || !Array.isArray(data?.jobs)) return;
+        const mapped = data.jobs.map((j) => ({
+          id: j._id,
+          titleEn: j.titleEn,
+          titleHi: j.titleHi || j.titleEn,
+          companyEn: j.companyEn,
+          companyHi: j.companyHi || j.companyEn,
+          category: j.category,
+          location: j.location,
+          locationHi: j.locationHi || j.location,
+          jobType: j.jobType || 'Full Time',
+          jobTypeHi: j.jobType || 'Full Time',
+          qualification: j.qualification || '12th Pass / Graduate',
+          qualificationHi: j.qualification || '12वीं पास / स्नातक',
+          experience: j.experience || '0 - 2 Years',
+          experienceHi: j.experience || '0 - 2 वर्ष',
+          salaryEn: j.salaryEn || 'Negotiable',
+          salaryHi: j.salaryEn || 'चर्चा योग्य',
+          badge: j.badge || 'New',
+          icon: Briefcase,
+          iconColor: 'text-[#0B2C52]',
+          descEn: j.descriptionEn || '',
+          descHi: j.descriptionHi || j.descriptionEn || '',
+        }));
+        setLiveJobs(mapped);
+        setLiveLoaded(true);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const allJobs = useMemo(
+    () => (liveLoaded && liveJobs.length > 0 ? liveJobs : JOB_LISTINGS),
+    [liveLoaded, liveJobs]
+  );
+
+  const locationOptions = useMemo(
+    () => [...new Set(allJobs.map((j) => j.location).filter(Boolean))],
+    [allJobs]
+  );
+  const qualificationOptions = useMemo(
+    () => [...new Set(allJobs.map((j) => j.qualification).filter(Boolean))],
+    [allJobs]
+  );
+  const experienceOptions = useMemo(
+    () => [...new Set(allJobs.map((j) => j.experience).filter(Boolean))],
+    [allJobs]
+  );
 
   const filteredJobs = useMemo(() => {
-    return JOB_LISTINGS.filter((job) => {
-      if (selectedCat !== 'All' && selectedCat !== 'More' && job.category !== selectedCat) {
+    return allJobs.filter((job) => {
+      if (!matchesCategoryFilter(job.category, selectedCat)) {
         return false;
       }
       if (jobTypeFilter !== 'All' && job.jobType !== jobTypeFilter) {
@@ -420,6 +495,7 @@ export default function EmploymentPortalPage() {
       return true;
     });
   }, [
+    allJobs,
     searchTerm,
     selectedCat,
     selectedLocation,
@@ -440,37 +516,8 @@ export default function EmploymentPortalPage() {
     setShowAllJobs(true);
   };
 
-  const openApplyForm = (title, categoryValue) => {
-    setRegId('');
-    setRegError('');
-    setApplyModal({ title, categoryValue });
-  };
-
-  const handleApplySubmit = async (e) => {
-    e.preventDefault();
-    if (!applyModal) return;
-    setSubmitting(true);
-    setRegError('');
-    try {
-      const res = await fetch(`${API_BASE}/api/quick-registration`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          category: applyModal.categoryValue,
-          fullName: fullName.trim(),
-          mobile: mobile.trim(),
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || bi('Submission failed', 'सबमिट विफल रहा'));
-      setRegId(data.registrationId);
-      setFullName('');
-      setMobile('');
-    } catch (err) {
-      setRegError(err.message || bi('Unable to submit right now.', 'अभी सबमिट संभव नहीं है।'));
-    } finally {
-      setSubmitting(false);
-    }
+  const openApplyForm = (title, categoryValue, kind = 'job_seeker') => {
+    setApplyModal({ title, categoryValue, kind });
   };
 
   const handleFilterScroll = () => {
@@ -750,12 +797,11 @@ export default function EmploymentPortalPage() {
                       }`}
                     >
                       <option value="All">{bi('All Locations', 'सभी स्थान')}</option>
-                      <option value="Lucknow, UP">{bi('Lucknow, UP', 'लखनऊ, उ.प्र.')}</option>
-                      <option value="Varanasi, UP">{bi('Varanasi, UP', 'वाराणसी, उ.प्र.')}</option>
-                      <option value="Kanpur, UP">{bi('Kanpur, UP', 'कानपुर, उ.प्र.')}</option>
-                      <option value="Regional (UP/Bihar)">
-                        {bi('Regional (UP/Bihar)', 'क्षेत्रीय (उ.प्र./बिहार)')}
-                      </option>
+                      {locationOptions.map((loc) => (
+                        <option key={loc} value={loc}>
+                          {loc}
+                        </option>
+                      ))}
                     </select>
                   </div>
                 </div>
@@ -779,16 +825,11 @@ export default function EmploymentPortalPage() {
                       }`}
                     >
                       <option value="All">{bi('All Qualifications', 'सभी योग्यता')}</option>
-                      <option value="12th Pass / Graduate">
-                        {bi('12th Pass / Graduate', '12वीं पास / स्नातक')}
-                      </option>
-                      <option value="Graduate">{bi('Graduate', 'स्नातक')}</option>
-                      <option value="Diploma / Graduate">
-                        {bi('Diploma / Graduate', 'डिप्लोमा / स्नातक')}
-                      </option>
-                      <option value="12th Pass / ANM / GNM">
-                        {bi('12th Pass / ANM / GNM', '12वीं पास / ANM / GNM')}
-                      </option>
+                      {qualificationOptions.map((qual) => (
+                        <option key={qual} value={qual}>
+                          {qual}
+                        </option>
+                      ))}
                     </select>
                   </div>
                 </div>
@@ -812,9 +853,11 @@ export default function EmploymentPortalPage() {
                       }`}
                     >
                       <option value="All">{bi('All Experience', 'सभी अनुभव')}</option>
-                      <option value="0 – 2 Years">{bi('0 – 2 Years', '0 – 2 वर्ष')}</option>
-                      <option value="1 – 3 Years">{bi('1 – 3 Years', '1 – 3 वर्ष')}</option>
-                      <option value="2 – 5 Years">{bi('2 – 5 Years', '2 – 5 वर्ष')}</option>
+                      {experienceOptions.map((exp) => (
+                        <option key={exp} value={exp}>
+                          {exp}
+                        </option>
+                      ))}
                     </select>
                   </div>
                 </div>
@@ -1261,25 +1304,37 @@ export default function EmploymentPortalPage() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 shrink-0">
-                <div className="hidden sm:flex w-14 h-16 rounded-lg bg-white/15 border border-white/25 items-center justify-center">
-                  <Building2 className="w-8 h-8 text-white" />
-                </div>
-
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() =>
                     openApplyForm(
-                      bi('Employer Registration', 'नियोक्ता पंजीकरण'),
-                      'Employer Registration'
+                      bi('Employer Registration (Form 04)', 'नियोक्ता पंजीकरण (फॉर्म 04)'),
+                      'Employer Registration',
+                      'employer'
                     )
                   }
-                  className={`px-4 py-2.5 rounded-full bg-[#F26522] hover:bg-[#D95416] text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow transition whitespace-nowrap ${
+                  className={`px-3.5 py-2.5 rounded-full bg-[#F26522] hover:bg-[#D95416] text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow transition whitespace-nowrap ${
                     isHi ? 'font-devanagari' : ''
                   }`}
                 >
-                  <span>{bi('Register Now', 'अभी पंजीकरण करें')}</span>
+                  <span>{bi('Register Employer', 'नियोक्ता पंजीकरण')}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    openApplyForm(
+                      bi('Post a Job Opportunity (Form 05)', 'नौकरी रिक्ति पोस्ट करें (फॉर्म 05)'),
+                      'Job Vacancy Posting',
+                      'vacancy'
+                    )
+                  }
+                  className={`px-3.5 py-2.5 rounded-full bg-white text-[#14532D] hover:bg-emerald-50 text-xs font-extrabold inline-flex items-center gap-1.5 shadow transition whitespace-nowrap ${
+                    isHi ? 'font-devanagari' : ''
+                  }`}
+                >
+                  <span>{bi('Post a Job', 'नौकरी पोस्ट करें')}</span>
                 </button>
               </div>
             </div>
@@ -1380,8 +1435,13 @@ export default function EmploymentPortalPage() {
 
       {/* JOB DETAILS MODAL */}
       {detailJob && (
-        <div className="fixed inset-0 z-50 bg-[#0B2C52]/65 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-200 space-y-3">
+        <div
+          className="fixed inset-0 z-[100] bg-[#0B2C52]/65 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setDetailJob(null);
+          }}
+        >
+          <div className="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 shadow-2xl border border-slate-200 space-y-3">
             <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-200">
               <div>
                 <h3 className={`text-lg font-black text-[#0B2C52] ${isHi ? 'font-devanagari' : ''}`}>
@@ -1451,104 +1511,23 @@ export default function EmploymentPortalPage() {
         </div>
       )}
 
-      {/* APPLY / REGISTER MODAL (SAVES TO REAL MONGODB BACKEND VIA /api/quick-registration) */}
-      {applyModal && (
-        <div className="fixed inset-0 z-50 bg-[#0B2C52]/65 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-3">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-2.5">
-              <h3 className={`text-base font-black text-[#0B2C52] ${isHi ? 'font-devanagari' : ''}`}>
-                {applyModal.title}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setApplyModal(null)}
-                aria-label={bi('Close', 'बंद करें')}
-                className="p-1.5 rounded hover:bg-slate-100 text-slate-500"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {regId ? (
-              <div className="bg-emerald-50 border border-emerald-300 rounded-xl p-4 text-center space-y-2">
-                <CheckCircle2 className="w-9 h-9 text-[#16A34A] mx-auto" />
-                <p className={`text-xs font-bold text-[#0B2C52] ${isHi ? 'font-devanagari' : ''}`}>
-                  {bi('Application & Registration Submitted!', 'आवेदन सफलतापूर्वक सबमिट हो गया!')}
-                </p>
-                <p className="text-sm font-black text-[#F26522] bg-white border border-emerald-200 rounded py-1 px-3 inline-block">
-                  {regId}
-                </p>
-                <div>
-                  <button
-                    type="button"
-                    onClick={() => setApplyModal(null)}
-                    className="px-4 py-1.5 rounded-lg bg-[#0B2C52] text-white text-xs font-bold mt-1"
-                  >
-                    {bi('Done', 'ठीक है')}
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleApplySubmit} className="space-y-3">
-                <div className="relative">
-                  <User className="w-4 h-4 text-[#0B2C52] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="text"
-                    required
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder={bi('Your Full Name', 'आपका पूरा नाम')}
-                    className={`w-full pl-9 pr-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-[#F26522] ${
-                      isHi ? 'font-devanagari' : ''
-                    }`}
-                  />
-                </div>
-
-                <div className="relative">
-                  <Phone className="w-4 h-4 text-[#0B2C52] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="tel"
-                    required
-                    pattern="[0-9+\s-]{8,15}"
-                    value={mobile}
-                    onChange={(e) => setMobile(e.target.value)}
-                    placeholder={bi('Mobile Number', 'मोबाइल नंबर')}
-                    className={`w-full pl-9 pr-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-[#F26522] ${
-                      isHi ? 'font-devanagari' : ''
-                    }`}
-                  />
-                </div>
-
-                {regError && <p className="text-xs font-bold text-rose-600">{regError}</p>}
-
-                <div className="flex items-center justify-end gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => setApplyModal(null)}
-                    className="px-4 py-2 rounded-lg border border-slate-300 text-xs font-bold text-slate-700"
-                  >
-                    {bi('Cancel', 'रद्द करें')}
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="px-4 py-2 rounded-lg bg-[#F26522] hover:bg-[#D95416] text-white text-xs font-extrabold disabled:opacity-60"
-                  >
-                    {submitting
-                      ? bi('Submitting...', 'सबमिट हो रहा है...')
-                      : bi('Submit Application', 'आवेदन सबमिट करें')}
-                  </button>
-                </div>
-              </form>
-            )}
-          </div>
-        </div>
-      )}
+      <EmploymentApplyModal
+        modal={applyModal}
+        onClose={() => setApplyModal(null)}
+        apiBase={API_BASE}
+        isHi={isHi}
+        bi={bi}
+      />
 
       {/* CAREER RESOURCE GUIDE MODAL */}
       {resourceModal && (
-        <div className="fixed inset-0 z-50 bg-[#0B2C52]/65 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-200 space-y-3">
+        <div
+          className="fixed inset-0 z-[100] bg-[#0B2C52]/65 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setResourceModal(null);
+          }}
+        >
+          <div className="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 shadow-2xl border border-slate-200 space-y-3">
             <div className="flex items-center justify-between border-b border-slate-200 pb-2.5">
               <div className="flex items-center gap-2">
                 <resourceModal.icon className={`w-6 h-6 ${resourceModal.color}`} />
