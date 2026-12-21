@@ -27,6 +27,7 @@ import {
   CheckCircle2,
   AlertCircle,
   MessageSquare,
+  MapPin,
 } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import ThemeToggle from '@/components/ThemeToggle';
@@ -56,6 +57,7 @@ const SIDEBAR_ITEMS = [
   { key: 'inquiries', en: 'Inquiries & Support', hi: 'पूछताछ एवं सहयोग', Icon: MessageSquare, chevron: true },
   { key: 'volunteers', en: 'Volunteer Logins', hi: 'स्वयंसेवक लॉगिन', Icon: ShieldCheck, chevron: true },
   { key: 'surveys', en: 'Gram Surveys', hi: 'ग्राम सर्वेक्षण', Icon: FileSpreadsheet, chevron: true },
+  { key: 'village-outreach', en: 'Village Outreach', hi: 'ग्राम संपर्क प्रबंधन', Icon: MapPin, chevron: true },
   { key: 'members', en: 'Members', hi: 'सदस्य', Icon: Users, chevron: true },
   { key: 'employment', en: 'Employment', hi: 'रोज़गार', Icon: Briefcase, chevron: true },
   { key: 'blog', en: 'Blog & Articles', hi: 'ब्लॉग एवं लेख', Icon: FileText, chevron: true },
@@ -481,8 +483,43 @@ export default function AdminDashboardPage() {
             />
           )}
 
+          {activeTab === 'village-outreach' && (
+            <div className="space-y-4">
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <p className="text-xs font-semibold text-emerald-950">
+                  {bi(
+                    'Track Village Representative Registrations (Form 10) across Districts, Blocks & Villages alongside household surveys.',
+                    'जिला, ब्लॉक और ग्राम स्तर पर ग्राम प्रतिनिधि पंजीकरण (फॉर्म 10) और ग्रामीण सर्वेक्षण डेटा का समन्वय करें।'
+                  )}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('surveys')}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#15803D] hover:bg-[#14532D] px-3 py-1.5 text-xs font-bold text-white shadow-xs transition shrink-0"
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5" />
+                  <span>{bi('Open Gram Surveys', 'ग्राम सर्वेक्षण देखें')}</span>
+                </button>
+              </div>
+              <RegistrationsManager
+                key="village-outreach"
+                lockCategory
+                initialCategory="Village Representative Registration"
+                customTitle={bi('Village Outreach Management', 'ग्राम संपर्क प्रबंधन')}
+                customSubtitle={bi(
+                  'Filter and verify District/Block/Village outreach forms (Form 10)',
+                  'जिला / ब्लॉक / ग्राम के अनुसार ग्राम संपर्क एवं प्रतिनिधि रिकॉर्ड प्रबंधित करें'
+                )}
+                onNotify={showToast}
+                onUnauthorized={handleUnauthorized}
+                onDataChanged={loadOverview}
+              />
+            </div>
+          )}
+
           {activeTab === 'registrations' && (
             <RegistrationsManager
+              key={`registrations-${regCategoryFilter}`}
               membersOnly={false}
               initialCategory={regCategoryFilter}
               onNotify={showToast}
@@ -501,6 +538,7 @@ export default function AdminDashboardPage() {
 
           {activeTab === 'members' && (
             <RegistrationsManager
+              key="members"
               membersOnly
               initialCategory="All"
               onNotify={showToast}

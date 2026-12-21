@@ -23,6 +23,7 @@ import {
   Mail,
   MessageCircle,
   Phone,
+  Rocket,
   RotateCcw,
   Settings,
   ShieldCheck,
@@ -162,6 +163,17 @@ const BOTTOM_LOGIN_OPTIONS = [
     icon: Mail,
     color: '#0284C7',
     tint: '#F0F9FF',
+  },
+  {
+    value: 'Entrepreneurship Registration',
+    queryKey: 'Entrepreneurship',
+    en: 'Entrepreneurship Login',
+    hi: 'उद्यमिता लॉगिन',
+    roleDescEn: 'Track MSME guidance, startup mentorship requests, and self-employment updates.',
+    roleDescHi: 'एमएसएमई मार्गदर्शन, स्टार्टअप सहायता और स्वरोजगार अपडेट देखें।',
+    icon: Rocket,
+    color: '#0D9488',
+    tint: '#F0FDFA',
   },
 ];
 
@@ -435,20 +447,10 @@ export default function LoginPage() {
     }
   };
 
-  const renderRoleCard = (option) => {
+  const renderRoleCardContent = (option) => {
     const Icon = option.icon;
-    const selected = loginType === option.value;
     return (
-      <button
-        type="button"
-        key={option.value}
-        aria-pressed={selected}
-        onClick={() => handleSelectOption(option.value)}
-        className={`ff-tint-card group relative flex min-h-[112px] flex-col items-center justify-center rounded-xl border px-3 py-3 text-center shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${
-          selected ? 'border-[#F26522] ring-2 ring-[#F26522]/30 shadow-md' : 'border-slate-200'
-        }`}
-        style={{ '--ff-card-tint': option.tint }}
-      >
+      <>
         <div
           className="mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-xs"
           style={{ border: `1.5px solid ${option.color}25` }}
@@ -468,6 +470,24 @@ export default function LoginPage() {
         >
           <ArrowRight className="h-3 w-3" />
         </span>
+      </>
+    );
+  };
+
+  const renderRoleCard = (option) => {
+    const selected = loginType === option.value;
+    return (
+      <button
+        type="button"
+        key={option.value}
+        aria-pressed={selected}
+        onClick={() => handleSelectOption(option.value)}
+        className={`ff-tint-card group relative flex min-h-[112px] flex-col items-center justify-center rounded-xl border px-3 py-3 text-center shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${
+          selected ? 'border-[#F26522] ring-2 ring-[#F26522]/30 shadow-md' : 'border-slate-200'
+        }`}
+        style={{ '--ff-card-tint': option.tint }}
+      >
+        {renderRoleCardContent(option)}
       </button>
     );
   };
@@ -540,7 +560,7 @@ export default function LoginPage() {
                 <div className="ff-tricolor-stripe absolute right-0 top-0 bottom-0 w-2 bg-gradient-to-b from-[#F26522] via-white to-[#16A34A]" />
                 <ul className="space-y-3">
                   {[
-                    { en: 'Unified Portal Access', hi: 'एकीकृत पोर्टल लॉगिन' },
+                    { en: 'Unified Portal Login', hi: 'एकीकृत पोर्टल लॉगिन' },
                     { en: 'Live Application Tracking', hi: 'लाइव आवेदन स्थिति' },
                     { en: 'ID, DOB & Password Support', hi: 'आईडी, जन्म तिथि व पासवर्ड सहायता' },
                     { en: 'Verified Role Dashboard', hi: 'सत्यापित भूमिका विवरण' },
@@ -564,7 +584,7 @@ export default function LoginPage() {
           </div>
         </section>
 
-        {/* 2. LOGIN TYPE SELECTOR — All 11 Categories */}
+        {/* 2. LOGIN TYPE SELECTOR — All 12 Categories */}
         <section className="mx-auto max-w-[1360px] px-4 py-6 sm:px-6 lg:px-8">
           <div className="mb-3 flex items-center justify-center gap-3">
             <span className="hidden h-px flex-1 max-w-[140px] bg-slate-300 sm:block" />
@@ -589,30 +609,8 @@ export default function LoginPage() {
             {TOP_LOGIN_OPTIONS.map(renderRoleCard)}
           </div>
 
-          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {BOTTOM_LOGIN_OPTIONS.map(renderRoleCard)}
-          </div>
-
-          <div className="mt-3.5">
-            <Link
-              href="/master-admin"
-              title="/master-admin"
-              className={`group flex w-full sm:w-[270px] items-center justify-between gap-3 rounded-xl border border-[#F26522]/60 bg-gradient-to-r from-[#0B2C52] to-[#123D6E] px-4 py-2.5 text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${
-                isHi ? 'font-devanagari' : ''
-              }`}
-            >
-              <span className="flex items-center gap-2.5">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#F26522] text-white shadow-xs">
-                  <ShieldCheck className="h-4 w-4" strokeWidth={2.3} />
-                </span>
-                <span className="text-[13px] font-extrabold tracking-wide">
-                  {bi('Admin Login', 'एडमिन लॉगिन')}
-                </span>
-              </span>
-              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 text-white transition-transform group-hover:translate-x-0.5 group-hover:bg-[#F26522]">
-                <ArrowRight className="h-3 w-3" />
-              </span>
-            </Link>
           </div>
 
           {/* 3. LEFT SIDEBAR + RIGHT LOGIN / ACCOUNT PORTAL */}
@@ -621,7 +619,22 @@ export default function LoginPage() {
             ref={loginPanelRef}
             className="mt-4 grid items-stretch gap-4 lg:grid-cols-[270px_minmax(0,1fr)] scroll-mt-24"
           >
-            <aside className="flex flex-col overflow-hidden rounded-xl bg-[#07294F] text-white shadow-md">
+            <div className="flex flex-col gap-3">
+              <Link
+                href="/master-admin"
+                title="/master-admin"
+                className="ff-tint-card group relative flex min-h-[112px] flex-col items-center justify-center rounded-xl border border-slate-200 px-3 py-3 text-center shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                style={{ '--ff-card-tint': '#FEF2F2' }}
+              >
+                {renderRoleCardContent({
+                  icon: ShieldCheck,
+                  color: '#DC2626',
+                  en: 'Admin Login',
+                  hi: 'एडमिन लॉगिन',
+                })}
+              </Link>
+
+              <aside className="flex flex-1 flex-col overflow-hidden rounded-xl bg-[#07294F] text-white shadow-md">
               <div className="relative h-[220px] sm:h-[240px] w-full shrink-0 overflow-hidden">
                 <img
                   src="/assets/student-girl.jpg"
@@ -689,6 +702,7 @@ export default function LoginPage() {
                 </div>
               </div>
             </aside>
+            </div>
 
             <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-md sm:p-6">
               <div className="mb-4 flex items-center justify-between gap-4 border-b border-slate-100 pb-3.5">

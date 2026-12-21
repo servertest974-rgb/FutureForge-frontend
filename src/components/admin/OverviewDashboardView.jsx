@@ -34,6 +34,15 @@ const KPI_CONFIG = [
     iconBg: '#DCFCE7',
   },
   {
+    key: 'members',
+    en: 'Total Members',
+    hi: 'कुल सदस्य',
+    filterCat: 'Member',
+    Icon: Users,
+    iconColor: '#0F766E',
+    iconBg: '#CCFBF1',
+  },
+  {
     key: 'students',
     en: 'Students',
     hi: 'विद्यार्थी',
@@ -79,6 +88,15 @@ const KPI_CONFIG = [
     iconBg: '#FEF3C7',
   },
   {
+    key: 'villageReps',
+    en: 'Village Representatives',
+    hi: 'ग्राम प्रतिनिधि',
+    filterCat: 'Village',
+    Icon: Home,
+    iconColor: '#CA8A04',
+    iconBg: '#FEF9C3',
+  },
+  {
     key: 'mentors',
     en: 'Mentors',
     hi: 'मेंटर्स / विशेषज्ञ',
@@ -88,13 +106,34 @@ const KPI_CONFIG = [
     iconBg: '#CCFBF1',
   },
   {
-    key: 'villageReps',
-    en: 'Village Reps',
-    hi: 'ग्राम प्रतिनिधि',
-    filterCat: 'Village',
-    Icon: Home,
-    iconColor: '#CA8A04',
-    iconBg: '#FEF9C3',
+    key: 'publishedBlogs',
+    source: 'counts',
+    targetTab: 'blog',
+    en: 'Blog Articles',
+    hi: 'ब्लॉग लेख',
+    Icon: PenSquare,
+    iconColor: '#7C3AED',
+    iconBg: '#F3E8FF',
+  },
+  {
+    key: 'totalEvents',
+    source: 'counts',
+    targetTab: 'events',
+    en: 'Events & Camps',
+    hi: 'कार्यक्रम एवं शिविर',
+    Icon: CalendarDays,
+    iconColor: '#2563EB',
+    iconBg: '#DBEAFE',
+  },
+  {
+    key: 'openJobs',
+    source: 'counts',
+    targetTab: 'employment',
+    en: 'Open Job Listings',
+    hi: 'सक्रिय नौकरियाँ',
+    Icon: BarChart3,
+    iconColor: '#16A34A',
+    iconBg: '#DCFCE7',
   },
 ];
 
@@ -165,17 +204,19 @@ export default function OverviewDashboardView({
 
   return (
     <div className="space-y-4">
-      {/* 1. Eight KPI Stat Cards (4 cols x 2 rows) */}
+      {/* 1. Primary KPI Stat Cards (4 cols x 3 rows) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         {KPI_CONFIG.map((kpi) => {
           const Icon = kpi.Icon;
-          const val = Number(stats[kpi.key] || 0);
+          const val = Number((kpi.source === 'counts' ? counts[kpi.key] : stats[kpi.key]) || 0);
           return (
             <button
               key={kpi.key}
               type="button"
               onClick={() =>
-                kpi.key === 'volunteers'
+                kpi.targetTab
+                  ? onNavigateTab(kpi.targetTab)
+                  : kpi.key === 'volunteers'
                   ? onNavigateTab('volunteers')
                   : onNavigateTab('registrations', kpi.filterCat)
               }

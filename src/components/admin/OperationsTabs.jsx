@@ -460,8 +460,8 @@ export function UsersRolesTab({ currentAdmin, onNotify, onUnauthorized }) {
       <SectionToolbar
         title={bi('Admin Users & Role Permissions', 'एडमिन उपयोगकर्ता एवं भूमिकाएँ')}
         subtitle={bi(
-          'Manage Super Admin, Editor, Coordinator, and Viewer accounts',
-          'सुपर एडमिन, एडिटर, कोऑर्डिनेटर एवं व्यूअर खातों का प्रबंधन'
+          'Manage Super Admin, Editor, Coordinator, Data Operator, and Viewer accounts',
+          'सुपर एडमिन, एडिटर, कोऑर्डिनेटर, डेटा ऑपरेटर एवं व्यूअर खातों का प्रबंधन'
         )}
         primaryLabel={isSuperAdmin ? bi('Add Admin User', 'नया उपयोगकर्ता जोड़ें') : null}
         onPrimary={isSuperAdmin ? () => setAddOpen(true) : null}
@@ -504,6 +504,7 @@ export function UsersRolesTab({ currentAdmin, onNotify, onUnauthorized }) {
                           <option value="Super Admin">Super Admin</option>
                           <option value="Editor">Editor</option>
                           <option value="Coordinator">Coordinator</option>
+                          <option value="Data Operator">Data Operator</option>
                           <option value="Viewer">Viewer</option>
                         </select>
                       ) : (
@@ -591,6 +592,7 @@ export function UsersRolesTab({ currentAdmin, onNotify, onUnauthorized }) {
               <option value="Super Admin">Super Admin</option>
               <option value="Editor">Editor</option>
               <option value="Coordinator">Coordinator</option>
+              <option value="Data Operator">Data Operator</option>
               <option value="Viewer">Viewer</option>
             </select>
           </div>

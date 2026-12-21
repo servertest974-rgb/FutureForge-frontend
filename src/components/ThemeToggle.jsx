@@ -10,7 +10,7 @@ import { useLanguage } from '@/context/LanguageContext';
  */
 export default function ThemeToggle({ variant = 'light', className = '' }) {
   const { isDark, toggleTheme } = useTheme();
-  const { lang, bi } = useLanguage();
+  const { bi } = useLanguage();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -18,7 +18,6 @@ export default function ThemeToggle({ variant = 'light', className = '' }) {
   }, []);
 
   const activeDark = mounted ? isDark : false;
-  const label = activeDark ? bi('Dark', 'डार्क') : bi('Light', 'लाइट');
   const title = activeDark
     ? bi('Switch to Light Theme', 'लाइट थीम पर जाएँ')
     : bi('Switch to Dark Theme', 'डार्क थीम पर जाएँ');
@@ -32,7 +31,7 @@ export default function ThemeToggle({ variant = 'light', className = '' }) {
       aria-pressed={activeDark}
       aria-label={title}
       title={title}
-      className={`ff-theme-toggle inline-flex items-center gap-1 rounded-full border p-0.5 transition shrink-0 cursor-pointer ${
+      className={`ff-theme-toggle inline-flex items-center gap-0.5 rounded-full border p-0.5 transition shrink-0 cursor-pointer ${
         isDarkSurface
           ? 'bg-white/10 border-white/20 text-white hover:bg-white/20'
           : 'bg-slate-100 border-slate-200 text-[#0B2C52] hover:bg-slate-200/80 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-700'
@@ -59,13 +58,6 @@ export default function ThemeToggle({ variant = 'light', className = '' }) {
         }`}
       >
         <Moon className="h-3.5 w-3.5" strokeWidth={2.2} />
-      </span>
-      <span
-        className={`hidden xl:inline-block pr-2 pl-0.5 text-[11px] font-bold ${
-          lang === 'hi' ? 'font-devanagari' : ''
-        }`}
-      >
-        {label}
       </span>
     </button>
   );

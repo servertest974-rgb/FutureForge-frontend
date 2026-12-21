@@ -50,12 +50,29 @@ export default function BlogPage() {
   const [selectedTopic, setSelectedTopic] = useState('');
   const [searchInput, setSearchInput] = useState('');
   const [activeQuery, setActiveQuery] = useState('');
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const catParam = params.get('category');
+    const qParam = params.get('q');
+    if (catParam) {
+      setSelectedCategory(catParam === 'all' ? 'all' : getBlogCategoryMeta(catParam).id);
+      setSelectedTopic('');
+    }
+    if (qParam) {
+      const cleanQ = qParam.trim();
+      setSearchInput(cleanQ);
+      setActiveQuery(cleanQ.toLowerCase());
+    }
+  }, []);
   const [showAllPosts, setShowAllPosts] = useState(false);
 
   const [writeModalOpen, setWriteModalOpen] = useState(false);
 
   // Sidebar newsletter state
   const [newsEmail, setNewsEmail] = useState('');
+  const [newsConsent, setNewsConsent] = useState(false);
   const [newsStatus, setNewsStatus] = useState('idle');
   const [newsMsg, setNewsMsg] = useState('');
 
@@ -138,22 +155,32 @@ export default function BlogPage() {
   const handleNewsletterSubmit = async (e) => {
     e.preventDefault();
     if (!newsEmail.trim()) return;
+    if (!newsConsent) {
+      setNewsStatus('error');
+      setNewsMsg(bi('Please consent to receive newsletter emails.', 'कृपया न्यूज़लेटर ईमेल प्राप्त करने की सहमति दें।'));
+      return;
+    }
     setNewsStatus('loading');
     setNewsMsg('');
     try {
       const res = await fetch(`${API_BASE}/api/newsletter`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: newsEmail.trim() }),
+        body: JSON.stringify({
+          email: newsEmail.trim(),
+          subscriptionSource: 'blog',
+          consent: newsConsent,
+        }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Failed');
       setNewsStatus('success');
       setNewsMsg(bi('Thank you for subscribing!', 'सदस्यता लेने के लिए धन्यवाद!'));
       setNewsEmail('');
-    } catch {
+      setNewsConsent(false);
+    } catch (error) {
       setNewsStatus('error');
-      setNewsMsg(bi('Please enter a valid email address.', 'कृपया मान्य ईमेल पता दर्ज करें।'));
+      setNewsMsg(error.message || bi('Please enter a valid email address.', 'कृपया मान्य ईमेल पता दर्ज करें।'));
     }
   };
 
@@ -476,7 +503,7 @@ export default function BlogPage() {
                             <img
                               src={post.coverImage || '/assets/blog-1.jpg'}
                               alt={bi(post.titleEn, post.titleHi || post.titleEn)}
-                              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                              className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
                             />
                             <span
                               className={`absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-0.5 text-[10.5px] font-extrabold text-[#0B2C52] shadow-sm ${
@@ -589,7 +616,7 @@ export default function BlogPage() {
                       <img
                         src={pop.coverImage || '/assets/blog-1.jpg'}
                         alt={bi(pop.titleEn, pop.titleHi || pop.titleEn)}
-                        className="w-16 h-12 rounded-md object-cover shrink-0 border border-slate-200"
+                        className="w-16 h-12 rounded-md object-cover object-top shrink-0 border border-slate-200"
                       />
                       <div className="min-w-0">
                         <h4
@@ -697,6 +724,18 @@ export default function BlogPage() {
                       className={`w-full text-xs text-slate-800 outline-none ${isHi ? 'font-devanagari' : ''}`}
                     />
                   </div>
+                  <label className={`flex items-start gap-2 text-[11px] text-slate-600 cursor-pointer leading-tight ${isHi ? 'font-devanagari' : ''}`}>
+                    <input
+                      type="checkbox"
+                      required
+                      checked={newsConsent}
+                      onChange={(e) => setNewsConsent(e.target.checked)}
+                      className="mt-0.5 h-3.5 w-3.5 accent-[#15803D] shrink-0"
+                    />
+                    <span>
+                      {bi('I consent to receive Future Forge email updates.', 'मैं फ्यूचर फोर्ज के ईमेल अपडेट्स प्राप्त करने की सहमति देता/देती हूँ।')}
+                    </span>
+                  </label>
                   <button
                     type="submit"
                     disabled={newsStatus === 'loading'}

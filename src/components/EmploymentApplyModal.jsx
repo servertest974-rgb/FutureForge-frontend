@@ -7,18 +7,27 @@ import { JOB_CATEGORIES } from '@/components/DynamicFormSections';
 
 const INITIAL_JOB_SEEKER = {
   fullName: '',
+  gender: '',
+  dateOfBirth: '',
   mobile: '',
+  whatsappNumber: '',
   email: '',
   state: '',
   district: '',
   cityBlock: '',
   qualification: '',
   technicalQualification: '',
+  employmentStatus: 'Unemployed',
   skills: '',
   workExperience: '',
+  previousCompany: '',
+  preferredJobCategory: JOB_CATEGORIES[0],
+  preferredJobLocation: '',
   expectedSalary: '',
   willingToRelocate: 'Yes',
-  agreedToTerms: true,
+  interestedInTraining: 'Yes',
+  interestedInInternship: 'No',
+  agreedToTerms: false,
 };
 
 const INITIAL_EMPLOYER = {
@@ -28,12 +37,17 @@ const INITIAL_EMPLOYER = {
   fullName: '',
   designation: '',
   mobile: '',
+  whatsappNumber: '',
   email: '',
   companyAddress: '',
   state: '',
   district: '',
+  natureOfBusiness: '',
+  recruitmentRequirement: '',
   numberOfVacancies: '1',
-  agreedToTerms: true,
+  partnershipInterest: 'Hiring Only',
+  registrationDetails: '',
+  agreedToTerms: false,
 };
 
 const INITIAL_VACANCY = {
@@ -52,7 +66,7 @@ const INITIAL_VACANCY = {
   contactEmail: '',
   contactNumber: '',
   description: '',
-  agreedToTerms: true,
+  agreedToTerms: false,
 };
 
 const inpCls =
@@ -84,7 +98,10 @@ export default function EmploymentApplyModal({ modal, onClose, apiBase, isHi, bi
         endpoint = `${apiBase}/api/job-vacancies`;
         payload = {
           ...vacancy,
-          numberOfVacancies: Number(vacancy.numberOfVacancies || 1),
+          numberOfVacancies:
+            typeof vacancy.numberOfVacancies === 'string'
+              ? vacancy.numberOfVacancies.trim()
+              : vacancy.numberOfVacancies,
         };
       } else if (kind === 'employer') {
         payload = {
@@ -92,6 +109,7 @@ export default function EmploymentApplyModal({ modal, onClose, apiBase, isHi, bi
           category: 'Employer Registration',
           fullName: employer.fullName,
           mobile: employer.mobile,
+          whatsappNumber: employer.whatsappNumber,
           email: employer.email,
           state: employer.state,
           district: employer.district,
@@ -103,7 +121,11 @@ export default function EmploymentApplyModal({ modal, onClose, apiBase, isHi, bi
             companyWebsite: employer.companyWebsite,
             designation: employer.designation,
             companyAddress: employer.companyAddress,
+            natureOfBusiness: employer.natureOfBusiness,
+            recruitmentRequirement: employer.recruitmentRequirement,
             numberOfVacancies: employer.numberOfVacancies,
+            partnershipInterest: employer.partnershipInterest,
+            registrationDetails: employer.registrationDetails,
           },
           agreedToTerms: employer.agreedToTerms,
         };
@@ -112,20 +134,29 @@ export default function EmploymentApplyModal({ modal, onClose, apiBase, isHi, bi
           formCode: 'FORM_03',
           category: 'Job Seeker Registration',
           fullName: seeker.fullName,
+          gender: seeker.gender,
+          dateOfBirth: seeker.dateOfBirth,
           mobile: seeker.mobile,
+          whatsappNumber: seeker.whatsappNumber,
           email: seeker.email,
           state: seeker.state,
           district: seeker.district,
-          cityBlock: seeker.cityBlock,
+          cityBlock: seeker.cityBlock || seeker.district,
           qualification: seeker.qualification,
           areasOfInterest: ['Employment', 'Skill Development'],
           details: {
-            appliedFor: modal.categoryValue || 'General Job Seeker',
+            appliedFor: modal.categoryValue || seeker.preferredJobCategory || 'General Job Seeker',
             technicalQualification: seeker.technicalQualification,
+            employmentStatus: seeker.employmentStatus,
             skills: seeker.skills,
             workExperience: seeker.workExperience,
+            previousCompany: seeker.previousCompany,
+            preferredJobCategory: seeker.preferredJobCategory,
+            preferredJobLocation: seeker.preferredJobLocation,
             expectedSalary: seeker.expectedSalary,
             willingToRelocate: seeker.willingToRelocate,
+            interestedInTraining: seeker.interestedInTraining,
+            interestedInInternship: seeker.interestedInInternship,
           },
           attachments: resumeFile
             ? [{ label: 'Resume', fileId: resumeFile.fileId, fileName: resumeFile.fileName }]
@@ -218,8 +249,8 @@ export default function EmploymentApplyModal({ modal, onClose, apiBase, isHi, bi
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block font-bold text-[#0B2C52] mb-1">{bi('Vacancies', 'पद संख्या')}</label>
-                <input type="number" min={1} value={vacancy.numberOfVacancies} onChange={(e) => setVacancy({ ...vacancy, numberOfVacancies: e.target.value })} className={inpCls} />
+                <label className="block font-bold text-[#0B2C52] mb-1">{bi('Vacancies *', 'पद संख्या *')}</label>
+                <input type="number" required min={1} max={5000} step={1} value={vacancy.numberOfVacancies} onChange={(e) => setVacancy({ ...vacancy, numberOfVacancies: e.target.value })} className={inpCls} />
               </div>
               <div>
                 <label className="block font-bold text-[#0B2C52] mb-1">{bi('Type', 'प्रकार')}</label>
@@ -228,6 +259,7 @@ export default function EmploymentApplyModal({ modal, onClose, apiBase, isHi, bi
                   <option value="Part Time">Part Time</option>
                   <option value="Internship">Internship</option>
                   <option value="Apprenticeship">Apprenticeship</option>
+                  <option value="Contract">Contract</option>
                 </select>
               </div>
             </div>
@@ -248,6 +280,14 @@ export default function EmploymentApplyModal({ modal, onClose, apiBase, isHi, bi
               <input type="text" value={vacancy.requiredSkills} onChange={(e) => setVacancy({ ...vacancy, requiredSkills: e.target.value })} className={inpCls} />
             </div>
             <div>
+              <label className="block font-bold text-[#0B2C52] mb-1">{bi('Experience Required', 'आवश्यक अनुभव')}</label>
+              <input type="text" value={vacancy.experienceRequired} onChange={(e) => setVacancy({ ...vacancy, experienceRequired: e.target.value })} placeholder="e.g. 0 - 2 Years" className={inpCls} />
+            </div>
+            <div>
+              <label className="block font-bold text-[#0B2C52] mb-1">{bi('Application Deadline', 'आवेदन अंतिम तिथि')}</label>
+              <input type="date" value={vacancy.applicationDeadline} onChange={(e) => setVacancy({ ...vacancy, applicationDeadline: e.target.value })} className={inpCls} />
+            </div>
+            <div>
               <label className="block font-bold text-[#0B2C52] mb-1">{bi('Contact Mobile *', 'संपर्क मोबाइल *')}</label>
               <input type="tel" required maxLength={10} value={vacancy.contactNumber} onChange={(e) => setVacancy({ ...vacancy, contactNumber: e.target.value.replace(/\D/g, '').slice(0, 10) })} className={inpCls} />
             </div>
@@ -256,8 +296,18 @@ export default function EmploymentApplyModal({ modal, onClose, apiBase, isHi, bi
               <input type="email" value={vacancy.contactEmail} onChange={(e) => setVacancy({ ...vacancy, contactEmail: e.target.value })} className={inpCls} />
             </div>
             <div className="sm:col-span-2">
+              <label className="block font-bold text-[#0B2C52] mb-1">{bi('Application Process', 'आवेदन प्रक्रिया')}</label>
+              <input type="text" value={vacancy.applicationProcess} onChange={(e) => setVacancy({ ...vacancy, applicationProcess: e.target.value })} placeholder={bi('e.g. Apply via Employment Portal & Walk-in Interview', 'उदा. रोजगार पोर्टल आवेदन व साक्षात्कार')} className={inpCls} />
+            </div>
+            <div className="sm:col-span-2">
               <label className="block font-bold text-[#0B2C52] mb-1">{bi('Job Description *', 'नौकरी विवरण *')}</label>
               <textarea rows={2} required value={vacancy.description} onChange={(e) => setVacancy({ ...vacancy, description: e.target.value })} className={inpCls} />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="flex items-start gap-2 text-[11px] font-medium text-slate-700 cursor-pointer">
+                <input type="checkbox" required checked={vacancy.agreedToTerms} onChange={(e) => setVacancy({ ...vacancy, agreedToTerms: e.target.checked })} className="mt-0.5 h-3.5 w-3.5 accent-[#0B2C52]" />
+                <span>{bi('I verify this job opportunity is genuine and does not charge any placement fee from candidates.', 'मैं पुष्टि करता हूँ कि यह रोजगार अवसर प्रामाणिक है और अभ्यर्थियों से कोई शुल्क नहीं लिया जाएगा।')}</span>
+              </label>
             </div>
             {err && <p className="sm:col-span-2 text-xs font-bold text-rose-600">{err}</p>}
             <div className="sm:col-span-2 flex justify-end gap-2 pt-1">
@@ -290,8 +340,16 @@ export default function EmploymentApplyModal({ modal, onClose, apiBase, isHi, bi
               <input type="tel" required maxLength={10} value={employer.mobile} onChange={(e) => setEmployer({ ...employer, mobile: e.target.value.replace(/\D/g, '').slice(0, 10) })} className={inpCls} />
             </div>
             <div>
+              <label className="block font-bold text-[#0B2C52] mb-1">{bi('WhatsApp Number', 'व्हाट्सएप नंबर')}</label>
+              <input type="tel" maxLength={10} value={employer.whatsappNumber} onChange={(e) => setEmployer({ ...employer, whatsappNumber: e.target.value.replace(/\D/g, '').slice(0, 10) })} className={inpCls} />
+            </div>
+            <div>
               <label className="block font-bold text-[#0B2C52] mb-1">{bi('Official Email *', 'ईमेल *')}</label>
               <input type="email" required value={employer.email} onChange={(e) => setEmployer({ ...employer, email: e.target.value })} className={inpCls} />
+            </div>
+            <div>
+              <label className="block font-bold text-[#0B2C52] mb-1">{bi('Company Website', 'कंपनी वेबसाइट')}</label>
+              <input type="url" value={employer.companyWebsite} onChange={(e) => setEmployer({ ...employer, companyWebsite: e.target.value })} placeholder="https://" className={inpCls} />
             </div>
             <div>
               <label className="block font-bold text-[#0B2C52] mb-1">{bi('Company Address *', 'पता *')}</label>
@@ -306,6 +364,29 @@ export default function EmploymentApplyModal({ modal, onClose, apiBase, isHi, bi
                 <label className="block font-bold text-[#0B2C52] mb-1">{bi('State *', 'राज्य *')}</label>
                 <input type="text" required value={employer.state} onChange={(e) => setEmployer({ ...employer, state: e.target.value })} className={inpCls} />
               </div>
+            </div>
+            <div>
+              <label className="block font-bold text-[#0B2C52] mb-1">{bi('Number of Vacancies', 'रिक्त पद संख्या')}</label>
+              <input type="number" min={1} value={employer.numberOfVacancies} onChange={(e) => setEmployer({ ...employer, numberOfVacancies: e.target.value })} className={inpCls} />
+            </div>
+            <div>
+              <label className="block font-bold text-[#0B2C52] mb-1">{bi('Partnership Interest', 'साझेदारी रुचि')}</label>
+              <select value={employer.partnershipInterest} onChange={(e) => setEmployer({ ...employer, partnershipInterest: e.target.value })} className={inpCls}>
+                <option value="Hiring Only">Hiring Only</option>
+                <option value="Job Fair Partner">Job Fair Partner</option>
+                <option value="Apprenticeship / Internship Partner">Apprenticeship / Internship Partner</option>
+                <option value="CSR Partner">CSR Partner</option>
+              </select>
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block font-bold text-[#0B2C52] mb-1">{bi('Nature of Business & Registration Details (Optional)', 'व्यवसाय विवरण एवं पंजीकरण संख्या (वैकल्पिक)')}</label>
+              <input type="text" value={employer.natureOfBusiness} onChange={(e) => setEmployer({ ...employer, natureOfBusiness: e.target.value })} className={inpCls} />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="flex items-start gap-2 text-[11px] font-medium text-slate-700 cursor-pointer">
+                <input type="checkbox" required checked={employer.agreedToTerms} onChange={(e) => setEmployer({ ...employer, agreedToTerms: e.target.checked })} className="mt-0.5 h-3.5 w-3.5 accent-[#0B2C52]" />
+                <span>{bi('I agree to Future Forge Employer Terms & Privacy Policy (no placement fees charged from candidates).', 'मैं फ्यूचर फोर्ज नियोक्ता नियमों एवं गोपनीयता नीति से सहमत हूँ।')}</span>
+              </label>
             </div>
             {err && <p className="sm:col-span-2 text-xs font-bold text-rose-600">{err}</p>}
             <div className="sm:col-span-2 flex justify-end gap-2 pt-1">
@@ -332,6 +413,22 @@ export default function EmploymentApplyModal({ modal, onClose, apiBase, isHi, bi
               </div>
             </div>
             <div>
+              <label className="block font-bold text-[#0B2C52] mb-1">{bi('WhatsApp Number', 'व्हाट्सएप नंबर')}</label>
+              <input type="tel" maxLength={10} value={seeker.whatsappNumber} onChange={(e) => setSeeker({ ...seeker, whatsappNumber: e.target.value.replace(/\D/g, '').slice(0, 10) })} className={inpCls} />
+            </div>
+            <div>
+              <label className="block font-bold text-[#0B2C52] mb-1">{bi('Gender & Date of Birth', 'लिंग व जन्म तिथि')}</label>
+              <div className="grid grid-cols-2 gap-1.5">
+                <select value={seeker.gender} onChange={(e) => setSeeker({ ...seeker, gender: e.target.value })} className={inpCls}>
+                  <option value="">{bi('Gender', 'लिंग')}</option>
+                  <option value="Female">Female</option>
+                  <option value="Male">Male</option>
+                  <option value="Other">Other</option>
+                </select>
+                <input type="date" value={seeker.dateOfBirth} onChange={(e) => setSeeker({ ...seeker, dateOfBirth: e.target.value })} className={inpCls} />
+              </div>
+            </div>
+            <div>
               <label className="block font-bold text-[#0B2C52] mb-1">{bi('Email Address', 'ईमेल')}</label>
               <input type="email" value={seeker.email} onChange={(e) => setSeeker({ ...seeker, email: e.target.value })} className={inpCls} />
             </div>
@@ -339,12 +436,21 @@ export default function EmploymentApplyModal({ modal, onClose, apiBase, isHi, bi
               <label className="block font-bold text-[#0B2C52] mb-1">{bi('Highest Qualification *', 'शैक्षणिक योग्यता *')}</label>
               <select required value={seeker.qualification} onChange={(e) => setSeeker({ ...seeker, qualification: e.target.value })} className={inpCls}>
                 <option value="">{bi('Select', 'चयन करें')}</option>
+                <option value="Below 10th">Below 10th</option>
                 <option value="10th Pass">10th Pass</option>
                 <option value="12th Pass">12th Pass</option>
                 <option value="ITI / Diploma">ITI / Diploma</option>
                 <option value="Graduate">Graduate</option>
                 <option value="Postgraduate">Postgraduate</option>
               </select>
+            </div>
+            <div>
+              <label className="block font-bold text-[#0B2C52] mb-1">{bi('Technical Qualification', 'तकनीकी योग्यता')}</label>
+              <input type="text" value={seeker.technicalQualification} onChange={(e) => setSeeker({ ...seeker, technicalQualification: e.target.value })} placeholder="e.g. ITI / DCA / Polytechnic" className={inpCls} />
+            </div>
+            <div>
+              <label className="block font-bold text-[#0B2C52] mb-1">{bi('City / Block / Village *', 'शहर / ब्लॉक / ग्राम *')}</label>
+              <input type="text" required value={seeker.cityBlock} onChange={(e) => setSeeker({ ...seeker, cityBlock: e.target.value })} className={inpCls} />
             </div>
             <div>
               <label className="block font-bold text-[#0B2C52] mb-1">{bi('District *', 'जिला *')}</label>
@@ -355,12 +461,49 @@ export default function EmploymentApplyModal({ modal, onClose, apiBase, isHi, bi
               <input type="text" required value={seeker.state} onChange={(e) => setSeeker({ ...seeker, state: e.target.value })} className={inpCls} />
             </div>
             <div>
+              <label className="block font-bold text-[#0B2C52] mb-1">{bi('Preferred Job Category', 'पसंदीदा नौकरी श्रेणी')}</label>
+              <select value={seeker.preferredJobCategory} onChange={(e) => setSeeker({ ...seeker, preferredJobCategory: e.target.value })} className={inpCls}>
+                {JOB_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="block font-bold text-[#0B2C52] mb-1">{bi('Current Status & Relocate?', 'रोजगार स्थिति व स्थानांतरण?')}</label>
+              <div className="grid grid-cols-2 gap-1.5">
+                <select value={seeker.employmentStatus} onChange={(e) => setSeeker({ ...seeker, employmentStatus: e.target.value })} className={inpCls}>
+                  <option value="Unemployed">Unemployed</option>
+                  <option value="Fresher / Student">Fresher</option>
+                  <option value="Employed (Seeking Switch)">Working</option>
+                </select>
+                <select value={seeker.willingToRelocate} onChange={(e) => setSeeker({ ...seeker, willingToRelocate: e.target.value })} className={inpCls}>
+                  <option value="Yes">Relocate: Yes</option>
+                  <option value="No">Relocate: No</option>
+                </select>
+              </div>
+            </div>
+            <div>
               <label className="block font-bold text-[#0B2C52] mb-1">{bi('Key Skills', 'कौशल')}</label>
               <input type="text" value={seeker.skills} onChange={(e) => setSeeker({ ...seeker, skills: e.target.value })} placeholder="e.g. MS Office, Accounting, Field Sales" className={inpCls} />
             </div>
             <div>
-              <label className="block font-bold text-[#0B2C52] mb-1">{bi('Work Experience & Salary', 'अनुभव व अपेक्षित वेतन')}</label>
-              <input type="text" value={seeker.workExperience} onChange={(e) => setSeeker({ ...seeker, workExperience: e.target.value })} placeholder="e.g. Fresher / 1 Year • ₹15,000" className={inpCls} />
+              <label className="block font-bold text-[#0B2C52] mb-1">{bi('Work Experience', 'कार्य अनुभव')}</label>
+              <input type="text" value={seeker.workExperience} onChange={(e) => setSeeker({ ...seeker, workExperience: e.target.value })} placeholder="e.g. Fresher / 1 Year" className={inpCls} />
+            </div>
+            <div>
+              <label className="block font-bold text-[#0B2C52] mb-1">{bi('Expected Salary & Previous Company', 'अपेक्षित वेतन व पिछली कंपनी')}</label>
+              <input type="text" value={seeker.expectedSalary} onChange={(e) => setSeeker({ ...seeker, expectedSalary: e.target.value })} placeholder="e.g. ₹15,000 / month" className={inpCls} />
+            </div>
+            <div>
+              <label className="block font-bold text-[#0B2C52] mb-1">{bi('Skill Training / Internship Interest', 'प्रशिक्षण व इंटर्नशिप रुचि')}</label>
+              <div className="grid grid-cols-2 gap-1.5">
+                <select value={seeker.interestedInTraining} onChange={(e) => setSeeker({ ...seeker, interestedInTraining: e.target.value })} className={inpCls}>
+                  <option value="Yes">Training: Yes</option>
+                  <option value="No">Training: No</option>
+                </select>
+                <select value={seeker.interestedInInternship} onChange={(e) => setSeeker({ ...seeker, interestedInInternship: e.target.value })} className={inpCls}>
+                  <option value="Yes">Internship: Yes</option>
+                  <option value="No">Internship: No</option>
+                </select>
+              </div>
             </div>
             <div className="sm:col-span-2">
               <FileUploadField
@@ -373,6 +516,12 @@ export default function EmploymentApplyModal({ modal, onClose, apiBase, isHi, bi
                 isHi={isHi}
                 bi={bi}
               />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="flex items-start gap-2 text-[11px] font-medium text-slate-700 cursor-pointer">
+                <input type="checkbox" required checked={seeker.agreedToTerms} onChange={(e) => setSeeker({ ...seeker, agreedToTerms: e.target.checked })} className="mt-0.5 h-3.5 w-3.5 accent-[#0B2C52]" />
+                <span>{bi('I agree to Future Forge Terms & Privacy Policy (no Aadhaar/bank info collected; portal provides free facilitation only).', 'मैं नियम व गोपनीयता नीति से सहमत हूँ (संस्था किसी भी प्रकार का नौकरी शुल्क नहीं लेती)।')}</span>
+              </label>
             </div>
             {err && <p className="sm:col-span-2 text-xs font-bold text-rose-600">{err}</p>}
             <div className="sm:col-span-2 flex justify-end gap-2 pt-1">

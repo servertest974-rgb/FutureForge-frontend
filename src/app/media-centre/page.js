@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import {
   ArrowRight,
   Bell,
@@ -28,11 +29,33 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') || 'http://
 
 const MEDIA_TABS = [
   { key: 'All', en: 'All Highlights', hi: 'सभी मीडिया', icon: Images },
+  { key: 'News', en: 'Latest News & Press', hi: 'ताज़ा समाचार एवं प्रेस', icon: Newspaper },
+  { key: 'Press', en: 'Press Coverage', hi: 'प्रेस कवरेज', icon: Newspaper },
   { key: 'Photo', en: 'Photo Gallery', hi: 'फ़ोटो गैलरी', icon: Camera },
   { key: 'Video', en: 'Video Gallery', hi: 'वीडियो गैलरी', icon: Film },
-  { key: 'Press', en: 'Press & News', hi: 'प्रेस एवं समाचार', icon: Newspaper },
   { key: 'Banner', en: 'Campaign Banners', hi: 'अभियान बैनर', icon: Sparkles },
 ];
+
+const isVideoAssetUrl = (url = '') =>
+  /\.(mp4|webm|ogg)(\?.*)?$/i.test(url) ||
+  /youtube\.com|youtu\.be|vimeo\.com/i.test(url);
+
+const toEmbedVideoUrl = (url = '') => {
+  const ytWatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+  if (ytWatch) return `https://www.youtube.com/embed/${ytWatch[1]}`;
+  return url;
+};
+
+function MediaTabQuerySync({ onTab }) {
+  const searchParams = useSearchParams();
+  useEffect(() => {
+    const tab = searchParams.get('tab');
+    if (tab && MEDIA_TABS.some((t) => t.key === tab)) {
+      onTab(tab);
+    }
+  }, [searchParams, onTab]);
+  return null;
+}
 
 export default function MediaCentrePage() {
   const { lang, bi } = useLanguage();
@@ -68,6 +91,7 @@ export default function MediaCentrePage() {
 
   const filteredMedia = useMemo(() => {
     if (activeTab === 'All') return mediaItems;
+    if (activeTab === 'News') return mediaItems.filter((item) => item.type === 'News' || item.type === 'Press');
     return mediaItems.filter((item) => item.type === activeTab);
   }, [mediaItems, activeTab]);
 
@@ -93,6 +117,9 @@ export default function MediaCentrePage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F4F7FA]">
+      <Suspense fallback={null}>
+        <MediaTabQuerySync onTab={setActiveTab} />
+      </Suspense>
       <HomeNavbar />
 
       <main className="flex-1">
@@ -170,17 +197,26 @@ export default function MediaCentrePage() {
         </section>
 
         {/* 2. ANNOUNCEMENTS TICKER / OFFICIAL BULLETINS */}
-        {updates.length > 0 && (
-          <section className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-6">
-            <div className="rounded-xl border border-amber-200 bg-gradient-to-r from-[#FFF7ED] to-white p-4 shadow-sm">
-              <div className="flex items-center gap-2 mb-2.5">
+        <section id="announcements" className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 scroll-mt-24">
+          <div className="rounded-xl border border-amber-200 bg-gradient-to-r from-[#FFF7ED] to-white p-4 shadow-sm">
+            <div className="flex items-center justify-between gap-2 mb-2.5">
+              <div className="flex items-center gap-2">
                 <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#F26522] text-white">
                   <Bell className="w-4 h-4" />
                 </span>
                 <h2 className={`text-sm sm:text-base font-black text-[#0B2C52] ${isHi ? 'font-devanagari' : ''}`}>
-                  {bi('Latest Foundation Bulletins & Announcements', 'ताज़ा घोषणाएँ एवं आधिकारिक बुलेटिन')}
+                  {bi('Latest News, Bulletins & Announcements', 'ताज़ा घोषणाएँ, समाचार एवं आधिकारिक बुलेटिन')}
                 </h2>
               </div>
+              <Link href="/registration?type=Newsletter" className={`text-xs font-extrabold text-[#F26522] hover:underline ${isHi ? 'font-devanagari' : ''}`}>
+                {bi('Get Updates (Form 19)', 'अपडेट्स पाएँ')} &rarr;
+              </Link>
+            </div>
+            {updates.length === 0 ? (
+              <p className={`text-xs text-slate-500 ${isHi ? 'font-devanagari' : ''}`}>
+                {bi('Official bulletins and latest foundation news will appear here.', 'आधिकारिक सूचनाएँ एवं ताज़ा समाचार यहाँ प्रकाशित किए जाते हैं।')}
+              </p>
+            ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {updates.slice(0, 4).map((u) => (
                   <div key={u._id} className="rounded-lg border border-orange-100 bg-white p-3">
@@ -197,12 +233,12 @@ export default function MediaCentrePage() {
                   </div>
                 ))}
               </div>
-            </div>
-          </section>
-        )}
+            )}
+          </div>
+        </section>
 
         {/* 3. FILTERABLE PHOTO, VIDEO & PRESS GALLERY */}
-        <section className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <section id="media-gallery" className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-6 scroll-mt-24">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
               <h2 className={`text-xl sm:text-2xl font-black text-[#0B2C52] ${isHi ? 'font-devanagari' : ''}`}>
@@ -293,7 +329,7 @@ export default function MediaCentrePage() {
         </section>
 
         {/* 4. UPCOMING & RECENT EVENTS + LATEST BLOG HIGHLIGHTS */}
-        <section className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pb-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <section id="events-section" className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pb-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start scroll-mt-24">
           {/* Events */}
           <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3 mb-4">
@@ -312,7 +348,11 @@ export default function MediaCentrePage() {
             </div>
 
             <div className="space-y-3">
-              {events.map((ev) => (
+              {events.length === 0 ? (
+                <p className={`text-xs text-slate-500 py-6 text-center ${isHi ? 'font-devanagari' : ''}`}>
+                  {bi('No scheduled events found right now.', 'अभी कोई आगामी कार्यक्रम निर्धारित नहीं है।')}
+                </p>
+              ) : events.map((ev) => (
                 <div key={ev._id} className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2 text-[10.5px]">
@@ -340,7 +380,7 @@ export default function MediaCentrePage() {
                       {ev.attendeesExpected || 100}+
                     </span>
                     <Link
-                      href="/registration?type=Event"
+                      href={`/registration?type=Event&event=${encodeURIComponent(bi(ev.titleEn, ev.titleHi || ev.titleEn))}`}
                       className={`rounded-full bg-[#0B2C52] hover:bg-[#F26522] px-3.5 py-1.5 text-[11px] font-bold text-white transition ${isHi ? 'font-devanagari' : ''}`}
                     >
                       {bi('Join', 'जुड़ें')}
@@ -366,7 +406,11 @@ export default function MediaCentrePage() {
             </div>
 
             <div className="space-y-3">
-              {recentBlogs.map((b) => (
+              {recentBlogs.length === 0 ? (
+                <p className={`text-xs text-slate-500 py-6 text-center ${isHi ? 'font-devanagari' : ''}`}>
+                  {bi('Explore all articles on Future Forge Blog.', 'फ्यूचर फोर्ज ब्लॉग पर सभी ज्ञान लेख पढ़ें।')}
+                </p>
+              ) : recentBlogs.map((b) => (
                 <Link
                   key={b._id || b.slug}
                   href={`/blog/${b.slug}`}
@@ -419,11 +463,24 @@ export default function MediaCentrePage() {
             </div>
             <div className="flex-1 overflow-y-auto p-5 space-y-3">
               <div className="rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
-                <img
-                  src={lightboxItem.url || '/assets/hero-youth.png'}
-                  alt={bi(lightboxItem.titleEn, lightboxItem.titleHi || lightboxItem.titleEn)}
-                  className="w-full max-h-[55vh] object-contain mx-auto"
-                />
+                {lightboxItem.type === 'Video' && isVideoAssetUrl(lightboxItem.url) ? (
+                  /\.(mp4|webm|ogg)(\?.*)?$/i.test(lightboxItem.url) ? (
+                    <video src={lightboxItem.url} controls className="w-full max-h-[55vh] mx-auto bg-black" />
+                  ) : (
+                    <iframe
+                      src={toEmbedVideoUrl(lightboxItem.url)}
+                      title={bi(lightboxItem.titleEn, lightboxItem.titleHi || lightboxItem.titleEn)}
+                      className="w-full aspect-video"
+                      allowFullScreen
+                    />
+                  )
+                ) : (
+                  <img
+                    src={lightboxItem.url || '/assets/hero-youth.png'}
+                    alt={bi(lightboxItem.titleEn, lightboxItem.titleHi || lightboxItem.titleEn)}
+                    className="w-full max-h-[55vh] object-contain mx-auto"
+                  />
+                )}
               </div>
               {(lightboxItem.captionEn || lightboxItem.captionHi) && (
                 <p className={`text-xs sm:text-sm text-slate-700 leading-relaxed ${isHi ? 'font-devanagari' : ''}`}>

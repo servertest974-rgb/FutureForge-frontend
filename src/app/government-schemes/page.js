@@ -31,13 +31,16 @@ const SCHEME_CATEGORIES = [
 ];
 
 const STATES = [
-  { value: 'All', en: 'All States / India', hi: 'सभी राज्य / संपूर्ण भारत' },
-  { value: 'All India', en: 'Central Govt (All India)', hi: 'केंद्र सरकार (संपूर्ण भारत)' },
-  { value: 'Madhya Pradesh', en: 'Madhya Pradesh', hi: 'मध्य प्रदेश' },
-  { value: 'Uttar Pradesh', en: 'Uttar Pradesh', hi: 'उत्तर प्रदेश' },
-  { value: 'Bihar', en: 'Bihar', hi: 'बिहार' },
-  { value: 'Rajasthan', en: 'Rajasthan', hi: 'राजस्थान' },
+  { value: 'All', en: 'All (Central & MP Govt)', hi: 'सभी (भारत व म.प्र. सरकार)' },
+  { value: 'All India', en: 'Central Govt (India)', hi: 'भारत सरकार (केंद्र)' },
+  { value: 'Madhya Pradesh', en: 'Madhya Pradesh Govt', hi: 'मध्य प्रदेश सरकार' },
 ];
+
+function getSchemeStateLabel(stateVal, bi) {
+  const match = STATES.find((st) => st.value === stateVal);
+  if (match) return bi(match.en, match.hi);
+  return stateVal || bi('Central Govt (India)', 'भारत सरकार (केंद्र)');
+}
 
 export default function GovernmentSchemesPage() {
   const { lang, bi } = useLanguage();
@@ -97,8 +100,8 @@ export default function GovernmentSchemesPage() {
               </h1>
               <p className={`text-xs sm:text-sm text-emerald-50 max-w-2xl leading-relaxed ${isHi ? 'font-devanagari' : ''}`}>
                 {bi(
-                  'Search Central & State Government schemes for students, job seekers, women self-help groups, rural youth, and MSME entrepreneurs.',
-                  'केंद्र एवं राज्य सरकार द्वारा संचालित शिक्षा, छात्रवृत्ति, कौशल प्रशिक्षण, रोजगार, महिला कल्याण व स्वरोजगार योजनाओं की सरल व सटीक जानकारी खोजें।'
+                  'Search Central Government (India) and Madhya Pradesh Government schemes for students, job seekers, women self-help groups, rural youth, and MSME entrepreneurs.',
+                  'भारत सरकार एवं मध्य प्रदेश सरकार द्वारा संचालित शिक्षा, छात्रवृत्ति, कौशल प्रशिक्षण, रोजगार, महिला कल्याण व स्वरोजगार योजनाओं की सरल व सटीक जानकारी खोजें।'
                 )}
               </p>
             </div>
@@ -229,8 +232,8 @@ export default function GovernmentSchemesPage() {
                       <span className="rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-[10.5px] font-extrabold">
                         {sc.category}
                       </span>
-                      <span className="rounded-full bg-slate-100 text-slate-700 px-2.5 py-0.5 text-[10.5px] font-bold">
-                        {sc.state || 'All India'}
+                      <span className={`rounded-full bg-slate-100 text-slate-700 px-2.5 py-0.5 text-[10.5px] font-bold ${isHi ? 'font-devanagari' : ''}`}>
+                        {getSchemeStateLabel(sc.state, bi)}
                       </span>
                     </div>
 

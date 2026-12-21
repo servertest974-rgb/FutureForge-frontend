@@ -42,6 +42,7 @@ export const REGISTRATION_FORMS_CONFIG = [
       { key: 'profilePhoto', labelEn: 'Profile Photograph (Optional)', labelHi: 'प्रोफ़ाइल फ़ोटो (वैकल्पिक)', accept: '.jpg,.jpeg,.png,.webp', category: 'member-photo' },
     ],
     extraFields: [
+      { name: 'streetAddress', en: 'Village / Ward / Address', hi: 'गाँव / वार्ड / पूरा पता', type: 'text' },
       { name: 'pinCode', en: 'PIN Code', hi: 'पिन कोड', type: 'text', placeholderEn: '6-digit PIN code', placeholderHi: '6 अंकों का पिन कोड' },
       { name: 'currentOccupation', en: 'Current Occupation', hi: 'वर्तमान व्यवसाय', type: 'text' },
       { name: 'contributionNote', en: 'How would you like to contribute?', hi: 'आप किस प्रकार योगदान देना चाहते हैं?', type: 'textarea', fullWidth: true },
@@ -62,9 +63,11 @@ export const REGISTRATION_FORMS_CONFIG = [
     color: '#7C3AED',
     tint: '#F5F3FF',
     identityMode: 'dob_gender',
+    minorGuardianNotice: true,
     needsInterestGroup: true,
     extraFields: [
       { name: 'parentGuardianName', en: 'Parent / Guardian Name', hi: 'अभिभावक का नाम', type: 'text', required: true },
+      { name: 'parentGuardianMobile', en: 'Parent / Guardian Mobile (Optional)', hi: 'अभिभावक का मोबाइल नंबर (वैकल्पिक)', type: 'tel' },
       { name: 'schoolCollege', en: 'School / College / University Name', hi: 'स्कूल / कॉलेज / विश्वविद्यालय का नाम', type: 'text', required: true },
       { name: 'currentClass', en: 'Current Class / Course', hi: 'वर्तमान कक्षा / पाठ्यक्रम', type: 'text' },
       { name: 'preferredCareerField', en: 'Preferred Career Field', hi: 'पसंदीदा करियर क्षेत्र', type: 'text' },
@@ -124,7 +127,11 @@ export const REGISTRATION_FORMS_CONFIG = [
     color: '#2563EB',
     tint: '#EFF6FF',
     identityMode: 'none',
+    hideQualification: true,
     needsInterestGroup: false,
+    attachmentFields: [
+      { key: 'companyDoc', labelEn: 'Company Profile / Brief (Optional)', labelHi: 'कंपनी प्रोफ़ाइल दस्तावेज़ (वैकल्पिक)', accept: '.pdf,.doc,.docx', category: 'employer-doc' },
+    ],
     extraFields: [
       { name: 'companyName', en: 'Company / Organisation Name', hi: 'कंपनी / संस्था का नाम', type: 'text', required: true },
       { name: 'industryType', en: 'Industry Type', hi: 'उद्योग का प्रकार', type: 'text', required: true },
@@ -257,7 +264,7 @@ export const REGISTRATION_FORMS_CONFIG = [
     extraFields: [
       { name: 'profession', en: 'Profession', hi: 'पेशा / व्यवसाय', type: 'text' },
       { name: 'socialWorkExperience', en: 'Previous Social Work Experience', hi: 'पिछला समाज सेवा अनुभव', type: 'text' },
-      { name: 'availableHours', en: 'Available Hours per Week', hi: 'साप्ताहिक उपलब्ध समय (घंटे)', type: 'select', options: ['2–4 hours/week', '5–8 hours/week', '10+ hours/week', 'Weekend Only'] },
+      { name: 'availability', en: 'Available Hours per Week', hi: 'साप्ताहिक उपलब्ध समय (घंटे)', type: 'select', options: ['2–4 hours/week', '5–8 hours/week', '10+ hours/week', 'Weekend Only', 'Weekends & Camp Drives'] },
       { name: 'preferredWorkLocation', en: 'Preferred Work Location', hi: 'पसंदीदा कार्य क्षेत्र', type: 'text' },
       { name: 'skills', en: 'Skills', hi: 'कौशल', type: 'text' },
       { name: 'whyJoin', en: 'Why do you want to join?', hi: 'आप क्यों जुड़ना चाहते हैं?', type: 'textarea', fullWidth: true },
@@ -337,7 +344,11 @@ export const REGISTRATION_FORMS_CONFIG = [
     color: '#15803D',
     tint: '#F0FDF4',
     identityMode: 'none',
+    hideQualification: true,
     needsInterestGroup: false,
+    attachmentFields: [
+      { key: 'partnershipProposal', labelEn: 'Collaboration Proposal / Profile (Optional)', labelHi: 'सहयोग प्रस्ताव / संस्था प्रोफ़ाइल (वैकल्पिक)', accept: '.pdf,.doc,.docx', category: 'partnership-doc' },
+    ],
     extraFields: [
       { name: 'organisationName', en: 'Organisation Name', hi: 'संस्था / कंपनी का नाम', type: 'text', required: true },
       { name: 'organisationType', en: 'Organisation Type', hi: 'संस्था का प्रकार', type: 'select', required: true, options: ['Educational Institution', 'Corporate / Company (CSR)', 'NGO / Trust', 'Skill Training Center', 'Government Body', 'Other'] },
@@ -372,6 +383,7 @@ export const REGISTRATION_FORMS_CONFIG = [
     extraFields: [
       { name: 'healthActivity', en: 'Preferred Health Awareness Activity', hi: 'पसंदीदा स्वास्थ्य गतिविधि', type: 'select', required: true, options: ['Free Medical Checkup Camp', 'Nutrition & Anemia Awareness', 'Maternal & Child Health', 'Blood Donation Camp', 'Hygiene & Sanitation Drive', 'Eye / Dental Screening'] },
       { name: 'preferredCampLocation', en: 'Preferred Camp Location', hi: 'शिविर हेतु पसंदीदा स्थान', type: 'text' },
+      { name: 'healthConcern', en: 'Specific Health Need / Remarks (Optional)', hi: 'स्वास्थ्य संबंधी विशेष आवश्यकता (वैकल्पिक)', type: 'textarea', fullWidth: true },
     ],
   },
   {
@@ -393,6 +405,7 @@ export const REGISTRATION_FORMS_CONFIG = [
     extraFields: [
       { name: 'legalTopic', en: 'Legal Awareness Topic', hi: 'कानूनी जागरूकता विषय', type: 'select', required: true, options: ['Fundamental & Citizen Rights', 'Women Safety Laws', 'Labour & Wage Rights', 'Consumer Protection', 'Government Document Guidance', 'Cyber Safety & Fraud Prevention', 'Other'] },
       { name: 'sessionMode', en: 'Preferred Session Mode', hi: 'सत्र माध्यम', type: 'select', options: ['Offline / Camp', 'Online Webinar', 'Both'] },
+      { name: 'legalQuery', en: 'Brief Question / Topic of Interest (Optional)', hi: 'संक्षिप्त प्रश्न / विषय (वैकल्पिक)', type: 'textarea', fullWidth: true },
     ],
   },
   {
@@ -415,6 +428,7 @@ export const REGISTRATION_FORMS_CONFIG = [
       { name: 'currentOccupation', en: 'Occupation', hi: 'व्यवसाय', type: 'text' },
       { name: 'primarySchemeCategory', en: 'Primary Interested Scheme Category', hi: 'मुख्य योजना श्रेणी', type: 'select', options: ['Education Schemes', 'Employment Schemes', 'Women Welfare Schemes', 'Entrepreneurship Schemes', 'Agriculture Schemes', 'Skill Development Schemes'] },
       { name: 'interestedSchemeCategories', en: 'Select All Relevant Schemes', hi: 'संबद्ध योजनाएँ चुनें', type: 'checkbox_group', fullWidth: true, options: ['Education Schemes', 'Employment Schemes', 'Women Welfare Schemes', 'Entrepreneurship Schemes', 'Agriculture Schemes', 'Skill Development Schemes'] },
+      { name: 'specificSchemeQuery', en: 'Specific Scheme / Query (Optional)', hi: 'किसी विशेष योजना से संबंधित प्रश्न (वैकल्पिक)', type: 'textarea', fullWidth: true },
     ],
   },
   {
@@ -432,6 +446,7 @@ export const REGISTRATION_FORMS_CONFIG = [
     color: '#9333EA',
     tint: '#FAF5FF',
     identityMode: 'age_only',
+    minorGuardianNotice: true,
     needsInterestGroup: false,
     attachmentFields: [
       { key: 'workSamples', labelEn: 'Upload Work Samples (Optional)', labelHi: 'कार्य नमूने / प्रमाण अपलोड (वैकल्पिक)', accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.webp', category: 'talent-samples', multiple: true },

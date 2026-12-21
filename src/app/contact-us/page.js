@@ -322,14 +322,14 @@ export default function ContactUsPage() {
                 </h3>
               </div>
               <div className="space-y-1 text-[11px] font-semibold text-slate-700 break-all">
-                <a href="mailto:info@futureforge.org" className="block hover:text-[#F26522] transition">
-                  info@futureforge.org
+                <a href="mailto:hariom@futureforge.in" className="block hover:text-[#F26522] transition">
+                  hariom@futureforge.in
                 </a>
-                <a href="mailto:support@futureforge.org" className="block hover:text-[#F26522] transition">
-                  support@futureforge.org
+                <a href="mailto:support@futureforge.in" className="block hover:text-[#F26522] transition">
+                  support@futureforge.in
                 </a>
-                <a href="mailto:partnerships@futureforge.org" className="block hover:text-[#F26522] transition">
-                  partnerships@futureforge.org
+                <a href="mailto:partnerships@futureforge.in" className="block hover:text-[#F26522] transition">
+                  partnerships@futureforge.in
                 </a>
               </div>
             </div>
@@ -348,7 +348,7 @@ export default function ContactUsPage() {
                 href="/"
                 className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1D4ED8] hover:text-[#F26522] break-all underline"
               >
-                www.futureforgefoundation.org
+                www.futureforge.in
                 <ExternalLink className="w-3 h-3 shrink-0" />
               </Link>
             </div>
@@ -704,6 +704,23 @@ export default function ContactUsPage() {
                       </div>
                     </div>
                   </div>
+
+                      <label className="flex items-start gap-2 text-[11px] font-semibold text-slate-700 cursor-pointer pt-1">
+                        <input
+                          type="checkbox"
+                          name="agreedToTerms"
+                          checked={form.agreedToTerms}
+                          onChange={handleFieldChange}
+                          required
+                          className="mt-0.5 h-3.5 w-3.5 accent-[#0B2C52]"
+                        />
+                        <span className={isHi ? 'font-devanagari' : ''}>
+                          {bi(
+                            'I agree to the Privacy Policy and consent to Future Forge contacting me regarding this enquiry. (We never ask for Aadhaar or bank details.)',
+                            'मैं गोपनीयता नीति से सहमत हूँ। (संस्था कभी भी आधार कार्ड या बैंक खाता विवरण नहीं माँगती।)'
+                          )}
+                        </span>
+                      </label>
 
                   {errorMsg && (
                     <p

@@ -284,9 +284,14 @@ export default function SupportUsPage() {
           state: donorState.trim(),
           supporterType,
           preferredInitiative,
-          supportMode: supportType === 'CSR & Institutional Partnership' ? 'CSR / Institutional' : supportMode,
+          supportMode: supportType.includes('CSR') ? 'CSR / Institutional' : supportMode,
           supportCategory: supportType,
-          amountInr: supportType === 'Financial Contribution' ? Number(amount || 0) : 0,
+          amountInr:
+            supportType === 'Financial Contribution'
+              ? amount === '' || amount === undefined
+                ? 0
+                : amount
+              : 0,
           proposedContribution: proposedContribution.trim(),
           message: donorMessage.trim(),
           agreedToTerms,
@@ -1042,6 +1047,8 @@ export default function SupportUsPage() {
                     <input
                       type="number"
                       min="100"
+                      max="100000000"
+                      step="1"
                       value={amount}
                       onChange={(e) => setAmount(e.target.value)}
                       placeholder={bi('Or enter custom amount (INR)', 'या अपनी इच्छित राशि लिखें')}
@@ -1172,17 +1179,27 @@ export default function SupportUsPage() {
                     <option value="Women Empowerment & SHGs">{bi('Support Women Empowerment', 'महिला सशक्तिकरण सहयोग')}</option>
                     <option value="Rural Development & Villages">{bi('Support Rural Development', 'ग्रामीण विकास सहयोग')}</option>
                     <option value="Health & Community Welfare">{bi('Support Community Welfare', 'सामुदायिक कल्याण सहयोग')}</option>
+                    <option value="Institutional & Corporate Collaboration">{bi('Institutional & Corporate Collaboration', 'संस्थागत एवं कॉर्पोरेट सहयोग')}</option>
                   </select>
-                  <textarea
-                    rows={2}
-                    value={proposedContribution || donorMessage}
-                    onChange={(e) => {
-                      setProposedContribution(e.target.value);
-                      setDonorMessage(e.target.value);
-                    }}
-                    placeholder={bi('Proposed contribution or message (optional)...', 'प्रस्तावित सहयोग विवरण या संदेश (वैकल्पिक)...')}
-                    className="w-full rounded-md border border-slate-300 px-3 py-2 text-xs outline-none focus:border-[#0B2C52]"
-                  />
+                  <div>
+                    <label className={`block text-xs font-bold text-[#0B2C52] mb-1 ${isHi ? 'font-devanagari' : ''}`}>
+                      {bi('Proposed Contribution Details', 'प्रस्तावित सहयोग विवरण')}
+                    </label>
+                    <input
+                      type="text"
+                      value={proposedContribution}
+                      onChange={(e) => setProposedContribution(e.target.value)}
+                      placeholder={bi('e.g. Sponsor 10 skill kits / ₹25,000 CSR grant', 'उदा. 10 कौशल किट / प्रशिक्षण बैच प्रायोजन')}
+                      className="w-full rounded-md border border-slate-300 px-3 py-2 text-xs outline-none focus:border-[#0B2C52] mb-2"
+                    />
+                    <textarea
+                      rows={2}
+                      value={donorMessage}
+                      onChange={(e) => setDonorMessage(e.target.value)}
+                      placeholder={bi('Additional message or remarks (optional)...', 'अतिरिक्त संदेश या टिप्पणी (वैकल्पिक)...')}
+                      className="w-full rounded-md border border-slate-300 px-3 py-2 text-xs outline-none focus:border-[#0B2C52]"
+                    />
+                  </div>
                 </div>
 
                 <label className="flex items-center gap-2 text-[11px] font-medium text-slate-700 cursor-pointer">

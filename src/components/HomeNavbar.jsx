@@ -2,9 +2,9 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import {
-  Search,
+  Heart,
   Menu,
   X,
   ChevronDown,
@@ -17,20 +17,144 @@ import { useLanguage } from '@/context/LanguageContext';
 import ThemeToggle from '@/components/ThemeToggle';
 
 const NAV_LINKS = [
-  { key: 'home', en: 'Home', hi: 'मुखपृष्ठ', href: '/', isHome: true },
-  { key: 'about', en: 'About Us', hi: 'हमारे बारे में', href: '/about', chevron: true },
-  { key: 'initiatives', en: 'Our Initiatives', hi: 'हमारी पहलें', href: '/initiatives', chevron: true },
-  { key: 'employment', en: 'Employment Portal', hi: 'रोजगार पोर्टल', href: '/employment-portal' },
-  { key: 'registration', en: 'Registration', hi: 'पंजीकरण', href: '/registration', chevron: true },
-  { key: 'join', en: 'Join Us', hi: 'हमसे जुड़ें', href: '/join-us' },
-  { key: 'schemes', en: 'Govt Schemes', hi: 'सरकारी योजनाएँ', href: '/government-schemes' },
-  { key: 'blog', en: 'Blog', hi: 'ब्लॉग', href: '/blog' },
-  { key: 'media', en: 'Media Centre', hi: 'मीडिया केंद्र', href: '/media-centre', chevron: true },
-  { key: 'support', en: 'Support Us', hi: 'हमारा समर्थन करें', href: '/support-us', chevron: true },
-  { key: 'contact', en: 'Contact Us', hi: 'संपर्क करें', href: '/contact-us' },
+  {
+    key: 'home',
+    en: 'Home',
+    hi: 'मुखपृष्ठ',
+    href: '/',
+    isHome: true,
+    chevron: true,
+    subLinks: [
+      { en: 'Key Initiatives', hi: 'प्रमुख पहलें', href: '/#initiatives' },
+      { en: 'Govt Schemes', hi: 'सरकारी योजनाएँ', href: '/#schemes' },
+    ],
+  },
+  {
+    key: 'about',
+    en: 'About Us',
+    hi: 'हमारे बारे में',
+    href: '/about',
+    chevron: true,
+    subLinks: [
+      { en: 'Who We Are', hi: 'हम कौन हैं', href: '/about#who-we-are' },
+      { en: 'Vision & Mission', hi: 'विज़न व मिशन', href: '/about#vision-mission' },
+      { en: 'Vision 2047 Objectives', hi: 'विज़न 2047 लक्ष्य', href: '/about#vision-2047' },
+    ],
+  },
+  {
+    key: 'initiatives',
+    en: 'Our Initiatives',
+    hi: 'हमारी पहलें',
+    href: '/initiatives',
+    chevron: true,
+    subLinks: [
+      { en: 'Our Key Programs', hi: 'हमारे प्रमुख कार्यक्रम', href: '/initiatives#programs-grid' },
+      { en: 'Featured Campaigns', hi: 'विशेष अभियान', href: '/initiatives#featured-campaigns' },
+    ],
+  },
+  {
+    key: 'employment',
+    en: 'Employment Portal',
+    hi: 'रोजगार पोर्टल',
+    href: '/employment-portal',
+    chevron: true,
+    subLinks: [
+      { en: 'Find Jobs', hi: 'नौकरी खोजें', href: '/employment-portal' },
+      { en: 'Post Jobs (Form 05)', hi: 'नौकरी पोस्ट करें', href: '/registration?type=Job%20Vacancy#public-registration-form' },
+    ],
+  },
+  {
+    key: 'registration',
+    en: 'Registration',
+    hi: 'पंजीकरण',
+    href: '/registration',
+    chevron: true,
+    subLinks: [
+      { en: 'Student Registration', hi: 'विद्यार्थी पंजीकरण', href: '/registration?type=Student#public-registration-form' },
+      { en: 'Volunteer Registration', hi: 'स्वयंसेवक पंजीकरण', href: '/registration?type=Volunteer#public-registration-form' },
+      { en: 'Job Seeker Registration', hi: 'रोजगार इच्छुक पंजीकरण', href: '/registration?type=Job%20Seeker#public-registration-form' },
+      { en: 'All 20 Registration Forms', hi: 'सभी 20 पंजीकरण फॉर्म', href: '/registration#registration-options' },
+    ],
+  },
+  {
+    key: 'join',
+    en: 'Join Us',
+    hi: 'हमसे जुड़ें',
+    href: '/join-us',
+    chevron: true,
+    subLinks: [
+      { en: 'Become a Member', hi: 'सदस्य बनें', href: '/registration?type=Member#public-registration-form' },
+      { en: 'Become a Volunteer', hi: 'स्वयंसेवक बनें', href: '/registration?type=Volunteer#public-registration-form' },
+      { en: 'Become a Mentor', hi: 'मेंटर बनें', href: '/registration?type=Mentor#public-registration-form' },
+      { en: 'Village Representative', hi: 'ग्राम प्रतिनिधि', href: '/registration?type=Village%20Representative#public-registration-form' },
+    ],
+  },
+  {
+    key: 'schemes',
+    en: 'Government Schemes',
+    hi: 'सरकारी योजनाएँ',
+    href: '/government-schemes',
+    chevron: true,
+    subLinks: [
+      { en: 'Scheme Information Finder', hi: 'सरकारी योजना सूची', href: '/government-schemes' },
+      { en: 'Request Scheme Help', hi: 'योजना सहायता अनुरोध', href: '/registration?type=Government%20Scheme#public-registration-form' },
+    ],
+  },
+  {
+    key: 'blog',
+    en: 'Blog',
+    hi: 'ब्लॉग',
+    href: '/blog',
+    chevron: true,
+    subLinks: [
+      { en: 'All Knowledge Articles', hi: 'सभी ब्लॉग लेख', href: '/blog' },
+      { en: 'Career & Employment Updates', hi: 'करियर एवं रोजगार अपडेट', href: '/blog?category=employment' },
+      { en: 'Success Stories', hi: 'सफलता की कहानियाँ', href: '/blog?category=stories' },
+    ],
+  },
+  {
+    key: 'media',
+    en: 'Media Centre',
+    hi: 'मीडिया केंद्र',
+    href: '/media-centre',
+    chevron: true,
+    alignRight: true,
+    subLinks: [
+      { en: 'Photo Gallery', hi: 'फ़ोटो गैलरी', href: '/media-centre?tab=Photo#media-gallery' },
+      { en: 'Video Gallery', hi: 'वीडियो गैलरी', href: '/media-centre?tab=Video#media-gallery' },
+      { en: 'Latest News & Press', hi: 'ताज़ा समाचार व प्रेस कवरेज', href: '/media-centre?tab=News#media-gallery' },
+      { en: 'Events & Activities', hi: 'कार्यक्रम एवं गतिविधियाँ', href: '/media-centre#events-section' },
+    ],
+  },
+  {
+    key: 'support',
+    en: 'Support Us',
+    hi: 'हमारा समर्थन करें',
+    href: '/support-us',
+    chevron: true,
+    alignRight: true,
+    subLinks: [
+      { en: 'Donate & Support', hi: 'सहयोग एवं दान', href: '/support-us?action=donate' },
+      { en: 'CSR Collaborations', hi: 'CSR साझेदारी', href: '/support-us?action=csr' },
+      { en: 'Institutional Partnerships', hi: 'संस्थागत साझेदारी', href: '/registration?type=Partnership' },
+    ],
+  },
+  {
+    key: 'contact',
+    en: 'Contact Us',
+    hi: 'संपर्क करें',
+    href: '/contact-us',
+    chevron: true,
+    alignRight: true,
+    subLinks: [
+      { en: 'Office & Helpdesk Details', hi: 'कार्यालय संपर्क विवरण', href: '/contact-us#contact-details' },
+      { en: 'Submit Enquiry Form', hi: 'पूछताछ संदेश भेजें', href: '/contact-us#contact-form' },
+    ],
+  },
 ];
 
 const isNavActive = (key, pathname) =>
+  (key === 'home' && pathname === '/') ||
   (key === 'about' && pathname === '/about') ||
   (key === 'initiatives' && pathname === '/initiatives') ||
   (key === 'employment' && pathname === '/employment-portal') ||
@@ -42,19 +166,10 @@ const isNavActive = (key, pathname) =>
   (key === 'support' && (pathname === '/support-us' || pathname === '/support')) ||
   (key === 'contact' && (pathname === '/contact-us' || pathname === '/contact'));
 
-export default function HomeNavbar({ onFocusSearch }) {
+export default function HomeNavbar() {
   const { lang, setLang, bi } = useLanguage();
   const pathname = usePathname();
-  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
-
-  const handleSearchClick = () => {
-    if (typeof onFocusSearch === 'function') {
-      onFocusSearch();
-    } else {
-      router.push('/government-schemes');
-    }
-  };
 
   return (
     <header id="top" className="sticky top-0 z-50 bg-white shadow-sm">
@@ -80,14 +195,13 @@ export default function HomeNavbar({ onFocusSearch }) {
               >
                 {bi('FUTURE FORGE', 'फ्यूचर फोर्ज')}
               </span>
-             
             </div>
           </Link>
 
           {/* Center: Bold Dark-Red / Crimson Tagline */}
           <div className="hidden md:flex items-center justify-center">
             <span
-              className={`text-[#B91C1C] font-extrabold text-base lg:text-[18px] tracking-wide ${
+              className={`text-[#B91C1C] font-extrabold text-sm lg:text-base xl:text-[18px] tracking-wide text-center leading-tight ${
                 lang === 'hi' ? 'font-devanagari' : ''
               }`}
             >
@@ -95,8 +209,8 @@ export default function HomeNavbar({ onFocusSearch }) {
             </span>
           </div>
 
-          {/* Right: Theme Toggle, Language Toggle, Search Icon, Login Button, Register Button */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5">
+          {/* Right: Theme Toggle, Language Toggle, Donate Now Button, Login Button, Register Button */}
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <ThemeToggle />
 
             <div
@@ -129,29 +243,30 @@ export default function HomeNavbar({ onFocusSearch }) {
               </button>
             </div>
 
-            <button
-              type="button"
-              onClick={handleSearchClick}
-              aria-label={bi('Search schemes', 'योजना खोजें')}
-              className="p-1.5 rounded-md text-[#0B2C52] hover:bg-slate-100 transition"
+            <Link
+              href="/support-us?action=donate"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#16A34A] to-[#15803D] hover:from-[#15803D] hover:to-[#166534] text-white text-xs sm:text-[13px] font-bold shadow-sm whitespace-nowrap transition shrink-0"
             >
-              <Search className="w-[18px] h-[18px]" />
-            </button>
+              <Heart className="w-4 h-4 shrink-0 fill-[#EF4444] text-white" strokeWidth={2} />
+              <span className={lang === 'hi' ? 'font-devanagari' : ''}>
+                {bi('Donate Us', 'दान करें')}
+              </span>
+            </Link>
 
             <Link
               href="/login"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-md bg-[#0F3D6E] hover:bg-[#0B2C52] text-white text-xs sm:text-[13px] font-bold shadow-sm transition"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-md bg-[#0F3D6E] hover:bg-[#0B2C52] text-white text-xs sm:text-[13px] font-bold shadow-sm whitespace-nowrap transition shrink-0"
             >
-              <User className="w-3.5 h-3.5" />
-              <span>{bi('Login', 'लॉगिन')}</span>
+              <User className="w-3.5 h-3.5 shrink-0" />
+              <span className={lang === 'hi' ? 'font-devanagari' : ''}>{bi('Login', 'लॉगिन')}</span>
             </Link>
 
             <Link
               href="/registration"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-md bg-[#F26522] hover:bg-[#D95416] text-white text-xs sm:text-[13px] font-bold shadow-sm transition"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-md bg-[#F26522] hover:bg-[#D95416] text-white text-xs sm:text-[13px] font-bold shadow-sm whitespace-nowrap transition shrink-0"
             >
-              <UserPlus className="w-3.5 h-3.5" />
-              <span>{bi('Register', 'पंजीकरण')}</span>
+              <UserPlus className="w-3.5 h-3.5 shrink-0" />
+              <span className={lang === 'hi' ? 'font-devanagari' : ''}>{bi('Register', 'पंजीकरण')}</span>
             </Link>
 
             <button
@@ -182,7 +297,7 @@ export default function HomeNavbar({ onFocusSearch }) {
             {NAV_LINKS.map((item) => {
               const isActive = isNavActive(item.key, pathname);
               return (
-                <div key={item.key} className="px-0.5 py-1 flex items-center">
+                <div key={item.key} className="group relative px-0.5 py-1 flex items-center">
                   <Link
                     href={item.href}
                     className={`flex items-center gap-0.5 xl:gap-1 px-1.5 xl:px-2 py-2 transition ${
@@ -201,10 +316,34 @@ export default function HomeNavbar({ onFocusSearch }) {
                     </span>
                     {item.chevron && (
                       <ChevronDown
-                        className={`w-3 h-3 shrink-0 ${isActive ? 'text-white' : 'text-sky-200'}`}
+                        className={`w-3 h-3 shrink-0 transition-transform duration-150 group-hover:rotate-180 ${
+                          isActive ? 'text-white' : 'text-sky-200'
+                        }`}
                       />
                     )}
                   </Link>
+
+                  {Array.isArray(item.subLinks) && item.subLinks.length > 0 && (
+                    <div
+                      className={`invisible opacity-0 pointer-events-none group-hover:visible group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:visible group-focus-within:opacity-100 group-focus-within:pointer-events-auto transition-all duration-150 absolute top-full ${
+                        item.alignRight ? 'right-0' : 'left-0'
+                      } pt-1 z-50 min-w-[210px]`}
+                    >
+                      <div className="rounded-xl border border-slate-200 bg-white text-[#0B2C52] shadow-xl py-1.5 overflow-hidden">
+                        {item.subLinks.map((sub) => (
+                          <Link
+                            key={sub.href + sub.en}
+                            href={sub.href}
+                            className={`block px-3.5 py-2 text-xs font-bold hover:bg-[#FFF7ED] hover:text-[#F26522] transition ${
+                              lang === 'hi' ? 'font-devanagari' : ''
+                            }`}
+                          >
+                            {bi(sub.en, sub.hi)}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               );
             })}
@@ -240,6 +379,14 @@ export default function HomeNavbar({ onFocusSearch }) {
             >
               <UserPlus className="w-3.5 h-3.5" />
               <span className={lang === 'hi' ? 'font-devanagari' : ''}>{bi('Register', 'पंजीकरण')}</span>
+            </Link>
+            <Link
+              href="/support-us?action=donate"
+              onClick={() => setMobileOpen(false)}
+              className="col-span-2 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-gradient-to-r from-[#16A34A] to-[#15803D] hover:from-[#15803D] hover:to-[#166534] text-white text-xs font-bold shadow-sm transition"
+            >
+              <Heart className="w-4 h-4 shrink-0 fill-[#EF4444] text-white" strokeWidth={2} />
+              <span className={lang === 'hi' ? 'font-devanagari' : ''}>{bi('Donate Us', 'दान करें')}</span>
             </Link>
           </div>
           <nav className="px-4 py-3 grid grid-cols-2 gap-2">

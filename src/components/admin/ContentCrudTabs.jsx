@@ -348,7 +348,7 @@ export function EmploymentTab({ autoOpenModal, onModalHandled, onNotify, onUnaut
             titleEn: '',
             titleHi: '',
             companyEn: '',
-            category: 'IT / Software',
+            category: 'Teaching & Education',
             location: 'Chhindwara, MP',
             salaryEn: '₹15,000 - ₹25,000 / month',
             qualification: '12th Pass / Graduate',
@@ -364,15 +364,16 @@ export function EmploymentTab({ autoOpenModal, onModalHandled, onNotify, onUnaut
               label: 'Category',
               type: 'select',
               options: [
-                'IT / Software',
-                'Engineering',
-                'Healthcare',
-                'Education',
-                'Accounts & Finance',
+                'Teaching & Education',
+                'IT & Computer',
                 'Sales & Marketing',
+                'Banking & Finance',
+                'Healthcare',
                 'Manufacturing',
-                'Agriculture',
-                'Development / NGO',
+                'Retail & Hospitality',
+                'Technical & Skilled Workforce',
+                'Internship & Apprenticeship',
+                'Other Job Opportunities',
               ],
             },
             { name: 'location', label: 'Location', required: true },
@@ -665,7 +666,20 @@ export function InitiativesTab({ onNotify, onUnauthorized, onDataChanged }) {
               name: 'category',
               label: 'Category',
               type: 'select',
-              options: ['Education', 'Employment', 'Skill Development', 'Women Empowerment', 'Rural Development', 'Health', 'Legal Awareness'],
+              options: [
+                'Education',
+                'Employment',
+                'Skill Development',
+                'Digital Empowerment',
+                'Women Empowerment',
+                'Rural Development',
+                'Health',
+                'Legal Awareness',
+                'Entrepreneurship',
+                'Youth Leadership',
+                'Government Schemes',
+                'Skills',
+              ],
             },
             { name: 'leadName', label: 'Program Lead' },
             { name: 'beneficiariesCount', label: 'Beneficiaries Count', type: 'number' },
@@ -721,7 +735,13 @@ export function InitiativesTab({ onNotify, onUnauthorized, onDataChanged }) {
               type: 'select',
               options: ['Education', 'Employment', 'Skill Development', 'Women Welfare', 'Rural Schemes'],
             },
-            { name: 'state', label: 'State / Coverage', required: true },
+            {
+              name: 'state',
+              label: 'Government / State',
+              type: 'select',
+              options: ['All India', 'Madhya Pradesh'],
+              required: true,
+            },
             { name: 'ministry', label: 'Ministry' },
             { name: 'officialLink', label: 'Official URL' },
             { name: 'description', label: 'Description', type: 'textarea', required: true, fullWidth: true },
@@ -751,77 +771,117 @@ export function InitiativesTab({ onNotify, onUnauthorized, onDataChanged }) {
 
 export function EventsTab({ autoOpenModal, onModalHandled, onNotify, onUnauthorized, onDataChanged }) {
   const { bi } = useLanguage();
+  const [subTab, setSubTab] = useState('events');
+
   return (
-    <ResourceCrudPanel
-      endpoint="/api/admin/events"
-      title={bi('Events, Camps & Workshops', 'कार्यक्रम, शिविर एवं कार्यशालाएँ')}
-      subtitle={bi('Schedule upcoming job fairs, health camps, and workshops', 'रोज़गार मेले और कौशल शिविरों का कैलेंडर प्रबंधित करें')}
-      primaryLabel={bi('Create Event', 'नया कार्यक्रम जोड़ें')}
-      autoOpenModal={autoOpenModal}
-      onModalHandled={onModalHandled}
-      onNotify={onNotify}
-      onUnauthorized={onUnauthorized}
-      onDataChanged={onDataChanged}
-      defaultValues={{
-        titleEn: '',
-        titleHi: '',
-        eventDate: new Date().toISOString().slice(0, 10),
-        locationEn: 'Chourai, Chhindwara, MP',
-        category: 'Employment Fair',
-        attendeesExpected: 200,
-        status: 'Upcoming',
-        descriptionEn: '',
-      }}
-      fields={[
-        { name: 'titleEn', label: 'Event Title (English)', required: true },
-        { name: 'titleHi', label: 'Event Title (Hindi)' },
-        { name: 'eventDate', label: 'Event Date', type: 'date', required: true },
-        {
-          name: 'category',
-          label: 'Category',
-          type: 'select',
-          options: ['Employment Fair', 'Skill Workshop', 'Women Empowerment', 'Health Camp', 'Legal Literacy', 'Community Meet'],
-        },
-        { name: 'locationEn', label: 'Venue / Location', required: true },
-        { name: 'attendeesExpected', label: 'Expected Attendees', type: 'number' },
-        { name: 'status', label: 'Status', type: 'select', options: ['Upcoming', 'Ongoing', 'Completed', 'Cancelled'] },
-        { name: 'descriptionEn', label: 'Description', type: 'textarea', fullWidth: true },
-      ]}
-      columns={[
-        {
-          key: 'titleEn',
-          label: bi('Event', 'कार्यक्रम'),
-          render: (e) => (
-            <div>
-              <p className="font-bold text-slate-800">{e.titleEn}</p>
-              <p className="text-[11px] text-slate-500">{e.category}</p>
-            </div>
-          ),
-        },
-        {
-          key: 'eventDate',
-          label: bi('Date', 'तिथि'),
-          render: (e) => (
-            <span className="inline-flex items-center gap-1 text-slate-700 font-semibold whitespace-nowrap">
-              <Calendar className="w-3.5 h-3.5 text-[#F26522]" />
-              {e.eventDate ? new Date(e.eventDate).toLocaleDateString('en-IN') : '—'}
-            </span>
-          ),
-        },
-        { key: 'locationEn', label: bi('Venue', 'स्थान') },
-        {
-          key: 'attendeesExpected',
-          label: bi('Expected', 'अपेक्षित'),
-          render: (e) => (
-            <span className="inline-flex items-center gap-1 font-bold text-[#0B2C52]">
-              <Users className="w-3.5 h-3.5" />
-              {e.attendeesExpected}
-            </span>
-          ),
-        },
-        { key: 'status', label: bi('Status', 'स्थिति'), render: (e) => <StatusBadge status={e.status} /> },
-      ]}
-    />
+    <div className="space-y-4">
+      <div className="inline-flex flex-wrap rounded-xl bg-white border border-slate-200 p-1 shadow-sm gap-1">
+        <button
+          type="button"
+          onClick={() => setSubTab('events')}
+          className={`px-4 py-1.5 rounded-lg text-xs font-bold transition ${
+            subTab === 'events' ? 'bg-[#0B2C52] text-white' : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          {bi('Scheduled Events & Workshops', 'आयोजन एवं कार्यशालाएँ')}
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubTab('registrations')}
+          className={`px-4 py-1.5 rounded-lg text-xs font-bold transition ${
+            subTab === 'registrations' ? 'bg-[#F26522] text-white' : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          {bi('Event Registrations (Form 18)', 'कार्यक्रम पंजीकरण (फॉर्म 18)')}
+        </button>
+      </div>
+
+      {subTab === 'registrations' ? (
+        <RegistrationsManager
+          initialCategory="Event Registration"
+          lockCategory
+          customTitle={bi('Event & Workshop Registrations (Form 18)', 'कार्यक्रम एवं शिविर पंजीकरण (फॉर्म 18)')}
+          customSubtitle={bi(
+            'Manage participant RSVPs submitted from Media Centre, Workshops & Form 18',
+            'मीडिया केंद्र एवं फॉर्म 18 से प्राप्त कार्यक्रम प्रतिभागियों की सूची देखें'
+          )}
+          onNotify={onNotify}
+          onUnauthorized={onUnauthorized}
+          onDataChanged={onDataChanged}
+        />
+      ) : (
+        <ResourceCrudPanel
+          endpoint="/api/admin/events"
+          title={bi('Events, Camps & Workshops', 'कार्यक्रम, शिविर एवं कार्यशालाएँ')}
+          subtitle={bi('Schedule upcoming job fairs, health camps, and workshops', 'रोज़गार मेले और कौशल शिविरों का कैलेंडर प्रबंधित करें')}
+          primaryLabel={bi('Create Event', 'नया कार्यक्रम जोड़ें')}
+          autoOpenModal={autoOpenModal}
+          onModalHandled={onModalHandled}
+          onNotify={onNotify}
+          onUnauthorized={onUnauthorized}
+          onDataChanged={onDataChanged}
+          defaultValues={{
+            titleEn: '',
+            titleHi: '',
+            eventDate: new Date().toISOString().slice(0, 10),
+            locationEn: 'Chourai, Chhindwara, MP',
+            category: 'Employment Fair',
+            attendeesExpected: 200,
+            status: 'Upcoming',
+            descriptionEn: '',
+          }}
+          fields={[
+            { name: 'titleEn', label: 'Event Title (English)', required: true },
+            { name: 'titleHi', label: 'Event Title (Hindi)' },
+            { name: 'eventDate', label: 'Event Date', type: 'date', required: true },
+            {
+              name: 'category',
+              label: 'Category',
+              type: 'select',
+              options: ['Employment Fair', 'Skill Workshop', 'Women Empowerment', 'Health Camp', 'Legal Literacy', 'Community Meet'],
+            },
+            { name: 'locationEn', label: 'Venue / Location', required: true },
+            { name: 'attendeesExpected', label: 'Expected Attendees', type: 'number' },
+            { name: 'status', label: 'Status', type: 'select', options: ['Upcoming', 'Ongoing', 'Completed', 'Cancelled'] },
+            { name: 'descriptionEn', label: 'Description', type: 'textarea', fullWidth: true },
+          ]}
+          columns={[
+            {
+              key: 'titleEn',
+              label: bi('Event', 'कार्यक्रम'),
+              render: (e) => (
+                <div>
+                  <p className="font-bold text-slate-800">{e.titleEn}</p>
+                  <p className="text-[11px] text-slate-500">{e.category}</p>
+                </div>
+              ),
+            },
+            {
+              key: 'eventDate',
+              label: bi('Date', 'तिथि'),
+              render: (e) => (
+                <span className="inline-flex items-center gap-1 text-slate-700 font-semibold whitespace-nowrap">
+                  <Calendar className="w-3.5 h-3.5 text-[#F26522]" />
+                  {e.eventDate ? new Date(e.eventDate).toLocaleDateString('en-IN') : '—'}
+                </span>
+              ),
+            },
+            { key: 'locationEn', label: bi('Venue', 'स्थान') },
+            {
+              key: 'attendeesExpected',
+              label: bi('Expected', 'अपेक्षित'),
+              render: (e) => (
+                <span className="inline-flex items-center gap-1 font-bold text-[#0B2C52]">
+                  <Users className="w-3.5 h-3.5" />
+                  {e.attendeesExpected}
+                </span>
+              ),
+            },
+            { key: 'status', label: bi('Status', 'स्थिति'), render: (e) => <StatusBadge status={e.status} /> },
+          ]}
+        />
+      )}
+    </div>
   );
 }
 
@@ -847,7 +907,7 @@ export function MediaTab({ onNotify, onUnauthorized }) {
       fields={[
         { name: 'titleEn', label: 'Media Title (English)', required: true },
         { name: 'titleHi', label: 'Media Title (Hindi)' },
-        { name: 'type', label: 'Media Type', type: 'select', options: ['Photo', 'Video', 'Press', 'Banner'] },
+        { name: 'type', label: 'Media Type', type: 'select', options: ['Photo', 'Video', 'News', 'Press', 'Banner'] },
         { name: 'category', label: 'Category' },
         { name: 'url', label: 'Asset Path or Image URL', required: true },
         { name: 'featured', label: 'Featured Gallery Item', type: 'checkbox', helper: 'Highlight on gallery showcase' },

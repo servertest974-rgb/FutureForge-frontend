@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import {
   ArrowRight,
   BarChart3,
@@ -37,6 +38,11 @@ const INTERESTS = [
   { en: 'Entrepreneurship', hi: 'उद्यमिता' },
   { en: 'Volunteering', hi: 'स्वयंसेवा' },
   { en: 'Rural Development', hi: 'ग्रामीण विकास' },
+  { en: 'Health Awareness', hi: 'स्वास्थ्य जागरूकता' },
+  { en: 'Legal Awareness', hi: 'कानूनी जागरूकता' },
+  { en: 'Government Schemes', hi: 'सरकारी योजनाएँ' },
+  { en: 'Local Talent', hi: 'स्थानीय प्रतिभा' },
+  { en: 'Youth Leadership', hi: 'युवा नेतृत्व' },
   { en: 'Other', hi: 'अन्य' },
 ];
 
@@ -174,6 +180,18 @@ function ClipboardIllustration() {
   );
 }
 
+function RegistrationQuerySync({ onSync }) {
+  const searchParams = useSearchParams();
+  const typeParam = searchParams.get('type') || '';
+  const eventParam = searchParams.get('event') || '';
+
+  useEffect(() => {
+    onSync(typeParam, eventParam);
+  }, [typeParam, eventParam, onSync]);
+
+  return null;
+}
+
 export default function RegistrationPage() {
   const { lang, bi } = useLanguage();
   const isHi = lang === 'hi';
@@ -187,6 +205,8 @@ export default function RegistrationPage() {
   const [registrationId, setRegistrationId] = useState('');
   const [submittedLabel, setSubmittedLabel] = useState('');
   const [registeredVolunteer, setRegisteredVolunteer] = useState(null);
+  const [ackReceipt, setAckReceipt] = useState(null);
+  const [guardianConsent, setGuardianConsent] = useState(false);
   const [error, setError] = useState('');
   const [policyModal, setPolicyModal] = useState(null);
   const [supportOpen, setSupportOpen] = useState(false);
@@ -218,15 +238,28 @@ export default function RegistrationPage() {
     }));
   };
 
-  // Sync optional ?type= query param from Home/Footer links
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const params = new URLSearchParams(window.location.search);
-    const typeParam = params.get('type');
-    if (!typeParam) return;
-    const match = findFormConfig(typeParam);
-    if (match) {
-      setForm((prev) => ({ ...prev, category: match.value }));
+  // Sync optional ?type= & ?event= query params from Home/Navbar/Footer/Media Centre links
+  const handleQuerySync = useCallback((typeParam, eventParam) => {
+    if (typeParam) {
+      const match = findFormConfig(typeParam);
+      if (match) {
+        setForm((prev) => (prev.category === match.value ? prev : { ...prev, category: match.value }));
+      }
+    }
+    if (eventParam) {
+      setDetails((prev) => (prev.eventName === eventParam ? prev : { ...prev, eventName: eventParam }));
+    }
+    if (typeof window !== 'undefined') {
+      const { hash } = window.location;
+      if (hash === '#public-registration-form') {
+        window.requestAnimationFrame(() => {
+          formSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      } else if (hash === '#registration-options') {
+        window.requestAnimationFrame(() => {
+          document.getElementById('registration-options')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
     }
   }, []);
 
@@ -251,6 +284,8 @@ export default function RegistrationPage() {
     setRegistrationId('');
     setSubmittedLabel('');
     setRegisteredVolunteer(null);
+    setAckReceipt(null);
+    setGuardianConsent(false);
     setError('');
     if (formSectionRef.current) {
       formSectionRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -274,7 +309,21 @@ export default function RegistrationPage() {
     setRegistrationId('');
     setSubmittedLabel('');
     setRegisteredVolunteer(null);
+    setAckReceipt(null);
+    setGuardianConsent(false);
     setError('');
+  };
+
+  const handlePrintAcknowledgement = () => {
+    if (!ackReceipt || typeof window === 'undefined') return;
+    const w = window.open('', '_blank', 'width=720,height=640');
+    if (!w) {
+      window.print();
+      return;
+    }
+    const safe = (v) => String(v || '').replace(/[<>&"]/g, (ch) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[ch]));
+    w.document.write(`<!doctype html><html><head><title>Registration Acknowledgement - ${safe(ackReceipt.id)}</title><style>body{font-family:system-ui,-apple-system,sans-serif;padding:32px;color:#0B2C52;line-height:1.5} .card{border:2px solid #0B2C52;border-radius:12px;padding:24px;max-width:600px;margin:auto} .head{border-bottom:2px solid #F26522;padding-bottom:12px;margin-bottom:16px} .id{display:inline-block;background:#FFF7ED;border:1px solid #FDBA74;color:#C2410C;padding:6px 12px;border-radius:6px;font-family:monospace;font-size:18px;font-weight:800} table{width:100%;border-collapse:collapse;margin-top:14px} td{padding:7px 4px;border-bottom:1px solid #E2E8F0;font-size:14px}</style></head><body><div class="card"><div class="head"><h2 style="margin:0">FUTURE FORGE FOUNDATION</h2><p style="margin:4px 0 0;color:#475569;font-size:13px">An Initiative by Shri Hariom Verma Ji — Registration Acknowledgement Receipt</p></div><p class="id">${safe(ackReceipt.id)}</p><table><tr><td><b>Form Category</b></td><td>${safe(ackReceipt.categoryLabel)}</td></tr><tr><td><b>Applicant / Entity</b></td><td>${safe(ackReceipt.fullName)}</td></tr><tr><td><b>Mobile</b></td><td>${safe(ackReceipt.mobile)}</td></tr><tr><td><b>Location</b></td><td>${safe(ackReceipt.location)}</td></tr><tr><td><b>Submitted On</b></td><td>${safe(ackReceipt.timestamp)}</td></tr></table><p style="margin-top:16px;font-size:12.5px;color:#334155">Our program team will review your application in the Central Admin Dashboard and connect you with relevant education, skill, employment, or community outreach updates.</p><p style="font-size:11px;color:#64748B;margin-top:16px">Ward 12, Chand Road, Chourai, Dist. Chhindwara (MP) | +91 62669 09267 | www.futureforge.in</p></div><script>window.onload=function(){window.print();}</script></body></html>`);
+    w.document.close();
   };
 
   const handleSubmit = async (event) => {
@@ -283,6 +332,7 @@ export default function RegistrationPage() {
     setRegistrationId('');
     setSubmittedLabel('');
     setRegisteredVolunteer(null);
+    setAckReceipt(null);
 
     if (!form.agreedToTerms) {
       setError(bi('Please agree to the Terms & Privacy Policy.', 'कृपया नियम एवं गोपनीयता नीति से सहमत हों।'));
@@ -294,6 +344,15 @@ export default function RegistrationPage() {
       setError(bi('Please select a valid form category.', 'कृपया मान्य फॉर्म श्रेणी चुनें।'));
       return;
     }
+    if (cfg.formCode === 'FORM_02' && !guardianConsent) {
+      setError(
+        bi(
+          'Please confirm Parent/Guardian consent declaration for student registration.',
+          'कृपया विद्यार्थी पंजीकरण हेतु अभिभावक सहमति की पुष्टि करें।'
+        )
+      );
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -302,18 +361,27 @@ export default function RegistrationPage() {
 
       if (cfg.identityMode === 'custom_job') {
         const j = customForm.job || {};
-        payload = { ...j, numberOfVacancies: Number(j.numberOfVacancies || 1), agreedToTerms: form.agreedToTerms };
+        payload = {
+          ...j,
+          numberOfVacancies: typeof j.numberOfVacancies === 'string' ? j.numberOfVacancies.trim() : j.numberOfVacancies,
+          agreedToTerms: form.agreedToTerms,
+        };
       } else if (cfg.identityMode === 'custom_support') {
         const s = customForm.support || {};
         payload = {
           ...s,
           supportCategory: s.preferredInitiative || 'Support Our Mission',
-          amountInr: Number(s.amountInr || 0),
+          amountInr: s.amountInr === '' || s.amountInr === undefined ? 0 : s.amountInr,
           agreedToTerms: form.agreedToTerms,
         };
       } else if (cfg.identityMode === 'custom_newsletter') {
         const nl = customForm.newsletter || {};
-        payload = { ...nl, consent: form.agreedToTerms };
+        payload = {
+          ...nl,
+          areaOfInterest: nl.areaOfInterest || 'All Future Forge Updates',
+          subscriptionSource: 'form19',
+          consent: form.agreedToTerms,
+        };
       } else if (cfg.identityMode === 'custom_contact') {
         const c = customForm.contact || {};
         payload = { ...c, agreedToTerms: form.agreedToTerms };
@@ -326,8 +394,13 @@ export default function RegistrationPage() {
         }
         payload = {
           ...form,
-          availability: details.availableHours || '',
+          availability: details.availability || '',
+          profession: details.profession || '',
+          socialWorkExperience: details.socialWorkExperience || '',
+          preferredWorkLocation: details.preferredWorkLocation || '',
           skills: details.skills || '',
+          whyJoin: details.whyJoin || '',
+          details,
         };
       } else {
         if (!form.state || !form.district.trim() || !form.cityBlock.trim()) {
@@ -349,7 +422,7 @@ export default function RegistrationPage() {
         payload = {
           ...form,
           formCode: cfg.formCode,
-          details,
+          details: guardianConsent ? { ...details, guardianConsentConfirmed: true } : details,
           attachments: packedAttachments,
         };
       }
@@ -382,9 +455,38 @@ export default function RegistrationPage() {
         result.inquiryId ||
         (result.alreadySubscribed ? 'SUBSCRIBED-ACTIVE' : 'SUBSCRIBED-NEW');
 
+      const submittedName =
+        form.fullName ||
+        customForm.support?.organizationOrName ||
+        customForm.job?.employerName ||
+        customForm.newsletter?.fullName ||
+        customForm.contact?.fullName ||
+        'Applicant';
+      const submittedPhone =
+        form.mobile ||
+        customForm.support?.mobile ||
+        customForm.job?.contactNumber ||
+        customForm.newsletter?.whatsappNumber ||
+        customForm.contact?.mobile ||
+        '—';
+      const submittedLoc =
+        [form.cityBlock, form.district, form.state].filter(Boolean).join(', ') ||
+        [customForm.contact?.cityVillage, customForm.contact?.district, customForm.contact?.state].filter(Boolean).join(', ') ||
+        [customForm.support?.city, customForm.support?.state].filter(Boolean).join(', ') ||
+        customForm.job?.jobLocation ||
+        'India';
+
       setRegistrationId(confirmedId);
       setSubmittedLabel(bi(cfg.en, cfg.hi));
       setRegisteredVolunteer(result.volunteer || null);
+      setAckReceipt({
+        id: confirmedId,
+        categoryLabel: `${cfg.formCode.replace('_', ' ')} — ${bi(cfg.en, cfg.hi)}`,
+        fullName: submittedName,
+        mobile: submittedPhone,
+        location: submittedLoc,
+        timestamp: new Date().toLocaleString('en-IN'),
+      });
       if (result.volunteerId) {
         setLookupId(result.volunteerId);
         setLookupMobile(form.mobile);
@@ -393,6 +495,7 @@ export default function RegistrationPage() {
       setDetails({});
       setAttachments({});
       setCustomForm(INITIAL_CUSTOM_FORM);
+      setGuardianConsent(false);
     } catch (submitError) {
       setError(
         submitError.message ||
@@ -435,7 +538,7 @@ export default function RegistrationPage() {
         key={option.value}
         aria-pressed={selected}
         onClick={() => handleSelectOption(option.value)}
-        className={`ff-tint-card group relative flex min-h-[112px] flex-col items-center justify-center rounded-xl border px-3 py-3 text-center shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${
+        className={`ff-tint-card group relative flex min-h-[124px] flex-col items-center justify-center rounded-xl border px-3 pt-7 pb-7 text-center shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${
           selected ? 'border-[#F26522] ring-2 ring-[#F26522]/30 shadow-md' : 'border-slate-200'
         }`}
         style={{ '--ff-card-tint': option.tint }}
@@ -456,7 +559,7 @@ export default function RegistrationPage() {
           <Icon className="h-6 w-6" strokeWidth={2.2} style={{ color: option.color }} />
         </div>
         <span
-          className={`text-[12.5px] font-extrabold leading-snug text-[#0B2C52] pr-4 ${
+          className={`text-[12.5px] font-extrabold leading-snug text-[#0B2C52] px-1 ${
             isHi ? 'font-devanagari' : ''
           }`}
         >
@@ -474,6 +577,9 @@ export default function RegistrationPage() {
 
   return (
     <div className="min-h-screen bg-[#F4F7FA]">
+      <Suspense fallback={null}>
+        <RegistrationQuerySync onSync={handleQuerySync} />
+      </Suspense>
       <HomeNavbar />
 
       <main>
@@ -568,8 +674,8 @@ export default function RegistrationPage() {
           </div>
         </section>
 
-        {/* 2. REGISTRATION OPTIONS — 11 Clickable Cards (Top Row 6 + Bottom Row 5) */}
-        <section className="mx-auto max-w-[1360px] px-4 py-6 sm:px-6 lg:px-8">
+        {/* 2. REGISTRATION OPTIONS — 20 Clickable Cards */}
+        <section id="registration-options" className="mx-auto max-w-[1360px] px-4 py-6 sm:px-6 lg:px-8 scroll-mt-20 lg:scroll-mt-24">
           <div className="mb-3 flex items-center justify-center gap-3">
             <span className="hidden h-px flex-1 max-w-[140px] bg-slate-300 sm:block" />
             <Users className="h-5 w-5 shrink-0 text-[#0B2C52]" />
@@ -598,7 +704,7 @@ export default function RegistrationPage() {
           <div
             id="public-registration-form"
             ref={formSectionRef}
-            className="mt-6 grid items-stretch gap-4 lg:grid-cols-[270px_minmax(0,1fr)] scroll-mt-24"
+            className="mt-6 grid items-stretch gap-4 lg:grid-cols-[270px_minmax(0,1fr)] scroll-mt-24 lg:scroll-mt-32"
           >
             {/* Left Sidebar Panel */}
             <aside className="flex flex-col overflow-hidden rounded-xl bg-[#07294F] text-white shadow-md">
@@ -727,19 +833,30 @@ export default function RegistrationPage() {
                       )}
                     </div>
                   </div>
-                  {registeredVolunteer && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setLookupResult(null);
-                        setLookupErr('');
-                        setLookupOpen(true);
-                      }}
-                      className="shrink-0 rounded-md border border-emerald-300 bg-white px-3 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition"
-                    >
-                      {bi('Check Status', 'स्थिति जाँचें')}
-                    </button>
-                  )}
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    {ackReceipt && (
+                      <button
+                        type="button"
+                        onClick={handlePrintAcknowledgement}
+                        className="shrink-0 rounded-md border border-[#0B2C52] bg-[#0B2C52] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#14447A] transition"
+                      >
+                        {bi('Print Acknowledgement', 'पंजीकरण रसीद प्रिंट करें')}
+                      </button>
+                    )}
+                    {registeredVolunteer && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setLookupResult(null);
+                          setLookupErr('');
+                          setLookupOpen(true);
+                        }}
+                        className="shrink-0 rounded-md border border-emerald-300 bg-white px-3 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition"
+                      >
+                        {bi('Check Status', 'स्थिति जाँचें')}
+                      </button>
+                    )}
+                  </div>
                 </div>
               )}
 
@@ -1027,6 +1144,7 @@ export default function RegistrationPage() {
                           />
                         </div>
 
+                        {!activeConfig.hideQualification && (
                         <div>
                           <FieldLabel
                             label={bi('Education Qualification', 'शैक्षणिक योग्यता')}
@@ -1048,6 +1166,7 @@ export default function RegistrationPage() {
                             ))}
                           </select>
                         </div>
+                        )}
 
                         {activeConfig.needsInterestGroup && (
                           <fieldset>
@@ -1100,6 +1219,43 @@ export default function RegistrationPage() {
                     />
                   </>
                 )}
+
+                {/* Minor Guardian Consent & No-Aadhaar/Bank Privacy Safeguard Banner (Section 17 Scope) */}
+                {(activeConfig.minorGuardianNotice) && (
+                  <div className="rounded-lg border border-amber-200 bg-amber-50/80 px-3.5 py-2.5">
+                    <label className={`flex items-start gap-2 text-xs text-amber-950 cursor-pointer ${isHi ? 'font-devanagari' : ''}`}>
+                      <input
+                        type="checkbox"
+                        checked={guardianConsent}
+                        required={activeConfig.formCode === 'FORM_02'}
+                        onChange={(e) => setGuardianConsent(e.target.checked)}
+                        className="mt-0.5 h-4 w-4 shrink-0 accent-[#0B2C52]"
+                      />
+                      <span>
+                        <strong>
+                          {bi(
+                            'Parent / Guardian Consent (For Minor Applicants Under 18):',
+                            'अभिभावक की सहमति (18 वर्ष से कम आयु के आवेदकों हेतु):'
+                          )}
+                        </strong>{' '}
+                        {bi(
+                          'If the applicant is below 18 years of age, parent/guardian permission has been obtained before submitting details.',
+                          'यदि विद्यार्थी / आवेदक की आयु 18 वर्ष से कम है, तो विवरण माता-पिता / अभिभावक की सहमति से दर्ज किया जा रहा है।'
+                        )}
+                      </span>
+                    </label>
+                  </div>
+                )}
+
+                <div className="rounded-md bg-slate-50 border border-slate-200 px-3 py-2 flex items-center gap-2 text-[11px] font-semibold text-slate-600">
+                  <ShieldCheck className="h-4 w-4 text-[#16A34A] shrink-0" />
+                  <span className={isHi ? 'font-devanagari' : ''}>
+                    {bi(
+                      'Privacy Safeguard: We never collect Aadhaar card numbers, PAN details, or bank account credentials on public forms.',
+                      'डेटा सुरक्षा सूचना: संस्था किसी भी सार्वजनिक फॉर्म में आधार कार्ड नंबर, पैन या बैंक खाता विवरण नहीं माँगती।'
+                    )}
+                  </span>
+                </div>
 
                 {/* Terms & Privacy Policy Row */}
                 <div className="flex flex-col gap-3 border-t border-slate-100 pt-3.5 sm:flex-row sm:items-center sm:justify-between">

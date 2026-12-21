@@ -36,8 +36,8 @@ const INITIAL_GUEST = {
   content: '',
   referenceLinks: '',
   socialProfile: '',
-  originalContentDeclaration: true,
-  publicationConsent: true,
+  originalContentDeclaration: false,
+  publicationConsent: false,
 };
 
 const inpCls =
@@ -249,6 +249,13 @@ export default function WriteForUsModal({ open, onClose, apiBase, isHi, bi }) {
             <div>
               <label className="block font-bold text-[#0B2C52] mb-1">{bi('Social Media Profile (Optional)', 'सोशल मीडिया लिंक (वैकल्पिक)')}</label>
               <input type="url" value={form.socialProfile} onChange={(e) => setForm({ ...form, socialProfile: e.target.value })} className={inpCls} />
+            </div>
+
+            <div className="sm:col-span-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-900">
+              {bi(
+                'Privacy Safeguard: Please do not include Aadhaar, PAN, or bank account details in your article text or file uploads.',
+                'गोपनीयता सुरक्षा: कृपया अपने लेख या फ़ाइलों में आधार, पैन या बैंक खाता नंबर जैसी गोपनीय जानकारी शामिल न करें।'
+              )}
             </div>
 
             <div className="sm:col-span-2 space-y-1.5 pt-1 text-[11px] text-slate-700">

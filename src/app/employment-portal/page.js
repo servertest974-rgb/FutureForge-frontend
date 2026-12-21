@@ -41,16 +41,16 @@ import EmploymentApplyModal from '@/components/EmploymentApplyModal';
 const API_BASE = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') || 'http://localhost:5000';
 
 const JOB_CATEGORIES = [
-  { key: 'IT / Software', en: 'IT / Software', hi: 'आईटी / सॉफ्टवेयर', icon: Laptop, color: 'text-[#2563EB]' },
-  { key: 'Engineering', en: 'Engineering', hi: 'इंजीनियरिंग', icon: Settings, color: 'text-[#EA580C]' },
+  { key: 'Teaching & Education', en: 'Teaching & Education', hi: 'शिक्षण एवं शिक्षा', icon: GraduationCap, color: 'text-[#3730A3]' },
+  { key: 'IT & Computer', en: 'IT & Computer', hi: 'आईटी एवं कंप्यूटर', icon: Laptop, color: 'text-[#2563EB]' },
+  { key: 'Sales & Marketing', en: 'Sales & Marketing', hi: 'सेल्स एवं मार्केटिंग', icon: Megaphone, color: 'text-[#F26522]' },
+  { key: 'Banking & Finance', en: 'Banking & Finance', hi: 'बैंकिंग एवं वित्त', icon: Calculator, color: 'text-[#DC2626]' },
   { key: 'Healthcare', en: 'Healthcare', hi: 'स्वास्थ्य सेवा', icon: HeartPulse, color: 'text-[#E11D48]' },
-  { key: 'Education', en: 'Education', hi: 'शिक्षा', icon: GraduationCap, color: 'text-[#3730A3]' },
-  { key: 'Accounts & Finance', en: 'Accounts & Finance', hi: 'लेखा एवं वित्त', icon: Calculator, color: 'text-[#DC2626]' },
-  { key: 'Sales & Marketing', en: 'Sales & Marketing', hi: 'बिक्री एवं विपणन', icon: Megaphone, color: 'text-[#F26522]' },
   { key: 'Manufacturing', en: 'Manufacturing', hi: 'विनिर्माण', icon: Factory, color: 'text-[#7C3AED]' },
-  { key: 'Agriculture', en: 'Agriculture', hi: 'कृषि', icon: Sprout, color: 'text-[#16A34A]' },
-  { key: 'Development / NGO', en: 'Development / NGO', hi: 'विकास / एनजीओ', icon: Users, color: 'text-[#6D28D9]' },
-  { key: 'More', en: 'More', hi: 'अन्य श्रेणियाँ', icon: MoreHorizontal, color: 'text-[#0B2C52]' },
+  { key: 'Retail & Hospitality', en: 'Retail & Hospitality', hi: 'रिटेल एवं हॉस्पिटैलिटी', icon: Building2, color: 'text-[#0284C7]' },
+  { key: 'Technical & Skilled Workforce', en: 'Technical & Skilled Workforce', hi: 'तकनीकी एवं कुशल कार्यबल', icon: Settings, color: 'text-[#EA580C]' },
+  { key: 'Internship & Apprenticeship', en: 'Internship & Apprenticeship', hi: 'इंटर्नशिप एवं अप्रेंटिसशिप', icon: Clock, color: 'text-[#16A34A]' },
+  { key: 'Other Job Opportunities', en: 'Other Job Opportunities', hi: 'अन्य रोजगार अवसर', icon: MoreHorizontal, color: 'text-[#0B2C52]' },
 ];
 
 const JOB_LISTINGS = [
@@ -362,15 +362,22 @@ const CAREER_RESOURCES = [
 ];
 
 const CATEGORY_ALIASES = {
+  'Teaching & Education': ['teaching & education', 'education', 'teaching'],
+  'IT & Computer': ['it & computer', 'it / software', 'it', 'software', 'computer'],
+  'Sales & Marketing': ['sales & marketing', 'sales', 'marketing'],
+  'Banking & Finance': ['banking & finance', 'accounts & finance', 'accounting', 'finance'],
+  Healthcare: ['healthcare', 'health'],
+  Manufacturing: ['manufacturing'],
+  'Retail & Hospitality': ['retail & hospitality', 'retail', 'hospitality'],
+  'Technical & Skilled Workforce': ['technical & skilled workforce', 'engineering', 'technical'],
+  'Internship & Apprenticeship': ['internship & apprenticeship', 'internship', 'apprenticeship'],
+  'Other Job Opportunities': ['other job opportunities', 'development / ngo', 'agriculture', 'ngo', 'other'],
   'IT / Software': ['it / software', 'it & computer', 'it', 'software'],
   Engineering: ['engineering', 'technical & skilled workforce', 'technical'],
-  Healthcare: ['healthcare', 'health'],
   Education: ['education', 'teaching & education', 'teaching'],
   'Accounts & Finance': ['accounts & finance', 'banking & finance', 'accounting'],
-  'Sales & Marketing': ['sales & marketing', 'sales', 'retail & hospitality'],
-  Manufacturing: ['manufacturing'],
-  Agriculture: ['agriculture'],
-  'Development / NGO': ['development / ngo', 'internship & apprenticeship', 'other job opportunities', 'ngo'],
+  Agriculture: ['agriculture', 'other job opportunities'],
+  'Development / NGO': ['development / ngo', 'other job opportunities', 'ngo'],
 };
 
 const matchesCategoryFilter = (jobCat = '', filterKey = 'All') => {
@@ -675,7 +682,7 @@ export default function EmploymentPortalPage() {
                       isHi ? 'font-devanagari leading-[1.35] pt-0.5 tracking-normal' : 'leading-tight tracking-tight'
                     }`}
                   >
-                    {bi('FUTURE FORGE', 'फ्यूचर फोर्ज')} 
+                    {bi('FUTURE FORGE', 'फ्यूचर फोर्ज')}
                   </p>
                   <div className="mt-1.5 pt-1 border-t border-slate-200">
                     <p
@@ -769,7 +776,7 @@ export default function EmploymentPortalPage() {
                       }`}
                     >
                       <option value="All">{bi('All Categories', 'सभी श्रेणियाँ')}</option>
-                      {JOB_CATEGORIES.filter((c) => c.key !== 'More').map((cat) => (
+                      {JOB_CATEGORIES.map((cat) => (
                         <option key={cat.key} value={cat.key}>
                           {bi(cat.en, cat.hi)}
                         </option>
@@ -903,13 +910,9 @@ export default function EmploymentPortalPage() {
                   key={cat.key}
                   type="button"
                   onClick={() => {
-                    if (cat.key === 'More') {
-                      resetAllFilters();
-                    } else {
-                      setSelectedCat(isSelected ? 'All' : cat.key);
-                      setJobTypeFilter('All');
-                      setShowAllJobs(true);
-                    }
+                    setSelectedCat(isSelected ? 'All' : cat.key);
+                    setJobTypeFilter('All');
+                    setShowAllJobs(true);
                     handleFilterScroll();
                   }}
                   className={`rounded-xl border p-2.5 text-center shadow-sm transition flex flex-col items-center justify-center ${
@@ -933,7 +936,7 @@ export default function EmploymentPortalPage() {
         </section>
 
         {/* 4. FEATURED JOB OPPORTUNITIES */}
-        <section ref={jobsSectionRef} className="max-w-7xl mx-auto px-4 pb-5">
+        <section id="jobs-directory" ref={jobsSectionRef} className="max-w-7xl mx-auto px-4 pb-5">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div className="flex items-center gap-2">
               <Star className="w-5 h-5 text-[#F59E0B] fill-[#F59E0B]" />
@@ -1250,6 +1253,24 @@ export default function EmploymentPortalPage() {
                       'अपनी प्रोफाइल बनाएं, रिज्यूमे साझा करें और उपयुक्त नौकरी के अवसर प्राप्त करें।'
                     )}
                   </p>
+                  <ul className={`mt-2 grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1 text-[11px] font-semibold text-sky-100 ${isHi ? 'font-devanagari' : ''}`}>
+                    <li className="flex items-center gap-1.5">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                      <span>{bi('Create Profile', 'अपना प्रोफाइल बनाएं')}</span>
+                    </li>
+                    <li className="flex items-center gap-1.5">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                      <span>{bi('Upload Resume / Info', 'रिज्यूमे / योग्यता जानकारी')}</span>
+                    </li>
+                    <li className="flex items-center gap-1.5">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                      <span>{bi('Select Skills & Preferences', 'कौशल एवं कार्य वरीयता')}</span>
+                    </li>
+                    <li className="flex items-center gap-1.5">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                      <span>{bi('Verified Opportunity Alerts', 'उपयुक्त अवसरों की जानकारी')}</span>
+                    </li>
+                  </ul>
                 </div>
               </div>
 
@@ -1342,7 +1363,7 @@ export default function EmploymentPortalPage() {
         </section>
 
         {/* 7. RESUME & INTERVIEW RESOURCES (5 HORIZONTAL CARDS) */}
-        <section className="max-w-7xl mx-auto px-4 pb-5">
+        <section id="career-resources" className="max-w-7xl mx-auto px-4 pb-5">
           <div className="flex items-center justify-between gap-2 mb-3">
             <div className="flex items-center gap-2">
               <FileText className="w-5 h-5 text-[#F26522]" />
@@ -1423,8 +1444,8 @@ export default function EmploymentPortalPage() {
               }`}
             >
               {bi(
-                'Future Forge is a not-for-profit organisation that shares verified information about job, internship, and apprenticeship opportunities from partner employers and organisations. We only facilitate access to these opportunities and do not guarantee employment or selection. The final decision regarding hiring or selection rests solely with the respective employer.',
-                'फ्यूचर फोर्ज एक गैर-लाभकारी (NGO) संस्था है, जो विभिन्न संगठनों एवं साझेदारों की नौकरी, इंटर्नशिप और अप्रेंटिसशिप के अवसरों की जानकारी साझा करती है। हम केवल इन अवसरों तक पहुँच (facilitation) उपलब्ध कराते हैं और किसी भी प्रकार से नौकरी या चयन की गारंटी नहीं देते हैं। चयन/नियुक्ति का अंतिम निर्णय संबंधित नियोक्ता (employer) का होता है।'
+                'Employment opportunities depend on the eligibility criteria and selection process of the respective employers. Future Forge is a not-for-profit organisation that shares verified information about job, internship, and apprenticeship opportunities from partner employers and organisations, and does not guarantee employment or selection.',
+                'रोजगार संबंधी अवसर संबंधित नियोक्ताओं की पात्रता एवं चयन प्रक्रिया पर निर्भर करेंगे। संस्था किसी नौकरी की गारंटी नहीं देती है। फ्यूचर फोर्ज एक गैर-लाभकारी (NGO) संस्था है, जो केवल अवसरों तक पहुँच उपलब्ध कराती है — चयन का अंतिम निर्णय संबंधित नियोक्ता का होता है।'
               )}
             </p>
           </div>

@@ -20,11 +20,11 @@ const devanagari = Noto_Sans_Devanagari({
 const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('fff_theme');if(t==='dark'){var r=document.documentElement;r.classList.add('dark');r.setAttribute('data-theme','dark');r.style.colorScheme='dark';}}catch(e){}})();`;
 
 const DEFAULT_SEO = {
-  title: 'फ्यूचर फोर्ज | भविष्य बनता है , बनाया भी जाता है।',
+  title: 'फ्यूचर फोर्ज | मुखपृष्ठ',
   description:
     'श्री हरिओम वर्मा जी की पहल — युवा शिक्षा, कौशल विकास, रोजगार, महिला सशक्तिकरण एवं ग्रामीण विकास के लिए फ्यूचर फोर्ज।',
   keywords:
-    'Future Forge Foundation, Hariom Verma, Youth Empowerment, Rural Development, Skill Development, Employment Opportunities, Career Guidance, Women Empowerment, Digital Education, Viksit Bharat 2047',
+    'Future Forge Foundation, Hariom Verma, Youth Empowerment, Rural Development, Skill Development, Employment Opportunities, Career Guidance, Women Empowerment, Digital Education, Social Development, Viksit Bharat 2047',
   siteUrl: 'https://www.futureforge.in',
   ogImage: '/assets/hero-youth.png',
 };
@@ -70,8 +70,8 @@ export async function generateMetadata() {
   const meta = {
     metadataBase: safeBase,
     title: {
-      default: seo.title,
-      template: '%s | Future Forge Foundation',
+      default: DEFAULT_SEO.title,
+      template: 'Future Forge | %s',
     },
     description: seo.description,
     keywords: seo.keywords
@@ -81,19 +81,19 @@ export async function generateMetadata() {
     openGraph: {
       type: 'website',
       url: safeBase.toString(),
-      siteName: 'Future Forge Foundation',
-      title: seo.title,
+      siteName: 'Future Forge',
+      title: DEFAULT_SEO.title,
       description: seo.description,
       images: [
         {
           url: seo.ogImage,
-          alt: 'Future Forge Foundation — An Initiative by Shri Hariom Verma',
+          alt: 'Future Forge — An Initiative by Shri Hariom Verma',
         },
       ],
     },
     twitter: {
       card: 'summary_large_image',
-      title: seo.title,
+      title: DEFAULT_SEO.title,
       description: seo.description,
       images: [seo.ogImage],
     },

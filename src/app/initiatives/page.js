@@ -8,6 +8,7 @@ import {
   ChevronLeft,
   GraduationCap,
   Briefcase,
+  Laptop,
   Settings,
   Users,
   HeartPulse,
@@ -34,115 +35,211 @@ const normalizeInitCat = (cat = '') => String(cat || '').trim().toLowerCase();
 const TEN_PROGRAMS = [
   {
     id: 'education-career',
-    enTitle: 'Education & Guidance',
-    hiTitle: 'शिक्षा, मार्गदर्शन एवं कौशल',
+    enTitle: '01. Future Education Mission',
+    hiTitle: '01. फ्यूचर एजुकेशन मिशन',
     enDesc:
-      'Guiding less-educated individuals, helping dropouts continue their studies, and building skills for active students.',
+      'Guiding less-educated individuals, helping dropouts continue their studies, and empowering active students with career direction.',
     hiDesc:
-      'कम पढ़े-लिखे लोगों का मार्गदर्शन, पढ़ाई छोड़ चुके लोगों की शिक्षा जारी रखना और पढ़ रहे छात्रों का कौशल विकास।',
+      'कम पढ़े-लिखे साथियों का मार्गदर्शन, छूटी पढ़ाई दोबारा शुरू कराना और विद्यार्थियों को करियर व छात्रवृत्ति से जोड़ना।',
     enDetails:
-      'Instead of operating like a commercial educational institute, Future Forge stands beside every underserved citizen on the ground—guiding those with limited schooling, re-connecting dropouts to complete their education, and building practical skills in active learners for a secure future.',
+      'Instead of operating like a commercial educational institute, Future Forge stands beside every underserved citizen on the ground—guiding those with limited schooling, re-connecting dropouts to complete their education, and building practical career awareness for a secure future.',
     hiDetails:
-      'हमारी संस्था किसी पारंपरिक शिक्षण संस्थान की तरह नहीं, बल्कि समाज सेवा की भावना से कार्य करती है—समाज के कम पढ़े-लिखे लोगों को आगे बढ़ने का रास्ता दिखाती है, बीच में पढ़ाई छोड़ चुके लोगों की पढ़ाई दोबारा शुरू कराती है और जो छात्र वर्तमान में पढ़ रहे हैं उनका कौशल विकास करती है ताकि उनका भविष्य सशक्त बन सके।',
+      'हमारी संस्था समाज सेवा की भावना से कार्य करती है—कम पढ़े-लिखे लोगों को आगे बढ़ने का रास्ता दिखाती है, बीच में पढ़ाई छोड़ चुके लोगों की शिक्षा दोबारा शुरू कराती है और विद्यार्थियों को उच्च शिक्षा, प्रतियोगी परीक्षा व छात्रवृत्ति मार्गदर्शन देती है।',
     pointsEn: [
-      'Guidance for Less-Educated Citizens: Clear direction toward practical literacy, documentation support, and dignified employment avenues.',
-      'Re-Starting Education for Dropouts: Supporting youth and adults who paused schooling due to circumstances to continue open/formal studies.',
-      'Skill Development for Studying Students: Helping school and college learners gain practical trades, digital skills, and job readiness alongside studies.',
+      'Career Counselling & Competitive Exam Guidance for rural & town students.',
+      'Re-Starting Education for Dropouts through open schooling and community support.',
+      'Scholarship Awareness & Practical Skill Readiness alongside academic learning.',
     ],
     pointsHi: [
-      'कम पढ़े-लिखे लोगों का मार्गदर्शन: समाज के कम शिक्षित साथियों को व्यावहारिक जानकारी, सरकारी योजनाओं व सम्मानजनक आजीविका के लिए आगे का रास्ता दिखाना।',
-      'छूटी पढ़ाई को दोबारा जारी रखना: आर्थिक या पारिवारिक कारणों से जिन्होंने पढ़ाई छोड़ दी है, उनकी शिक्षा को ओपन स्कूल व सामुदायिक सहयोग से आगे बढ़वाना।',
-      'पढ़ रहे छात्रों का कौशल विकास: स्कूल-कॉलेज में पढ़ रहे युवाओं को वर्तमान शिक्षा के साथ व्यावहारिक एवं रोज़गारोन्मुखी कौशल देना ताकि उनका भविष्य सुरक्षित हो सके।',
+      'करियर काउंसलिंग एवं प्रतियोगी परीक्षा मार्गदर्शन।',
+      'छूटी पढ़ाई को ओपन स्कूल व सामुदायिक सहयोग से दोबारा जारी कराना।',
+      'छात्रवृत्ति जागरूकता और वर्तमान छात्रों के व्यावहारिक कौशल उन्नयन में सहयोग।',
     ],
-    impactEn: 'Lifelong guidance, dropout re-enrollment & skill empowerment for every household',
-    impactHi: 'कम शिक्षित मार्गदर्शन, छूटी पढ़ाई की वापसी एवं छात्रों का कौशल विकास',
+    impactEn: 'Lifelong guidance, dropout re-enrollment & student career empowerment',
+    impactHi: 'कम शिक्षित मार्गदर्शन, छूटी पढ़ाई की वापसी एवं छात्र करियर सहयोग',
     img: '/assets/init-education.jpg',
     icon: GraduationCap,
     iconColor: 'text-[#6D28D9]',
     cornerBorder: 'border-[#6D28D9]',
     cat: 'Student',
-  },
-  {
-    id: 'employment-placement',
-    enTitle: 'Employment & Livelihood Support',
-    hiTitle: 'रोजगार एवं आजीविका सहयोग',
-    enDesc:
-      'Livelihood pathways for semi-literate workers, school leavers, trained youth, and regional job seekers.',
-    hiDesc:
-      'कम शिक्षित युवाओं, स्कूल छोड़ चुके साथियों और प्रशिक्षित अभ्यर्थियों को सम्मानजनक रोजगार से जोड़ना।',
-    enDetails:
-      'Our Employment Portal and community facilitation cells guide youth from every educational background toward verified employers, local self-employment, and dignified household incomes without middlemen.',
-    hiDetails:
-      'हमारा रोजगार पोर्टल और सामुदायिक सहायता प्रकोष्ठ हर शैक्षणिक पृष्ठभूमि के युवाओं—चाहे वे कम पढ़े-लिखे हों या प्रशिक्षित—को सत्यापित नियोक्ताओं, स्थानीय उद्योगों और सम्मानजनक आजीविका से सीधे जोड़ता है।',
-    pointsEn: [
-      'Opportunities Across Backgrounds: Work matching tailored for semi-literate helpers, ITI/diploma youth, and graduates alike.',
-      'Career & Interview Support: Helping first-time job seekers prepare resumes, understand employer needs, and face interviews confidently.',
-      'Local Regional Connect: Bringing verified district jobs closer to home so youth avoid unsafe distress migration.',
-    ],
-    pointsHi: [
-      'हर वर्ग के लिए अवसर: कम पढ़े-लिखे कामगारों से लेकर प्रशिक्षित व स्नातक युवाओं तक सभी के लिए उपयुक्त कार्य-अवसर।',
-      'साक्षात्कार एवं बायोडाटा सहायता: पहली बार नौकरी की तलाश कर रहे युवाओं को आवेदन, संवाद और आत्मविश्वास निर्माण में सहयोग।',
-      'स्थानीय रोजगार संपर्क: अपने ही क्षेत्र और जिले में सत्यापित कार्य दिलाने का प्रयास ताकि पलायन की मजबूरी कम हो।',
-    ],
-    impactEn: '42,000+ community youth connected with livelihoods',
-    impactHi: '42,000+ युवाओं को सम्मानजनक रोजगार व आजीविका सहयोग',
-    img: '/assets/init-employment.jpg',
-    icon: Briefcase,
-    iconColor: 'text-[#EA580C]',
-    cornerBorder: 'border-[#EA580C]',
-    cat: 'Job Seeker',
+    aliases: ['education'],
   },
   {
     id: 'skill-development',
-    enTitle: 'Skill Development',
-    hiTitle: 'कौशल विकास',
+    enTitle: '02. Future Skill Academy',
+    hiTitle: '02. फ्यूचर स्किल अकादमी',
     enDesc:
-      'Practical hands-on skills for studying students, working youth, and dropouts to become self-reliant.',
+      'Modern vocational, computer, communication, and job-oriented skills for youth and women.',
     hiDesc:
-      'पढ़ रहे छात्रों, कामकाजी युवाओं और कम शिक्षित लोगों के लिए व्यावहारिक व आजीविका कौशल।',
+      'युवाओं एवं महिलाओं को आधुनिक, व्यावसायिक और रोजगारपरक कौशल विकसित करने के अवसरों से जोड़ने की पहल।',
     enDetails:
-      'Designed specifically to complement academic schooling and uplift less-educated youth, our workshops impart real-world digital, electrical, solar, tailoring, and office skills so no young person remains dependent.',
+      'Designed specifically to complement academic schooling and uplift less-educated youth, our Skill Academy workshops impart vocational trades, computer literacy, communication skills, accounting, and professional readiness so no young person remains dependent.',
     hiDetails:
-      'पढ़ाई कर रहे विद्यार्थियों को व्यावहारिक रूप से सक्षम बनाने और कम पढ़े-लिखे या पढ़ाई छोड़ चुके साथियों को आत्मनिर्भर बनाने के लिए डिजिटल, इलेक्ट्रिकल, सोलर, सिलाई और व्यावसायिक कौशल सिखाए जाते हैं।',
+      'हुनर से आत्मनिर्भरता के संकल्प के साथ युवाओं और महिलाओं को वोकेशनल स्किल्स, कंप्यूटर शिक्षा, संवाद कौशल और व्यावहारिक पेशेवर प्रशिक्षण से जोड़ा जाता है।',
     pointsEn: [
-      'Students Studying Today: Practical hands-on workshops so degrees lead directly to confidence and employability.',
-      'Youth Who Left School: Short-term trade skills needing zero heavy academic prerequisites to start earning right away.',
-      'Digital & Workplace Readiness: Everyday computer use, online services, and customer communication skills.',
+      'Vocational Trades & Tailoring needing minimal formal academic barriers.',
+      'Computer Education, Tally Accounting & Graphic Design fluency.',
+      'Communication Skills & Workplace Professional Development workshops.',
     ],
     pointsHi: [
-      'वर्तमान छात्रों का उन्नयन: पढ़ाई के साथ-साथ व्यावहारिक तकनीकी व डिजिटल कौशल ताकि डिग्री के बाद बेरोजगार न रहना पड़े।',
-      'कम शिक्षित युवाओं हेतु ट्रेड कौशल: बिना कठिन शैक्षणिक शर्तों के तुरंत कमाई शुरू करने योग्य उपयोगी कार्य-कौशल।',
-      'डिजिटल साक्षरता: दैनिक कंप्यूटर उपयोग, ऑनलाइन सेवाओं और कार्यस्थल व्यवहार का सरल प्रशिक्षण।',
+      'व्यावसायिक ट्रेड और तुरंत कमाई योग्य व्यावहारिक कौशल।',
+      'कंप्यूटर शिक्षा, टैली अकाउंटिंग एवं डिजिटल वर्कप्लेस कौशल।',
+      'स्पोकन कम्युनिकेशन एवं प्रोफेशनल डेवलपमेंट कार्यशालाएँ।',
     ],
-    impactEn: '68,000+ youth & students equipped with practical skills',
+    impactEn: '68,000+ youth & students equipped with market-ready skills',
     impactHi: '68,000+ युवाओं और छात्रों को व्यावहारिक कौशल सहयोग',
     img: '/assets/init-skills.jpg',
     icon: Settings,
     iconColor: 'text-[#16A34A]',
     cornerBorder: 'border-[#16A34A]',
     cat: 'Skill Development',
+    aliases: ['skills', 'skill development'],
+  },
+  {
+    id: 'employment-placement',
+    enTitle: '03. Future Employment Mission',
+    hiTitle: '03. फ्यूचर रोज़गार मिशन',
+    enDesc:
+      'Connecting unemployed youth with regional job opportunities, Rozgar Melas, resume building, and employers.',
+    hiDesc:
+      'बेरोजगार युवाओं को रोजगार संबंधी जानकारी, करियर मार्गदर्शन, इंटरव्यू की तैयारी और संभावित नियोक्ताओं से जोड़ने का प्रयास।',
+    enDetails:
+      'Our Employment Portal and community facilitation cells guide youth from every educational background toward verified employers, local self-employment, and dignified household incomes without middlemen.',
+    hiDetails:
+      'योग्यता से अवसर तक: हर शैक्षणिक पृष्ठभूमि के युवाओं को सत्यापित नियोक्ताओं, जॉब फेयर्स, रिज्यूमे निर्माण और इंटरव्यू तैयारी से सीधे जोड़ा जाता है।',
+    pointsEn: [
+      'Verified Job Opportunities across IT, Healthcare, Education, Technical & Retail.',
+      'District Rozgar Melas & Direct Employer Connect without middlemen fees.',
+      'Hands-on Resume Building & Interview Preparation coaching.',
+    ],
+    pointsHi: [
+      'आईटी, स्वास्थ्य, शिक्षा, तकनीकी व सेवा क्षेत्र में सत्यापित रोजगार अवसर।',
+      'क्षेत्रीय जॉब फेयर व बिना किसी शुल्क के नियोक्ताओं से सीधा संपर्क।',
+      'प्रभावी रिज्यूमे निर्माण एवं साक्षात्कार तैयारी मार्गदर्शन।',
+    ],
+    impactEn: '42,000+ community youth connected with dignified livelihoods',
+    impactHi: '42,000+ युवाओं को सम्मानजनक रोजगार व आजीविका सहयोग',
+    img: '/assets/init-employment.jpg',
+    icon: Briefcase,
+    iconColor: 'text-[#EA580C]',
+    cornerBorder: 'border-[#EA580C]',
+    cat: 'Job Seeker',
+    aliases: ['employment'],
+  },
+  {
+    id: 'digital-mission',
+    enTitle: '04. Future Digital Mission',
+    hiTitle: '04. फ्यूचर डिजिटल मिशन',
+    enDesc:
+      'Equipping rural youth, students, and women with digital literacy, computers, AI awareness, and cyber safety.',
+    hiDesc:
+      'ग्रामीण युवाओं, विद्यार्थियों एवं महिलाओं को डिजिटल तकनीक, इंटरनेट, कंप्यूटर और आधुनिक तकनीकी कौशल से परिचित कराने की पहल।',
+    enDetails:
+      'Digital Education, Digital Empowerment: bridging the rural-urban tech divide with practical smartphone/internet literacy, Artificial Intelligence awareness in Hindi, essential computer skills, and cyber-fraud safety.',
+    hiDetails:
+      'डिजिटल शिक्षा, डिजिटल सशक्तिकरण — ग्रामीण क्षेत्रों में कंप्यूटर साक्षरता, आर्टिफिशियल इंटेलिजेंस जागरूकता, ऑनलाइन सरकारी सेवाओं का उपयोग और साइबर सुरक्षा की व्यावहारिक जानकारी पहुँचाई जाती है।',
+    pointsEn: [
+      'Everyday Digital Literacy & E-Governance online form navigation.',
+      'Practical Artificial Intelligence (AI) Awareness for learners & small enterprises.',
+      'Computer Skills & Cyber Safety / OTP fraud prevention education.',
+    ],
+    pointsHi: [
+      'डिजिटल साक्षरता एवं ऑनलाइन सरकारी पोर्टल्स के उपयोग का सरल प्रशिक्षण।',
+      'छात्रों व छोटे व्यापारियों के लिए आर्टिफिशियल इंटेलिजेंस (AI) जागरूकता।',
+      'बुनियादी कंप्यूटर कौशल एवं साइबर फ्रॉड से सुरक्षा शिक्षा।',
+    ],
+    impactEn: '12+ districts covered under grassroots digital & AI literacy drives',
+    impactHi: '12+ जिलों में डिजिटल साक्षरता एवं एआई जागरूकता अभियान',
+    img: '/assets/blog-2.jpg',
+    icon: Laptop,
+    iconColor: 'text-[#0284C7]',
+    cornerBorder: 'border-[#0284C7]',
+    cat: 'Skill Development',
+    aliases: ['digital', 'digital empowerment'],
+  },
+  {
+    id: 'legal-awareness',
+    enTitle: '05. Future Legal Awareness',
+    hiTitle: '05. फ्यूचर कानूनी जागरूकता',
+    enDesc:
+      'Simplifying citizen rights, consumer laws, cyber safety, government scheme eligibility, and free legal aid.',
+    hiDesc:
+      'नागरिकों को उनके कानूनी अधिकारों, सरकारी योजनाओं एवं आवश्यक कानूनी प्रक्रियाओं के प्रति जागरूक करने की पहल।',
+    enDetails:
+      'Know Your Rights: organizing legal awareness camps across wards and gram panchayats to educate underserved families on citizen rights, government welfare entitlements, women protection laws, and District Legal Services Authority (DLSA) free legal aid.',
+    hiDetails:
+      'अपने अधिकारों को जानें — ग्राम व वार्ड स्तर पर कानूनी जागरूकता शिविरों के माध्यम से सरल भाषा में नागरिक अधिकार, सरकारी योजना पात्रता व निःशुल्क विधिक सहायता की जानकारी दी जाती है।',
+    pointsEn: [
+      'Ward & Village Legal Awareness Camps in plain conversational Hindi.',
+      'Citizen Rights, Consumer Protection & Cyber Helpline 1930 guidance.',
+      'Government Scheme Awareness & step-by-step documentation guidance.',
+    ],
+    pointsHi: [
+      'ग्राम व वार्ड स्तर पर सरल भाषा में विधिक जागरूकता शिविर।',
+      'नागरिक अधिकार, उपभोक्ता सुरक्षा एवं साइबर सुरक्षा (हेल्पलाइन 1930) जानकारी।',
+      'सरकारी योजनाओं के पात्रता नियम एवं दस्तावेज़ प्रक्रिया की स्पष्ट समझ।',
+    ],
+    impactEn: '180+ citizen rights & legal literacy clinics',
+    impactHi: '180+ नागरिक अधिकार एवं कानूनी जागरूकता शिविर',
+    img: '/assets/init-legal.jpg',
+    icon: Scale,
+    iconColor: 'text-[#D97706]',
+    cornerBorder: 'border-[#D97706]',
+    cat: 'Legal Awareness',
+    aliases: ['legal awareness'],
+  },
+  {
+    id: 'health-wellness',
+    enTitle: '06. Future Health Mission',
+    hiTitle: '06. फ्यूचर स्वास्थ्य मिशन',
+    enDesc:
+      'Community health awareness, free preventive checkup camps, nutrition counseling, and hygiene drives.',
+    hiDesc:
+      'स्वास्थ्य जागरूकता, स्वच्छता, पोषण एवं स्वास्थ्य सेवाओं की जानकारी समाज के जरूरतमंद वर्गों तक पहुँचाने का प्रयास।',
+    enDetails:
+      'Healthy Citizen, Healthy Society: medical outreach bringing preventive checkups, maternal nutrition guidance, anemia awareness for girls and mothers, and clean hygiene practices to families across rural clusters.',
+    hiDetails:
+      'स्वस्थ नागरिक, स्वस्थ समाज — वंचित व ग्रामीण परिवारों तक निःशुल्क स्वास्थ्य जांच शिविर, पोषण परामर्श और रोकथाम आधारित स्वास्थ्य जागरूकता पहुँचाई जाती है।',
+    pointsEn: [
+      'Doorstep Preventive Health Checkup & Eye/BP Screening Camps.',
+      'Nutrition & Anemia Awareness for rural women, adolescents & children.',
+      'Clean Sanitation & Seasonal Preventive Healthcare guidance.',
+    ],
+    pointsHi: [
+      'स्थानीय स्तर पर निःशुल्क प्राथमिक स्वास्थ्य, नेत्र व रक्तचाप जाँच शिविर।',
+      'मातृ, शिशु व किशोरियों के लिए संतुलित पोषण एवं एनीमिया जागरूकता।',
+      'स्वच्छता, शुद्ध पेयजल और मौसमी बीमारियों से बचाव संबंधी परामर्श।',
+    ],
+    impactEn: '500+ free medical & health awareness camps',
+    impactHi: '500+ निःशुल्क स्वास्थ्य जांच एवं जागरूकता शिविर',
+    img: '/assets/init-health.jpg',
+    icon: HeartPulse,
+    iconColor: 'text-[#DC2626]',
+    cornerBorder: 'border-[#DC2626]',
+    cat: 'Health Awareness',
+    aliases: ['health'],
   },
   {
     id: 'women-empowerment',
-    enTitle: 'Women Empowerment',
-    hiTitle: 'महिला सशक्तिकरण',
+    enTitle: '07. Future Women Empowerment',
+    hiTitle: '07. फ्यूचर महिला सशक्तिकरण',
     enDesc:
-      'Adult literacy, home-based skills, Self-Help Groups, and financial independence for women across villages.',
+      'Women skill training, Self-Help Groups (SHGs), home-based entrepreneurship, and economic self-reliance.',
     hiDesc:
-      'महिलाओं के लिए शिक्षा पुनर्वापसी, कौशल, स्वयं सहायता समूह और आर्थिक स्वावलंबन।',
+      'महिलाओं को कौशल विकास, स्वरोजगार, उद्यमिता एवं आर्थिक आत्मनिर्भरता के अवसरों से जोड़ने की पहल।',
     enDetails:
-      'Supporting women who missed early education, organizing village Self-Help Groups (SHGs), teaching tailoring and craft livelihoods, and building banking confidence so women lead self-reliant households.',
+      'Empowered Women, Empowered Society: supporting adult education, village Self-Help Groups (SHGs), tailoring and craft livelihoods, and Mudra / SHG financial literacy so women lead dignified livelihoods.',
     hiDetails:
-      'जिन महिलाओं की पढ़ाई अधूरी रह गई उन्हें साक्षरता व आगे की शिक्षा से जोड़ना, स्वयं सहायता समूह (SHGs) बनाना और सिलाई, हस्तशिल्प व वित्तीय साक्षरता से उन्हें आत्मनिर्भर बनाना हमारा संकल्प है।',
+      'सशक्त महिला, सशक्त समाज — स्वयं सहायता समूहों (SHGs), घरेलू उद्यम, सिलाई-कढ़ाई व वित्तीय साक्षरता के माध्यम से महिलाओं को आर्थिक रूप से आत्मनिर्भर बनाया जाता है।',
     pointsEn: [
-      'Second-Chance Learning: Supporting mothers and sisters who had to leave school to continue literacy and skill learning.',
-      'Self-Help Group Strength: Helping village women form collective savings, tailoring, and small craft production units.',
-      'Financial & Digital Confidence: Hands-on help with bank accounts, UPI safety, and welfare scheme applications.',
+      'Women Skill Development in tailoring, handicrafts, digital facilitation & nutrition.',
+      'Self-Employment Guidance & home-based micro-enterprise linkages.',
+      'Self-Help Group (SHG) awareness and Mudra / bank linkage orientation.',
     ],
     pointsHi: [
-      'महिला शिक्षा पुनर्वापसी: पारिवारिक कारणों से पढ़ाई छोड़ चुकी महिलाओं और किशोरियों को फिर से सीखने से जोड़ना।',
-      'स्वयं सहायता समूह सहयोग: सामूहिक बचत, सिलाई, हस्तशिल्प और घरेलू उद्यमों के जरिए स्थानीय आय सृजन।',
-      'वित्तीय व डिजिटल समझ: बैंक खाते, डिजिटल लेन-देन सुरक्षा और सरकारी योजनाओं का लाभ लेने में मार्गदर्शन।',
+      'महिलाओं हेतु सिलाई, हस्तशिल्प, खाद्य प्रसंस्करण व डिजिटल कौशल प्रशिक्षण।',
+      'घर से स्वरोजगार एवं लघु उद्यम शुरू करने का व्यावहारिक मार्गदर्शन।',
+      'स्वयं सहायता समूह (SHG) गठन व बैंकिंग/सरकारी ऋण योजनाओं से जुड़ाव।',
     ],
     impactEn: '28,000+ women supported toward self-reliance',
     impactHi: '28,000+ महिलाओं को आर्थिक व सामाजिक स्वावलंबन सहयोग',
@@ -151,28 +248,29 @@ const TEN_PROGRAMS = [
     iconColor: 'text-[#DB2777]',
     cornerBorder: 'border-[#DB2777]',
     cat: 'Women Empowerment',
+    aliases: ['women empowerment'],
   },
   {
     id: 'rural-development',
-    enTitle: 'Rural Development',
-    hiTitle: 'ग्रामीण विकास',
+    enTitle: '08. Future Rural Development',
+    hiTitle: '08. फ्यूचर ग्रामीण विकास',
     enDesc:
-      'Holistic village upliftment through community learning hubs, local infrastructure, sanitation, and farming guidance.',
+      'Village outreach through Gram Pratinidhis, community welfare, scheme awareness, and local talent promotion.',
     hiDesc:
-      'गाँवों में सामुदायिक ज्ञान केंद्र, स्वच्छता, कौशल, बुनियादी सुविधाएँ और कृषि मार्गदर्शन।',
+      'ग्रामीण समुदायों को शिक्षा, कौशल, रोजगार, सरकारी योजनाओं एवं सामाजिक विकास की संभावनाओं से जोड़ने का अभियान।',
     enDetails:
-      'Village outreach centers bring guidance for less-educated farmers and families, clean energy solutions, solar community hubs, and local livelihood awareness right to every gram panchayat.',
+      'Village-by-Village Growth, Doorstep Opportunity: engaging Village Representatives across Gram Panchayats to conduct family surveys, guide families toward welfare schemes, and connect rural talent with opportunities.',
     hiDetails:
-      'ग्राम पंचायत स्तर पर सामुदायिक केंद्रों के माध्यम से किसानों, कम शिक्षित ग्रामीणों और युवाओं तक शिक्षा, स्वच्छता, सौर ऊर्जा, आधुनिक कृषि परामर्श और आजीविका सहायता पहुँचाई जाती है।',
+      'गाँव-गाँव विकास, घर-घर अवसर — ग्राम प्रतिनिधियों के माध्यम से हर पंचायत में परिवार सर्वेक्षण, सरकारी योजना मार्गदर्शन और ग्रामीण प्रतिभा प्रोत्साहन चलाया जाता है।',
     pointsEn: [
-      'Village Knowledge Hubs: Local neighborhood points where villagers get help continuing education and accessing schemes.',
-      'Clean & Sustainable Villages: Community cleanliness drives, tree plantation, and water conservation initiatives.',
-      'Farmer & Artisan Advisory: Practical guidance on sustainable crops, soil health, and local value addition.',
+      'Village Outreach & Family Welfare Needs Survey via Gram Pratinidhis.',
+      'Government Scheme Awareness & paperwork support for rural households.',
+      'Rural Talent Promotion through Form 16 showcases & local markets.',
     ],
     pointsHi: [
-      'ग्राम ज्ञान केंद्र: गाँव स्तर पर ऐसे केंद्र जहाँ पढ़ाई छोड़ चुके युवाओं व ग्रामीणों को मार्गदर्शन व सहायता मिले।',
-      'स्वच्छ व हरित गाँव: सामुदायिक स्वच्छता, जल संरक्षण और वृक्षारोपण में जनभागीदारी।',
-      'किसान व कारीगर सहयोग: उन्नत खेती, मिट्टी स्वास्थ्य और स्थानीय उत्पादों को बेहतर बाजार दिलाने में मदद।',
+      'ग्राम संपर्क प्रतिनिधि अभियान एवं घर-घर परिवार कल्याण सर्वेक्षण।',
+      'ग्रामीण परिवारों को सरकारी योजनाओं की पात्रता व आवेदन में सहयोग।',
+      'ग्रामीण कलाकारों, खिलाड़ियों एवं नवप्रवर्तकों को स्थानीय मंच।',
     ],
     impactEn: '350+ villages engaged in grassroots development',
     impactHi: '350+ गाँवों में समग्र सामुदायिक विकास पहल',
@@ -180,119 +278,30 @@ const TEN_PROGRAMS = [
     icon: Home,
     iconColor: 'text-[#15803D]',
     cornerBorder: 'border-[#15803D]',
-    cat: 'Member',
-  },
-  {
-    id: 'health-wellness',
-    enTitle: 'Health & Wellness',
-    hiTitle: 'स्वास्थ्य एवं स्वच्छ जीवन',
-    enDesc:
-      'Community health awareness, free preventive checkup camps, nutrition counseling, and maternal care.',
-    hiDesc:
-      'स्वास्थ्य जागरूकता, निःशुल्क स्वास्थ्य जांच शिविर, पोषण परामर्श और मातृ-शिशु देखभाल।',
-    enDetails:
-      'Grassroots medical outreach bringing doctors, preventive checkups, anemia awareness for girls and mothers, and clean lifestyle guidance directly to families lacking easy healthcare access.',
-    hiDetails:
-      'वंचित एवं ग्रामीण परिवारों तक निःशुल्क स्वास्थ्य जांच शिविर, पोषण जागरूकता, किशोरियों व माताओं में एनीमिया जांच और स्वच्छ जीवनशैली की जानकारी पहुँचाई जाती है।',
-    pointsEn: [
-      'Doorstep Checkup Camps: Regular primary health, vision, and blood pressure screenings at village and ward level.',
-      'Maternal & Youth Nutrition: Simple household nutrition awareness tailored for rural and low-income mothers.',
-      'Preventive Health Literacy: Guiding families with limited literacy on hygiene, vaccination, and timely medical help.',
-    ],
-    pointsHi: [
-      'स्थानीय स्वास्थ्य शिविर: वार्ड और ग्राम स्तर पर नियमित सामान्य स्वास्थ्य, नेत्र और रक्तचाप जांच शिविर।',
-      'मातृ एवं बाल पोषण: महिलाओं व बच्चों के संतुलित आहार और एनीमिया रोकथाम पर सरल मार्गदर्शन।',
-      'स्वास्थ्य जागरूकता: कम पढ़े-लिखे परिवारों को स्वच्छता, टीकाकरण और समय पर उपचार की सही जानकारी।',
-    ],
-    impactEn: '500+ free medical & health awareness camps',
-    impactHi: '500+ निःशुल्क स्वास्थ्य जांच एवं जागरूकता शिविर',
-    img: '/assets/init-health.jpg',
-    icon: HeartPulse,
-    iconColor: 'text-[#DC2626]',
-    cornerBorder: 'border-[#DC2626]',
-    cat: 'Member',
-  },
-  {
-    id: 'legal-awareness',
-    enTitle: 'Legal Awareness',
-    hiTitle: 'कानूनी एवं अधिकार जागरूकता',
-    enDesc:
-      'Guiding less-educated citizens on fundamental rights, basic documents, women safety laws, and free legal aid.',
-    hiDesc:
-      'कम शिक्षित नागरिकों को मूल अधिकारों, दस्तावेज़ों, महिला सुरक्षा और कानूनी सहायता की जानकारी।',
-    enDetails:
-      'Many less-educated families suffer simply because they do not know their rights or how government documents work. Our legal awareness clinics simplify rights, labor protections, and dispute resolution in plain language.',
-    hiDetails:
-      'अक्सर कम पढ़े-लिखे नागरिकों को अपने अधिकारों और जरूरी दस्तावेज़ों की जानकारी न होने से कठिनाइयों का सामना करना पड़ता है—हमारे शिविर सरल भाषा में नागरिक अधिकार, श्रम कानून और निःशुल्क कानूनी मदद का मार्गदर्शन देते हैं।',
-    pointsEn: [
-      'Plain-Language Legal Literacy: Explaining citizen rights, labor wages, and consumer protections without legal jargon.',
-      'Document & Identity Help: Assisting underserved households with Aadhaar, ration, pension, and school certificate guidance.',
-      'Women & Family Safety Support: Connecting families facing hardship with authorized free legal aid centers.',
-    ],
-    pointsHi: [
-      'सरल भाषा में कानूनी समझ: श्रम अधिकार, उपभोक्ता सुरक्षा और नागरिक कानूनों की आम बोलचाल में जानकारी।',
-      'दस्तावेज़ मार्गदर्शन: वंचित परिवारों को आधार, राशन, पेंशन और शिक्षा प्रमाणपत्र संबंधी प्रक्रिया समझाने में मदद।',
-      'सुरक्षा व न्याय सहायता: जरूरतमंद महिलाओं और परिवारों को निःशुल्क विधिक सहायता केंद्रों से जोड़ना।',
-    ],
-    impactEn: '180+ citizen rights & legal literacy clinics',
-    impactHi: '180+ नागरिक अधिकार एवं कानूनी जागरूकता शिविर',
-    img: '/assets/init-legal.jpg',
-    icon: Scale,
-    iconColor: 'text-[#D97706]',
-    cornerBorder: 'border-[#D97706]',
-    cat: 'Member',
-  },
-  {
-    id: 'government-schemes',
-    enTitle: 'Government Schemes',
-    hiTitle: 'सरकारी योजना सहायता',
-    enDesc:
-      'Helping less-educated and rural families understand eligibility, paperwork, and benefits of welfare schemes.',
-    hiDesc:
-      'कम शिक्षित व ग्रामीण परिवारों को सरकारी योजनाओं की पात्रता, आवेदन और लाभ पाने में सीधी मदद।',
-    enDetails:
-      'From education continuation scholarships and housing support to youth skill grants and women self-employment loans, our facilitation desks guide citizens step-by-step so no eligible family misses its rightful welfare benefit.',
-    hiDetails:
-      'शिक्षा सहायता, आवास योजना, कौशल विकास, पेंशन और महिला स्वरोजगार से जुड़ी सरकारी योजनाओं की जानकारी व आवेदन प्रक्रिया में हमारी टीम कम पढ़े-लिखे और ग्रामीण नागरिकों का सीधा सहयोग करती है।',
-    pointsEn: [
-      'Eligibility Made Simple: Helping households quickly identify which state or central schemes they qualify for.',
-      'Form & Document Support: Step-by-step help preventing rejection from incomplete paperwork or middlemen.',
-      'Education & Livelihood Schemes: Connecting returning students and small entrepreneurs to timely government grants.',
-    ],
-    pointsHi: [
-      'पात्रता की सरल पहचान: ग्रामीण परिवारों को बताना कि वे किन राज्य व केंद्रीय योजनाओं के पात्र हैं।',
-      'आवेदन व कागज़ी सहयोग: अधूरे दस्तावेज़ों के कारण आवेदन निरस्त होने से बचाने के लिए सही मार्गदर्शन।',
-      'शिक्षा व स्वरोजगार लाभ: दोबारा पढ़ाई शुरू करने वाले छात्रों और छोटे उद्यमियों को सरकारी सहायता से जोड़ना।',
-    ],
-    impactEn: '45,000+ families guided on government welfare schemes',
-    impactHi: '45,000+ परिवारों को सरकारी योजनाओं से जोड़ा गया',
-    img: '/assets/init-schemes.jpg',
-    icon: Landmark,
-    iconColor: 'text-[#15803D]',
-    cornerBorder: 'border-[#15803D]',
-    cat: 'Member',
+    cat: 'Village Representative',
+    aliases: ['rural development'],
   },
   {
     id: 'entrepreneurship',
-    enTitle: 'Entrepreneurship & Self-Employment',
-    hiTitle: 'उद्यमिता एवं स्वरोजगार',
+    enTitle: '09. Future Entrepreneurship',
+    hiTitle: '09. फ्यूचर उद्यमिता मिशन',
     enDesc:
-      'Guiding small artisans, less-educated youth, and aspiring founders to start sustainable local work.',
+      'Turning job seekers into job creators with startup awareness, MSME guidance, and local self-employment.',
     hiDesc:
-      'कम शिक्षित युवाओं, कारीगरों और छोटे व्यवसायियों को आत्मनिर्भर स्वरोजगार शुरू करने में सहयोग।',
+      'युवाओं एवं स्थानीय प्रतिभाओं को उद्यमिता, स्टार्टअप, छोटे व्यवसाय और स्वरोजगार संबंधी मार्गदर्शन से जोड़ने की पहल।',
     enDetails:
-      'Youth do not always need advanced degrees to build dignified enterprises. We mentor shopkeepers, local craftsmen, agri-processors, and women groups on cost planning, micro-credit, and reaching regional customers.',
+      'From Seeking Jobs to Creating Jobs: mentoring aspiring rural founders, shopkeepers, and craftspeople on viable low-investment ventures, Udyam MSME registration awareness, and PMEGP/Mudra credit pathways.',
     hiDetails:
-      'सम्मानजनक व्यवसाय खड़ा करने के लिए हमेशा बड़ी डिग्री होना जरूरी नहीं—हम स्थानीय कारीगरों, कम पढ़े-लिखे युवाओं और छोटे दुकानदारों को व्यवसाय योजना, सरकारी ऋण और बाजार विस्तार का व्यावहारिक मार्गदर्शन देते हैं।',
+      'रोजगार खोजने से रोजगार सृजन तक — छोटे व्यवसाय, स्टार्टअप विचार, MSME/उद्यम पंजीकरण और मुद्रा-PMEGP ऋण योजनाओं का व्यावहारिक मार्गदर्शन प्रदान किया जाता है।',
     pointsEn: [
-      'Low-Barrier Micro Ventures: Practical ideas tailored for youth with limited capital or formal education.',
-      'Credit & Registration Guidance: Assistance navigating PMEGP, Mudra, and cooperative loan documentation.',
-      'Local Market Linkages: Helping rural goods and home-made products reach nearby town markets cleanly.',
+      'Startup & Small Business Awareness tailored for rural & semi-urban youth.',
+      'MSME Udyam Registration & Mudra / PMEGP credit scheme guidance.',
+      'Local Entrepreneurship mentorship on costing, packaging & regional markets.',
     ],
     pointsHi: [
-      'कम पूँजी से स्वरोजगार: कम शिक्षित युवाओं के लिए छोटे व टिकाऊ स्थानीय व्यवसाय शुरू करने का मार्गदर्शन।',
-      'ऋण व योजना मार्गदर्शन: मुद्रा और स्वरोजगार योजनाओं के आवेदन व बैंक प्रक्रिया में सहयोग।',
-      'स्थानीय बाजार संपर्क: ग्रामीण हस्तशिल्प और घरेलू उत्पादों को आसपास के बाज़ारों से जोड़ना।',
+      'कम पूँजी वाले स्थानीय व्यवसाय व स्टार्टअप विचारों पर मार्गदर्शन।',
+      'MSME उद्यम पंजीकरण तथा मुद्रा व PMEGP ऋण योजना की जानकारी।',
+      'बिक्री, पैकेजिंग और क्षेत्रीय बाजार विस्तार में अनुभवी मेंटर्स का सहयोग।',
     ],
     impactEn: '5,000+ community micro-enterprises guided',
     impactHi: '5,000+ नए उद्यमी एवं स्वरोजगार इकाइयाँ मार्गदर्शित',
@@ -300,29 +309,30 @@ const TEN_PROGRAMS = [
     icon: Rocket,
     iconColor: 'text-[#F26522]',
     cornerBorder: 'border-[#F26522]',
-    cat: 'Mentor',
+    cat: 'Entrepreneurship',
+    aliases: ['entrepreneurship'],
   },
   {
     id: 'youth-leadership',
-    enTitle: 'Youth & Social Service',
-    hiTitle: 'युवा नेतृत्व एवं समाज सेवा',
+    enTitle: '10. Future Youth Leadership',
+    hiTitle: '10. फ्यूचर युवा नेतृत्व मंच',
     enDesc:
-      'Community volunteers mentoring neighbors, guiding dropouts back to learning, and serving society together.',
+      'Building civic leadership, active volunteering, communication skills, and nation-building spirit in youth.',
     hiDesc:
-      'समाज सेवा, पड़ोस के लोगों का मार्गदर्शन, पढ़ाई छोड़ चुके साथियों की मदद और जन-जागरूकता।',
+      'युवाओं में नेतृत्व क्षमता, सामाजिक जिम्मेदारी, संवाद कौशल और राष्ट्र निर्माण की भावना विकसित करने की पहल।',
     enDetails:
-      'Energizing young volunteers across wards and villages to become beacons of support—identifying dropouts, tutoring younger learners, guiding less-educated elders on schemes, and building compassionate communities.',
+      'Youth Today, Leaders Tomorrow: mobilizing student and community volunteers to lead literacy drives, assist neighbors with welfare information, conduct village surveys, and champion Vision 2047 social action.',
     hiDetails:
-      'गाँवों और वार्डों के जागरूक युवाओं को समाज सेवा से जोड़कर एक ऐसी टीम तैयार की जाती है जो पढ़ाई छोड़ चुके बच्चों की पहचान कर उन्हें वापस शिक्षा से जोड़े, कम पढ़े-लिखे लोगों को सही दिशा दे और समाज में सकारात्मक बदलाव लाए।',
+      'आज का युवा, कल का नेतृत्व — सक्रिय स्वयंसेवकों के माध्यम से ड्रॉपआउट बच्चों को वापस शिक्षा से जोड़ना, सामाजिक संवाद बढ़ाना और विकसित भारत 2047 की दिशा में जनभागीदारी नेतृत्व तैयार करना।',
     pointsEn: [
-      'Neighborhood Dropout Outreach: Youth volunteers meeting families personally to encourage continuing education.',
-      'Peer Guidance & Helpdesks: Helping seniors and semi-literate neighbors with digital forms and information.',
-      'Grassroots Civic Action: Leading blood-donation, cleanliness, awareness, and community support drives.',
+      'Leadership Development & Youth Networking across district chapters.',
+      'Verified Field Volunteering with official Volunteer ID & Portal tools.',
+      'Community Leadership leading education, health & civic welfare campaigns.',
     ],
     pointsHi: [
-      'ड्रॉपआउट पुनर्संपर्क: स्वयंसेवकों द्वारा परिवारों से मिलकर पढ़ाई छोड़ चुके युवाओं को फिर शिक्षा से जोड़ना।',
-      'जन-सहायता सेवा: गाँव व वार्ड के कम शिक्षित नागरिकों की ऑनलाइन फॉर्म व सरकारी जानकारी में मदद।',
-      'सामाजिक अभियान: स्वच्छता, वृक्षारोपण, जागरूकता और जरूरतमंद सहायता अभियानों का नेतृत्व।',
+      'जिला व ब्लॉक स्तर पर युवा नेतृत्व एवं संवाद कौशल विकास।',
+      'स्वयंसेवक पोर्टल व डिजिटल सर्वेक्षण के माध्यम से सक्रिय समाज सेवा।',
+      'शिक्षा, स्वास्थ्य एवं सामुदायिक जागरूकता अभियानों का नेतृत्व।',
     ],
     impactEn: '12,000+ youth volunteers serving local communities',
     impactHi: '12,000+ सक्रिय युवा स्वयंसेवक समाज सेवा में जुटे',
@@ -331,6 +341,7 @@ const TEN_PROGRAMS = [
     iconColor: 'text-[#1D4ED8]',
     cornerBorder: 'border-[#1D4ED8]',
     cat: 'Volunteer',
+    aliases: ['youth leadership', 'volunteer'],
   },
 ];
 
@@ -505,21 +516,25 @@ export default function InitiativesPage() {
 
   const displayedPrograms = useMemo(() => {
     if (!liveInitiatives.length) return TEN_PROGRAMS;
+    const matchedDocIds = new Set();
     const merged = TEN_PROGRAMS.map((base) => {
       const match = liveInitiatives.find((doc) => {
         const dCat = normalizeInitCat(doc.category);
+        const dTitle = normalizeInitCat(doc.titleEn);
         const bId = normalizeInitCat(base.id);
-        const bTitle = normalizeInitCat(base.enTitle);
+        const bTitle = normalizeInitCat(base.enTitle).replace(/^\d+\.\s*/, '');
+        const aliasHit = Array.isArray(base.aliases) && base.aliases.some((a) => normalizeInitCat(a) === dCat);
         return (
-          normalizeInitCat(doc.titleEn) === bTitle ||
-          (dCat && (bId.includes(dCat) || bTitle.includes(dCat)))
+          dTitle === bTitle ||
+          (dCat && (aliasHit || bId.includes(dCat) || bTitle.includes(dCat)))
         );
       });
       if (!match) return base;
+      matchedDocIds.add(String(match._id));
       return {
         ...base,
-        enTitle: match.titleEn || base.enTitle,
-        hiTitle: match.titleHi || base.hiTitle,
+        enTitle: base.enTitle.replace(/\d+\.\s*/, '') === normalizeInitCat(match.titleEn) ? base.enTitle : `${base.enTitle.split('.')[0]}. ${match.titleEn}`,
+        hiTitle: match.titleHi ? `${base.hiTitle.split('.')[0]}. ${match.titleHi}` : base.hiTitle,
         enDesc: match.descriptionEn || base.enDesc,
         hiDesc: match.descriptionHi || base.hiDesc,
         enDetails: match.descriptionEn || base.enDetails,
@@ -533,7 +548,11 @@ export default function InitiativesPage() {
     });
 
     const extraFromAdmin = liveInitiatives
-      .filter((doc) => !merged.some((m) => normalizeInitCat(m.enTitle) === normalizeInitCat(doc.titleEn)))
+      .filter(
+        (doc) =>
+          !matchedDocIds.has(String(doc._id)) &&
+          normalizeInitCat(doc.category) !== 'government schemes'
+      )
       .map((doc) => ({
         id: doc._id,
         enTitle: doc.titleEn,
@@ -780,7 +799,7 @@ export default function InitiativesPage() {
         </section>
 
         {/* 2. OUR KEY INITIATIVES — 10 FLAGSHIP PROGRAM CARDS (5 x 2 GRID) */}
-        <section className="max-w-7xl mx-auto px-4 pt-5 pb-6">
+        <section id="programs-grid" className="max-w-7xl mx-auto px-4 pt-5 pb-6 scroll-mt-24 lg:scroll-mt-32">
           <div className="text-center mb-5">
             <div className="flex items-center justify-center gap-4">
               <div className="hidden sm:block h-[2px] w-24 md:w-44 bg-gradient-to-r from-transparent via-[#16A34A] to-[#F26522]" />
@@ -869,7 +888,7 @@ export default function InitiativesPage() {
         </section>
 
         {/* 3. FEATURED CAMPAIGNS */}
-        <section className="max-w-7xl mx-auto px-4 pb-5">
+        <section id="featured-campaigns" className="max-w-7xl mx-auto px-4 pb-5 scroll-mt-24 lg:scroll-mt-32">
           <div className="flex items-center justify-between gap-3 mb-3">
             <div className="flex items-center gap-2">
               <Megaphone className="w-5 h-5 text-[#F26522] shrink-0" />
@@ -918,7 +937,13 @@ export default function InitiativesPage() {
 
                   <div>
                     <Link
-                      href="/#quick-registration"
+                      href={
+                        camp.titleEn.includes('Education')
+                          ? '/registration?type=Student'
+                          : camp.titleEn.includes('Skill')
+                          ? '/registration?type=Skill%20Development'
+                          : '/support-us?action=donate'
+                      }
                       className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F26522] hover:bg-[#D95416] text-white text-[11px] font-extrabold shadow transition ${
                         isHi ? 'font-devanagari' : ''
                       }`}
@@ -1132,7 +1157,7 @@ export default function InitiativesPage() {
 
               <div className="flex flex-wrap items-center justify-center gap-2.5 shrink-0">
                 <Link
-                  href="/#quick-registration"
+                  href="/registration?type=Volunteer"
                   className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#F26522] hover:bg-[#D95416] text-white text-xs font-extrabold shadow transition ${
                     isHi ? 'font-devanagari' : ''
                   }`}
@@ -1142,7 +1167,7 @@ export default function InitiativesPage() {
                 </Link>
 
                 <Link
-                  href="/#quick-registration"
+                  href="/support-us?action=donate"
                   className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-extrabold shadow transition ${
                     isHi ? 'font-devanagari' : ''
                   }`}
@@ -1152,7 +1177,7 @@ export default function InitiativesPage() {
                 </Link>
 
                 <Link
-                  href="/#quick-registration"
+                  href="/registration?type=Partnership"
                   className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-white hover:bg-slate-100 text-[#0B2C52] text-xs font-extrabold shadow transition ${
                     isHi ? 'font-devanagari' : ''
                   }`}

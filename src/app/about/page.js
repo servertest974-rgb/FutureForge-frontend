@@ -32,10 +32,11 @@ import HomeFooter from '@/components/HomeFooter';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') || 'http://localhost:5000';
 
-const NINE_PILLARS = [
+const TEN_PILLARS = [
   { en: 'Education', hi: 'शिक्षा', icon: GraduationCap, color: 'text-[#0B2C52]' },
   { en: 'Employment', hi: 'रोज़गार', icon: Briefcase, color: 'text-[#D97706]' },
   { en: 'Skill Development', hi: 'कौशल विकास', icon: Settings, color: 'text-[#F59E0B]' },
+  { en: 'Digital Empowerment', hi: 'डिजिटल सशक्तिकरण', icon: Laptop, color: 'text-[#0284C7]' },
   { en: 'Women Empowerment', hi: 'महिला सशक्तिकरण', icon: Users, color: 'text-[#DB2777]' },
   { en: 'Rural Development', hi: 'ग्रामीण विकास', icon: Home, color: 'text-[#D97706]' },
   { en: 'Health', hi: 'स्वास्थ्य', icon: HeartPulse, color: 'text-[#DC2626]' },
@@ -46,24 +47,28 @@ const NINE_PILLARS = [
 
 const MISSION_BULLETS = [
   {
-    en: 'Promote quality education and equitable learning opportunities.',
-    hi: 'गुणवत्तापूर्ण शिक्षा और सीखने के अवसरों को बढ़ावा देना।',
+    en: 'Connect youth with quality education and career guidance.',
+    hi: 'युवाओं को शिक्षा एवं करियर मार्गदर्शन से जोड़ना।',
   },
   {
-    en: 'Create job-oriented skill training and placement avenues for youth.',
-    hi: 'युवाओं के लिए रोजगारोन्मुख कौशल और प्लेसमेंट के अवसर सृजित करना।',
+    en: 'Provide employment opportunities & job awareness to unemployed youth.',
+    hi: 'बेरोजगार युवाओं को रोजगार संबंधी अवसरों की जानकारी प्रदान करना।',
   },
   {
-    en: 'Advance economic, social, and leadership empowerment of women.',
-    hi: 'महिलाओं के आर्थिक, सामाजिक और नेतृत्व विकास को बढ़ाना।',
+    en: 'Promote skill development and digital literacy across communities.',
+    hi: 'कौशल विकास एवं डिजिटल साक्षरता को प्रोत्साहित करना।',
   },
   {
-    en: 'Work toward sustainable and inclusive growth for rural & underserved communities.',
-    hi: 'ग्रामीण एवं वंचित समुदायों के सतत एवं समावेशी विकास हेतु कार्य करना।',
+    en: 'Advance women entrepreneurship and economic self-reliance.',
+    hi: 'महिला उद्यमिता एवं आर्थिक आत्मनिर्भरता को बढ़ावा देना।',
   },
   {
-    en: 'Encourage grassroots entrepreneurship, innovation, and social awareness.',
-    hi: 'उद्यमिता, नवाचार और सामाजिक जागरूकता को प्रोत्साहित करना।',
+    en: 'Strengthen rural development and community participation.',
+    hi: 'ग्रामीण विकास एवं जनभागीदारी को मजबूत करना।',
+  },
+  {
+    en: 'Promote social awareness and grassroots youth leadership.',
+    hi: 'सामाजिक जागरूकता और युवा नेतृत्व को प्रोत्साहित करना।',
   },
 ];
 
@@ -439,10 +444,10 @@ export default function AboutPage() {
             </div>
           </div>
 
-          {/* Overlapping 9-Pillar Bar */}
+          {/* Overlapping 10-Pillar Bar */}
           <div className="mt-3 lg:-mt-7 relative z-20 max-w-[1290px] mx-auto px-4">
-            <div className="bg-white rounded-xl shadow-lg border border-slate-200 grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 overflow-hidden">
-              {NINE_PILLARS.map((item) => {
+            <div className="bg-white rounded-xl shadow-lg border border-slate-200 grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 overflow-hidden">
+              {TEN_PILLARS.map((item) => {
                 const Icon = item.icon;
                 return (
                   <Link
@@ -466,22 +471,35 @@ export default function AboutPage() {
         </section>
 
         {/* 2. FOUNDER'S MESSAGE (5 COLS) + ABOUT US & CAMPUS PHOTO (7 COLS) */}
-        <section className="max-w-7xl mx-auto px-4 pt-3 pb-4">
+        <section id="about-founder" className="max-w-7xl mx-auto px-4 pt-3 pb-4 scroll-mt-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-            {/* Left Card: Founder's Message */}
+            {/* Left Card: About the Founder & Founder's Message */}
             <div className="lg:col-span-5 bg-[#FFFDF9] rounded-xl border border-amber-200/80 shadow-sm p-4 sm:p-5 flex flex-col justify-between">
-              <div className="flex items-center gap-2 pb-2.5 border-b border-amber-100">
-                <div className="w-7 h-7 rounded-md bg-orange-100 flex items-center justify-center shrink-0">
-                  <BookOpen className="w-4 h-4 text-[#F26522]" />
+              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-amber-100">
+                <div className="flex items-center gap-2">
+                  <div className="w-7 h-7 rounded-md bg-orange-100 flex items-center justify-center shrink-0">
+                    <BookOpen className="w-4 h-4 text-[#F26522]" />
+                  </div>
+                  <h2
+                    className={`text-base sm:text-lg font-extrabold text-[#0B2C52] ${
+                      isHi ? 'font-devanagari' : ''
+                    }`}
+                  >
+                    {bi("About the Founder & Message", 'संस्थापक परिचय एवं संदेश')}
+                  </h2>
                 </div>
-                <h2
-                  className={`text-base sm:text-lg font-extrabold text-[#0B2C52] ${
-                    isHi ? 'font-devanagari' : ''
-                  }`}
-                >
-                  {bi("Founder's Message", 'संस्थापक का संदेश')}
-                </h2>
               </div>
+
+              <p
+                className={`mt-2.5 text-[11.5px] font-semibold text-[#0F3D6E] bg-amber-50/90 border border-amber-200/70 rounded-lg px-3 py-2 leading-relaxed ${
+                  isHi ? 'font-devanagari' : ''
+                }`}
+              >
+                {bi(
+                  'Initiated by Shri Hariom Verma Ji keeping regional challenges in youth education, unemployment, skill gaps, and livelihoods at heart—connecting local talent to guidance and self-reliance.',
+                  'श्री हरिओम वर्मा जी द्वारा क्षेत्र के युवाओं की शिक्षा, बेरोजगारी, कौशल विकास और रोजगार से जुड़ी चुनौतियों को ध्यान में रखते हुए Future Forge Foundation की पहल शुरू की गई है।'
+                )}
+              </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center mt-3.5 flex-1">
                 <div className="sm:col-span-5">
@@ -504,8 +522,8 @@ export default function AboutPage() {
                       &ldquo;
                     </span>
                     {bi(
-                      'I firmly believe that when education, skills, opportunity, and the right guidance reach the last mile of society, it transforms not only individual lives, but entire communities, villages, and the nation.',
-                      'मेरा विश्वास है कि जब शिक्षा, कौशल, अवसर और सही मार्गदर्शन समाज के अंतिम व्यक्ति तक पहुँचता है, तो केवल जीवन नहीं बदलते, बल्कि पूरे समुदाय, गाँव और देश की दिशा बदलती है।'
+                      'I firmly believe that there is no shortage of talent in our region. What is missing is the right direction, meaningful opportunities, and a trustworthy platform. Future Forge Foundation is an effort to become that very bridge of trust and opportunity.',
+                      'मेरा विश्वास है कि हमारे क्षेत्र में प्रतिभाओं की कोई कमी नहीं है, कमी है तो केवल सही दिशा, अवसर और एक ऐसे मंच की जो उन पर विश्वास कर सके। Future Forge Foundation उसी विश्वास और अवसर का नाम है।'
                     )}
                   </p>
                   <p
@@ -532,26 +550,19 @@ export default function AboutPage() {
                       &mdash; {bi('Hariom Varma', 'हरिओम वर्मा')}
                     </p>
                     <p
-                      className={`text-[10.5px] font-semibold text-slate-600 ${
-                        isHi ? 'font-devanagari' : ''
-                      }`}
-                    >
-                      {bi('Founder', 'संस्थापक')}
-                    </p>
-                    <p
                       className={`text-[10.5px] font-bold text-[#0B2C52] ${
                         isHi ? 'font-devanagari' : ''
                       }`}
                     >
-                      {bi('Future Forge', 'फ्यूचर फोर्ज')}
+                      {bi('Founder – Future Forge Foundation', 'संस्थापक – फ्यूचर फोर्ज फाउंडेशन')}
                     </p>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Right Card: About Us Overview + Modern Campus Photo */}
-            <div className="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between">
+            {/* Right Card: Who We Are Overview + Modern Campus Photo */}
+            <div id="who-we-are" className="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between scroll-mt-24">
               <div className="px-4 sm:px-5 pt-4 pb-2.5 flex items-center gap-2 border-b border-slate-100">
                 <div className="w-7 h-7 rounded-md bg-sky-50 border border-sky-200 flex items-center justify-center shrink-0">
                   <Users className="w-4 h-4 text-[#0284C7]" />
@@ -561,7 +572,7 @@ export default function AboutPage() {
                     isHi ? 'font-devanagari' : ''
                   }`}
                 >
-                  {bi('About Us', 'हमारे बारे में')}
+                  {bi('Who We Are', 'हम कौन हैं — हमारे बारे में')}
                 </h2>
               </div>
 
@@ -599,7 +610,7 @@ export default function AboutPage() {
         </section>
 
         {/* 3. OUR VISION (LEFT) + OUR MISSION (RIGHT) */}
-        <section className="max-w-7xl mx-auto px-4 pb-4">
+        <section id="vision-mission" className="max-w-7xl mx-auto px-4 pb-4 scroll-mt-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
             {/* Vision Card */}
             <div className="lg:col-span-6 bg-gradient-to-br from-[#EDF6FF] via-[#F6FAFF] to-white rounded-xl border border-sky-200/80 shadow-sm overflow-hidden relative min-h-[195px] flex flex-col justify-center">
@@ -874,7 +885,7 @@ export default function AboutPage() {
         </section>
 
         {/* 6B. VISION 2047 — VIKSIT BHARAT SECTION */}
-        <section className="max-w-7xl mx-auto px-4 pb-4">
+        <section id="vision-2047" className="max-w-7xl mx-auto px-4 pb-4 scroll-mt-24">
           <div className="rounded-2xl bg-gradient-to-r from-[#0B2C52] via-[#12427A] to-[#15803D] text-white p-5 sm:p-6 shadow-md grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
             <div className="lg:col-span-8 space-y-2">
               <div className="inline-flex items-center gap-2 rounded-full bg-white/15 border border-white/20 px-3 py-1 text-[11px] font-extrabold text-amber-200">

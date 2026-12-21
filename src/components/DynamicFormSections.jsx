@@ -134,7 +134,8 @@ export default function DynamicFormSections({
                 required
                 min={1}
                 max={5000}
-                value={job.numberOfVacancies || '1'}
+                step={1}
+                value={job.numberOfVacancies ?? ''}
                 onChange={(e) => setCustomField('job', 'numberOfVacancies', e.target.value)}
                 className={controlClass}
               />
@@ -417,7 +418,9 @@ export default function DynamicFormSections({
             <input
               type="number"
               min="0"
-              value={sup.amountInr || ''}
+              max="100000000"
+              step="1"
+              value={sup.amountInr ?? ''}
               onChange={(e) => setCustomField('support', 'amountInr', e.target.value)}
               className={controlClass}
               placeholder="e.g. 5000"
@@ -496,7 +499,7 @@ export default function DynamicFormSections({
               {bi('Area of Interest', 'रुचि का विषय')}
             </label>
             <select
-              value={nl.areaOfInterest || NEWSLETTER_INTERESTS[0]}
+              value={nl.areaOfInterest || 'All Future Forge Updates'}
               onChange={(e) => setCustomField('newsletter', 'areaOfInterest', e.target.value)}
               className={controlClass}
             >
@@ -579,6 +582,21 @@ export default function DynamicFormSections({
           </div>
           <div>
             <label className="mb-1 block text-[12px] font-bold text-[#0B2C52]">
+              {bi('State', 'राज्य')}
+            </label>
+            <select
+              value={cnt.state || ''}
+              onChange={(e) => setCustomField('contact', 'state', e.target.value)}
+              className={controlClass}
+            >
+              <option value="">{bi('Select State', 'राज्य चुनें')}</option>
+              {statesList.map((s) => (
+                <option key={s.value} value={s.value}>{bi(s.en, s.hi)}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="mb-1 block text-[12px] font-bold text-[#0B2C52]">
               {bi('District', 'जिला')}
             </label>
             <input
@@ -588,7 +606,7 @@ export default function DynamicFormSections({
               className={controlClass}
             />
           </div>
-          <div>
+          <div className="sm:col-span-2">
             <label className="mb-1 block text-[12px] font-bold text-[#0B2C52]">
               {bi('Village / City', 'गाँव / शहर')}
             </label>
