@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   Heart,
   Menu,
@@ -107,9 +107,7 @@ const NAV_LINKS = [
     href: '/blog',
     chevron: true,
     subLinks: [
-      { en: 'All Knowledge Articles', hi: 'सभी ब्लॉग लेख', href: '/blog' },
-      { en: 'Career & Employment Updates', hi: 'करियर एवं रोजगार अपडेट', href: '/blog?category=employment' },
-      { en: 'Success Stories', hi: 'सफलता की कहानियाँ', href: '/blog?category=stories' },
+      { en: 'All Knowledge Articles', hi: 'सभी ब्लॉग लेख', href: '/blog#blog-categories' },
     ],
   },
   {
@@ -166,10 +164,82 @@ const isNavActive = (key, pathname) =>
   (key === 'support' && (pathname === '/support-us' || pathname === '/support')) ||
   (key === 'contact' && (pathname === '/contact-us' || pathname === '/contact'));
 
+const HOVER_NAV_DELAY_MS = 350;
+
 export default function HomeNavbar() {
   const { lang, setLang, bi } = useLanguage();
   const pathname = usePathname();
+  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [isMobileDevice, setIsMobileDevice] = useState(false);
+  const [hoverPendingKey, setHoverPendingKey] = useState(null);
+  const hoverTimerRef = useRef(null);
+
+  const cancelHoverNav = useCallback(() => {
+    if (hoverTimerRef.current) {
+      clearTimeout(hoverTimerRef.current);
+      hoverTimerRef.current = null;
+    }
+    setHoverPendingKey(null);
+  }, []);
+
+  useEffect(() => {
+    if (typeof navigator === 'undefined') return;
+    const ua = navigator.userAgent || '';
+    const mobileHint = navigator.userAgentData?.mobile === true;
+    setIsMobileDevice(mobileHint || /Android|iPhone|iPad|iPod|IEMobile|Opera Mini/i.test(ua));
+  }, []);
+
+  useEffect(() => {
+    cancelHoverNav();
+  }, [pathname, cancelHoverNav]);
+
+  useEffect(() => {
+    return () => {
+      if (hoverTimerRef.current) {
+        clearTimeout(hoverTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (process.env.NODE_ENV !== 'production') return undefined;
+    const prefetchNav = () => {
+      NAV_LINKS.forEach((item) => {
+        router.prefetch(item.href);
+      });
+    };
+    if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(prefetchNav, { timeout: 1200 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = window.setTimeout(prefetchNav, 250);
+    return () => window.clearTimeout(timer);
+  }, [router]);
+
+  const handleTabPointerEnter = useCallback(
+    (e, item) => {
+      router.prefetch(item.href);
+      if (e.pointerType !== 'mouse' || pathname === item.href) return;
+      cancelHoverNav();
+      setHoverPendingKey(item.key);
+      hoverTimerRef.current = window.setTimeout(() => {
+        hoverTimerRef.current = null;
+        setHoverPendingKey(null);
+        router.push(item.href);
+      }, HOVER_NAV_DELAY_MS);
+    },
+    [cancelHoverNav, pathname, router]
+  );
+
+  const handleSubLinkPointerEnter = useCallback(
+    (href) => {
+      cancelHoverNav();
+      const basePath = href.split('#')[0].split('?')[0] || '/';
+      router.prefetch(basePath);
+    },
+    [cancelHoverNav, router]
+  );
 
   return (
     <header id="top" className="sticky top-0 z-50 bg-white shadow-sm">
@@ -296,11 +366,15 @@ export default function HomeNavbar() {
           <nav className="flex items-center divide-x divide-white/10" aria-label={bi('Main navigation', 'मुख्य नेविगेशन')}>
             {NAV_LINKS.map((item) => {
               const isActive = isNavActive(item.key, pathname);
+              const isHoverPending = hoverPendingKey === item.key && !isActive;
               return (
                 <div key={item.key} className="group relative px-0.5 py-1 flex items-center">
                   <Link
                     href={item.href}
-                    className={`flex items-center gap-0.5 xl:gap-1 px-1.5 xl:px-2 py-2 transition ${
+                    onPointerEnter={(e) => handleTabPointerEnter(e, item)}
+                    onPointerLeave={cancelHoverNav}
+                    onClick={cancelHoverNav}
+                    className={`relative overflow-hidden flex items-center gap-0.5 xl:gap-1 px-1.5 xl:px-2 py-2 transition-colors duration-200 ${
                       isActive
                         ? 'bg-[#F26522] text-white rounded-full shadow-sm'
                         : 'hover:bg-[#14447A] rounded-md'
@@ -316,16 +390,24 @@ export default function HomeNavbar() {
                     </span>
                     {item.chevron && (
                       <ChevronDown
-                        className={`w-3 h-3 shrink-0 transition-transform duration-150 group-hover:rotate-180 ${
+                        className={`w-3 h-3 shrink-0 transition-transform duration-200 group-hover:rotate-180 ${
                           isActive ? 'text-white' : 'text-sky-200'
                         }`}
+                      />
+                    )}
+                    {isHoverPending && (
+                      <span
+                        aria-hidden="true"
+                        className="ff-nav-dwell-bar pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left bg-[#FACC15]"
+                        style={{ animationDuration: `${HOVER_NAV_DELAY_MS}ms` }}
                       />
                     )}
                   </Link>
 
                   {Array.isArray(item.subLinks) && item.subLinks.length > 0 && (
                     <div
-                      className={`invisible opacity-0 pointer-events-none group-hover:visible group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:visible group-focus-within:opacity-100 group-focus-within:pointer-events-auto transition-all duration-150 absolute top-full ${
+                      onPointerEnter={cancelHoverNav}
+                      className={`invisible opacity-0 pointer-events-none translate-y-1 group-hover:visible group-hover:opacity-100 group-hover:pointer-events-auto group-hover:translate-y-0 group-focus-within:visible group-focus-within:opacity-100 group-focus-within:pointer-events-auto group-focus-within:translate-y-0 transition-all duration-200 ease-out absolute top-full ${
                         item.alignRight ? 'right-0' : 'left-0'
                       } pt-1 z-50 min-w-[210px]`}
                     >
@@ -334,7 +416,9 @@ export default function HomeNavbar() {
                           <Link
                             key={sub.href + sub.en}
                             href={sub.href}
-                            className={`block px-3.5 py-2 text-xs font-bold hover:bg-[#FFF7ED] hover:text-[#F26522] transition ${
+                            onPointerEnter={() => handleSubLinkPointerEnter(sub.href)}
+                            onClick={cancelHoverNav}
+                            className={`block px-3.5 py-2 text-xs font-bold hover:bg-[#FFF7ED] hover:text-[#F26522] transition-colors duration-150 ${
                               lang === 'hi' ? 'font-devanagari' : ''
                             }`}
                           >
@@ -349,14 +433,24 @@ export default function HomeNavbar() {
             })}
           </nav>
 
-          <Link
-            href="/contact-us"
-            title="+91 62669 09267"
-            aria-label={bi('Contact Us', 'संपर्क करें')}
+          <a
+            href={isMobileDevice ? 'tel:+916266909267' : 'https://wa.me/916266909267'}
+            target={isMobileDevice ? undefined : '_blank'}
+            rel={isMobileDevice ? undefined : 'noopener noreferrer'}
+            title={
+              isMobileDevice
+                ? bi('Call +91 62669 09267', '+91 62669 09267 पर कॉल करें')
+                : bi('Chat on WhatsApp (+91 62669 09267)', 'WhatsApp पर संपर्क करें (+91 62669 09267)')
+            }
+            aria-label={
+              isMobileDevice
+                ? bi('Call +91 62669 09267', '+91 62669 09267 पर कॉल करें')
+                : bi('WhatsApp +91 62669 09267', 'WhatsApp +91 62669 09267')
+            }
             className="p-2 text-white hover:text-[#FACC15] transition shrink-0"
           >
             <Phone className="w-5 h-5" />
-          </Link>
+          </a>
         </div>
       </div>
 

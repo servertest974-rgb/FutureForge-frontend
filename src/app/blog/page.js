@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import {
   ArrowRight,
   BookOpen,
@@ -39,6 +40,18 @@ const TOPIC_TAGS = [
   { id: 'vision2047', match: ['vision 2047', 'viksit', 'volunteer', 'future forge'], en: '#Vision 2047', hi: '#विज़न 2047' },
 ];
 
+function BlogQuerySync({ onSync }) {
+  const searchParams = useSearchParams();
+  const catParam = searchParams.get('category') || '';
+  const qParam = searchParams.get('q') || '';
+
+  useEffect(() => {
+    onSync(catParam, qParam);
+  }, [catParam, qParam, onSync]);
+
+  return null;
+}
+
 export default function BlogPage() {
   const { lang, bi } = useLanguage();
   const isHi = lang === 'hi';
@@ -51,19 +64,23 @@ export default function BlogPage() {
   const [searchInput, setSearchInput] = useState('');
   const [activeQuery, setActiveQuery] = useState('');
 
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const params = new URLSearchParams(window.location.search);
-    const catParam = params.get('category');
-    const qParam = params.get('q');
+  const handleQuerySync = useCallback((catParam, qParam) => {
+    setSelectedCategory(
+      catParam ? (catParam === 'all' ? 'all' : getBlogCategoryMeta(catParam).id) : 'all'
+    );
     if (catParam) {
-      setSelectedCategory(catParam === 'all' ? 'all' : getBlogCategoryMeta(catParam).id);
       setSelectedTopic('');
     }
-    if (qParam) {
-      const cleanQ = qParam.trim();
-      setSearchInput(cleanQ);
-      setActiveQuery(cleanQ.toLowerCase());
+    const cleanQ = qParam.trim();
+    setSearchInput(cleanQ);
+    setActiveQuery(cleanQ.toLowerCase());
+    if (catParam === '' && !cleanQ) {
+      setSelectedTopic('');
+    }
+    if (typeof window !== 'undefined' && window.location.hash === '#blog-categories') {
+      window.requestAnimationFrame(() => {
+        document.getElementById('blog-categories')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
     }
   }, []);
   const [showAllPosts, setShowAllPosts] = useState(false);
@@ -189,6 +206,9 @@ export default function BlogPage() {
 
   return (
     <div className="min-h-screen bg-[#F4F7FA]">
+      <Suspense fallback={null}>
+        <BlogQuerySync onSync={handleQuerySync} />
+      </Suspense>
       <HomeNavbar />
 
       <main>
@@ -270,7 +290,10 @@ export default function BlogPage() {
         </section>
 
         {/* 2. ALL 13 BLOG CATEGORIES FILTER BAR */}
-        <section className="mx-auto max-w-[1360px] px-4 pt-5 pb-3 sm:px-6 lg:px-8">
+        <section
+          id="blog-categories"
+          className="mx-auto max-w-[1360px] px-4 pt-5 pb-3 sm:px-6 lg:px-8 scroll-mt-24 lg:scroll-mt-32 xl:scroll-mt-24"
+        >
           <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <div className="flex items-center gap-2">

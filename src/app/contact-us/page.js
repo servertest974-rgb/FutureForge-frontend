@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   Briefcase,
@@ -83,6 +83,8 @@ export default function ContactUsPage() {
   const { lang, bi } = useLanguage();
   const isHi = lang === 'hi';
   const formRef = useRef(null);
+  const fullNameRef = useRef(null);
+  const highlightTimerRef = useRef(null);
 
   const [form, setForm] = useState(INITIAL_FORM);
   const [attachment, setAttachment] = useState(null);
@@ -93,6 +95,38 @@ export default function ContactUsPage() {
   const [submitting, setSubmitting] = useState(false);
   const [ticketId, setTicketId] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+  const [siteInfo, setSiteInfo] = useState(null);
+  const [formHighlight, setFormHighlight] = useState(false);
+  const [formNotice, setFormNotice] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch(`${API_BASE}/api/site-settings`)
+      .then((r) => r.json())
+      .then((data) => {
+        if (active && data?.settings) setSiteInfo(data.settings);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const { hash } = window.location;
+    if (hash === '#contact-details' || hash === '#contact-form') {
+      const targetId = hash.slice(1);
+      window.requestAnimationFrame(() => {
+        document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+    return () => {
+      if (highlightTimerRef.current) {
+        clearTimeout(highlightTimerRef.current);
+      }
+    };
+  }, []);
 
   const activeCaptcha = CAPTCHA_POOL[captchaIdx];
 
@@ -107,12 +141,21 @@ export default function ContactUsPage() {
     setForm((prev) => ({ ...prev, [name]: nextValue }));
   };
 
-  const handleQuickCategorySelect = (subjectValue) => {
+  const handleQuickCategorySelect = (subjectValue, emailHint = false) => {
     setForm((prev) => ({ ...prev, subject: subjectValue }));
     setErrorMsg('');
+    setFormNotice({ subject: subjectValue, emailHint });
+    setFormHighlight(true);
+    if (highlightTimerRef.current) {
+      clearTimeout(highlightTimerRef.current);
+    }
+    highlightTimerRef.current = setTimeout(() => setFormHighlight(false), 2000);
     if (formRef.current) {
       formRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
+    window.setTimeout(() => {
+      fullNameRef.current?.focus({ preventScroll: true });
+    }, 300);
   };
 
   const refreshCaptcha = () => {
@@ -156,6 +199,7 @@ export default function ContactUsPage() {
         throw new Error(data.message || bi('Could not submit inquiry.', 'संदेश भेजा नहीं जा सका।'));
       }
       setTicketId(data.inquiryId || data.registrationId);
+      setFormNotice(null);
       setForm(INITIAL_FORM);
       setAttachment(null);
       refreshCaptcha();
@@ -246,7 +290,10 @@ export default function ContactUsPage() {
         </section>
 
         {/* 2. CONTACT FUTURE Forge HEADER + 5 INFO CARDS + SOCIAL STRIP */}
-        <section className="mx-auto max-w-[1360px] px-4 pb-5 sm:px-6 lg:px-8">
+        <section
+          id="contact-details"
+          className="mx-auto max-w-[1360px] px-4 pb-5 sm:px-6 lg:px-8 scroll-mt-24 lg:scroll-mt-36 xl:scroll-mt-32"
+        >
           <div className="text-center max-w-3xl mx-auto mb-5">
             <div className="flex items-center justify-center gap-3">
               <span className="h-[2px] w-12 sm:w-16 bg-[#F26522]" />
@@ -383,25 +430,67 @@ export default function ContactUsPage() {
               </span>
               <div className="flex items-center gap-2">
                 {[
-                  { name: 'Facebook', bg: '#1877F2', text: 'f', href: 'https://facebook.com' },
-                  { name: 'Instagram', bg: '#E4405F', text: 'IG', href: 'https://instagram.com' },
-                  { name: 'YouTube', bg: '#FF0000', text: '▶', href: 'https://youtube.com' },
-                  { name: 'LinkedIn', bg: '#0A66C2', text: 'in', href: 'https://linkedin.com' },
-                  { name: 'X', bg: '#0F172A', text: '𝕏', href: 'https://x.com' },
-                  { name: 'WhatsApp', bg: '#22C55E', text: 'WA', href: 'https://wa.me/916266909267' },
-                ].map((s) => (
-                  <a
-                    key={s.name}
-                    href={s.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={s.name}
-                    style={{ backgroundColor: s.bg }}
-                    className="flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-black text-white shadow-xs hover:scale-110 transition"
-                  >
-                    {s.text}
-                  </a>
-                ))}
+                  {
+                    name: 'Facebook',
+                    key: 'facebookUrl',
+                    bg: '#1877F2',
+                    text: 'f',
+                    fallback: 'https://www.facebook.com/profile.php?id=61597252374355',
+                    placeholders: ['https://www.facebook.com', 'https://facebook.com'],
+                  },
+                  {
+                    name: 'Instagram',
+                    key: 'instagramUrl',
+                    bg: '#E4405F',
+                    text: 'IG',
+                    fallback: 'https://www.instagram.com',
+                  },
+                  {
+                    name: 'YouTube',
+                    key: 'youtubeUrl',
+                    bg: '#FF0000',
+                    text: '▶',
+                    fallback: 'https://www.youtube.com/@future_forge_001',
+                    placeholders: ['https://www.youtube.com', 'https://youtube.com'],
+                  },
+                  {
+                    name: 'X',
+                    key: 'twitterUrl',
+                    bg: '#0F172A',
+                    text: '𝕏',
+                    fallback: 'https://x.com/future_forge001',
+                    placeholders: ['https://x.com', 'https://twitter.com'],
+                  },
+                  {
+                    name: 'WhatsApp',
+                    bg: '#25D366',
+                    icon: (
+                      <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
+                        <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.23 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.86.85-.86 2.07s.88 2.4 1.01 2.57c.12.17 1.74 2.66 4.22 3.73.59.25 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.07-.1-.23-.16-.48-.28z" />
+                      </svg>
+                    ),
+                    fallback: 'https://wa.me/916266909267',
+                  },
+                ].map((s) => {
+                  const rawUrl = s.key ? String(siteInfo?.[s.key] || '').trim() : '';
+                  const normalizedUrl = rawUrl.replace(/\/+$/, '').toLowerCase();
+                  const isBarePlaceholder =
+                    Array.isArray(s.placeholders) && s.placeholders.includes(normalizedUrl);
+                  const href = !rawUrl || isBarePlaceholder ? s.fallback : rawUrl;
+                  return (
+                    <a
+                      key={s.name}
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={s.name}
+                      style={{ backgroundColor: s.bg }}
+                      className="flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-black text-white shadow-xs hover:scale-110 transition"
+                    >
+                      {s.icon || s.text}
+                    </a>
+                  );
+                })}
               </div>
             </div>
 
@@ -414,8 +503,8 @@ export default function ContactUsPage() {
               </div>
               <button
                 type="button"
-                onClick={() => handleQuickCategorySelect('Partnership / CSR')}
-                className={`inline-flex items-center gap-1.5 rounded-lg border border-orange-300 bg-orange-50/70 hover:bg-[#F26522] hover:text-white px-4 py-1.5 text-xs font-extrabold text-[#C2410C] transition ${
+                onClick={() => handleQuickCategorySelect('Partnership / CSR', true)}
+                className={`inline-flex items-center gap-1.5 rounded-lg border border-orange-300 bg-orange-50/70 hover:bg-[#F26522] hover:text-white px-4 py-1.5 text-xs font-extrabold text-[#C2410C] cursor-pointer transition ${
                   isHi ? 'font-devanagari' : ''
                 }`}
               >
@@ -433,7 +522,11 @@ export default function ContactUsPage() {
             <div
               id="contact-form"
               ref={formRef}
-              className="lg:col-span-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm flex flex-col justify-between scroll-mt-24"
+              className={`lg:col-span-6 rounded-xl border bg-white p-5 shadow-sm flex flex-col justify-between scroll-mt-24 lg:scroll-mt-36 xl:scroll-mt-32 transition-all duration-300 ${
+                formHighlight
+                  ? 'border-[#F26522] ring-2 ring-[#F26522]/40'
+                  : 'border-slate-200'
+              }`}
             >
               <div>
                 <div className="flex items-center gap-2.5 mb-1">
@@ -469,6 +562,46 @@ export default function ContactUsPage() {
                   </div>
                 )}
 
+                {formNotice && (
+                  <div
+                    role="status"
+                    className="mb-3 flex items-start justify-between gap-2 rounded-lg border border-orange-200 bg-orange-50/70 px-3 py-2.5 text-xs text-[#9A3412]"
+                  >
+                    <p className={isHi ? 'font-devanagari' : ''}>
+                      {(() => {
+                        const matched = SUBJECT_OPTIONS.find((opt) => opt.value === formNotice.subject);
+                        const subjectLabel = matched ? bi(matched.en, matched.hi) : formNotice.subject;
+                        return formNotice.emailHint ? (
+                          <>
+                            <strong>{subjectLabel}</strong>{' '}
+                            {bi('selected — fill the form below or email ', 'चुना गया — नीचे फॉर्म भरें या सीधे ')}
+                            <a
+                              href="mailto:partnerships@futureforge.in?subject=Partnership%20%2F%20Collaboration%20Enquiry"
+                              className="font-bold underline hover:text-[#F26522]"
+                            >
+                              partnerships@futureforge.in
+                            </a>
+                            {bi('.', ' पर ईमेल करें।')}
+                          </>
+                        ) : (
+                          <>
+                            <strong>{subjectLabel}</strong>{' '}
+                            {bi('selected — please fill in the form below.', 'चुना गया — कृपया नीचे फॉर्म भरें।')}
+                          </>
+                        );
+                      })()}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setFormNotice(null)}
+                      aria-label={bi('Dismiss notice', 'सूचना बंद करें')}
+                      className="text-[#9A3412]/70 hover:text-[#9A3412] font-bold leading-none cursor-pointer"
+                    >
+                      ×
+                    </button>
+                  </div>
+                )}
+
                 <form onSubmit={handleSubmit} className="space-y-3">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
@@ -483,6 +616,7 @@ export default function ContactUsPage() {
                       <div className="flex items-center rounded-md border border-slate-300 px-2.5 py-2 focus-within:border-[#0B2C52]">
                         <User className="w-3.5 h-3.5 text-slate-400 mr-2 shrink-0" />
                         <input
+                          ref={fullNameRef}
                           id="contact-fullName"
                           name="fullName"
                           type="text"
