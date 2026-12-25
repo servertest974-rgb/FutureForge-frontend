@@ -3,6 +3,7 @@
 import React from 'react';
 import { Briefcase, Calendar, Heart, Mail, MessageSquare, Sparkles } from 'lucide-react';
 import FileUploadField from '@/components/FileUploadField';
+import EmailOtpVerification from '@/components/EmailOtpVerification';
 
 export const JOB_CATEGORIES = [
   'Teaching & Education',
@@ -54,6 +55,8 @@ export default function DynamicFormSections({
   setAttachmentField,
   customForm,
   setCustomField,
+  emailVerification,
+  onEmailVerified,
   statesList,
   controlClass,
   apiBase,
@@ -249,15 +252,17 @@ export default function DynamicFormSections({
           </div>
           <div>
             <label className="mb-1 block text-[12px] font-bold text-[#0B2C52]">
-              {bi('Contact Email', 'संपर्क ईमेल')}
+              {bi('Contact Email *', 'संपर्क ईमेल *')}
             </label>
             <input
               type="email"
+              required
               value={job.contactEmail || ''}
               onChange={(e) => setCustomField('job', 'contactEmail', e.target.value)}
               className={controlClass}
               placeholder="hr@company.com"
             />
+            <EmailOtpVerification email={job.contactEmail} apiBase={apiBase} verifiedEmail={emailVerification?.email} onVerified={onEmailVerified} bi={bi} isHi={isHi} />
           </div>
           <div className="sm:col-span-2">
             <label className="mb-1 block text-[12px] font-bold text-[#0B2C52]">
@@ -331,14 +336,16 @@ export default function DynamicFormSections({
           </div>
           <div>
             <label className="mb-1 block text-[12px] font-bold text-[#0B2C52]">
-              {bi('Email Address', 'ईमेल पता')}
+              {bi('Email Address *', 'ईमेल पता *')}
             </label>
             <input
               type="email"
+              required
               value={sup.email || ''}
               onChange={(e) => setCustomField('support', 'email', e.target.value)}
               className={controlClass}
             />
+            <EmailOtpVerification email={sup.email} apiBase={apiBase} verifiedEmail={emailVerification?.email} onVerified={onEmailVerified} bi={bi} isHi={isHi} />
           </div>
           <div className="grid grid-cols-2 gap-2.5">
             <div>
@@ -478,6 +485,7 @@ export default function DynamicFormSections({
               onChange={(e) => setCustomField('newsletter', 'email', e.target.value)}
               className={controlClass}
             />
+            <EmailOtpVerification email={nl.email} apiBase={apiBase} verifiedEmail={emailVerification?.email} onVerified={onEmailVerified} bi={bi} isHi={isHi} />
           </div>
           <div>
             <label className="mb-1 block text-[12px] font-bold text-[#0B2C52]">
@@ -555,14 +563,16 @@ export default function DynamicFormSections({
           </div>
           <div>
             <label className="mb-1 block text-[12px] font-bold text-[#0B2C52]">
-              {bi('Email Address', 'ईमेल पता')}
+              {bi('Email Address *', 'ईमेल पता *')}
             </label>
             <input
               type="email"
+              required
               value={cnt.email || ''}
               onChange={(e) => setCustomField('contact', 'email', e.target.value)}
               className={controlClass}
             />
+            <EmailOtpVerification email={cnt.email} apiBase={apiBase} verifiedEmail={emailVerification?.email} onVerified={onEmailVerified} bi={bi} isHi={isHi} />
           </div>
           <div>
             <label className="mb-1 block text-[12px] font-bold text-[#0B2C52]">

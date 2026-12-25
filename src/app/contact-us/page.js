@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import EmailOtpVerification from '@/components/EmailOtpVerification';
 import Link from 'next/link';
 import {
   Briefcase,
@@ -87,6 +88,7 @@ export default function ContactUsPage() {
   const highlightTimerRef = useRef(null);
 
   const [form, setForm] = useState(INITIAL_FORM);
+  const [emailVerification, setEmailVerification] = useState(null);
   const [attachment, setAttachment] = useState(null);
   const [captchaIdx, setCaptchaIdx] = useState(0);
   const [mapZoom, setMapZoom] = useState(1);
@@ -132,6 +134,7 @@ export default function ContactUsPage() {
 
   const handleFieldChange = (e) => {
     const { name, value, type, checked } = e.target;
+    if (name === 'email') setEmailVerification(null);
     const nextValue =
       name === 'mobile'
         ? String(value || '').replace(/\D/g, '').slice(0, 10)
@@ -168,6 +171,11 @@ export default function ContactUsPage() {
     setErrorMsg('');
     setTicketId('');
 
+    if (!emailVerification || emailVerification.email !== form.email.trim().toLowerCase()) {
+      setErrorMsg(bi('Please verify your email first.', 'कृपया पहले अपना ईमेल सत्यापित करें।'));
+      return;
+    }
+
     if (form.captchaInput.trim().toUpperCase() !== activeCaptcha) {
       setErrorMsg(
         bi('Security code does not match. Please try again.', 'सुरक्षा कोड मेल नहीं खा रहा है। कृपया फिर प्रयास करें।')
@@ -184,6 +192,7 @@ export default function ContactUsPage() {
           fullName: form.fullName.trim(),
           mobile: form.mobile.trim(),
           email: form.email.trim(),
+          emailVerificationToken: emailVerification.token,
           state: form.state.trim(),
           district: form.district.trim(),
           cityVillage: form.cityVillage.trim(),
@@ -196,11 +205,13 @@ export default function ContactUsPage() {
       });
       const data = await res.json();
       if (!res.ok) {
+        if (data.code === 'EMAIL_VERIFICATION_REQUIRED' || res.status >= 500) setEmailVerification(null);
         throw new Error(data.message || bi('Could not submit inquiry.', 'संदेश भेजा नहीं जा सका।'));
       }
       setTicketId(data.inquiryId || data.registrationId);
       setFormNotice(null);
       setForm(INITIAL_FORM);
+      setEmailVerification(null);
       setAttachment(null);
       refreshCaptcha();
     } catch (err) {
@@ -655,6 +666,7 @@ export default function ContactUsPage() {
                           }`}
                         />
                       </div>
+                      <EmailOtpVerification email={form.email} apiBase={API_BASE} verifiedEmail={emailVerification?.email} onVerified={setEmailVerification} bi={bi} isHi={isHi} />
                     </div>
 
                     <div>

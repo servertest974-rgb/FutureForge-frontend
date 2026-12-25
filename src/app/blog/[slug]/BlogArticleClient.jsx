@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import EmailOtpVerification from '@/components/EmailOtpVerification';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import {
@@ -68,6 +69,7 @@ export default function BlogArticleClient({
 
   // Inline newsletter
   const [newsEmail, setNewsEmail] = useState('');
+  const [emailVerification, setEmailVerification] = useState(null);
   const [newsConsent, setNewsConsent] = useState(false);
   const [newsDone, setNewsDone] = useState(false);
   const [newsErr, setNewsErr] = useState('');
@@ -169,6 +171,10 @@ export default function BlogArticleClient({
   const handleNewsletter = async (e) => {
     e.preventDefault();
     if (!newsEmail.trim()) return;
+    if (!emailVerification || emailVerification.email !== newsEmail.trim().toLowerCase()) {
+      setNewsErr(bi('Please verify your email first.', 'कृपया पहले अपना ईमेल सत्यापित करें।'));
+      return;
+    }
     if (!newsConsent) {
       setNewsErr(bi('Please consent to receive email updates.', 'कृपया ईमेल अपडेट्स प्राप्त करने की सहमति दें।'));
       return;
@@ -180,17 +186,20 @@ export default function BlogArticleClient({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           email: newsEmail.trim(),
+          emailVerificationToken: emailVerification.token,
           subscriptionSource: 'blog',
           consent: newsConsent,
         }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
+        if (data.code === 'EMAIL_VERIFICATION_REQUIRED' || res.status >= 500) setEmailVerification(null);
         setNewsErr(data.message || bi('Subscription failed.', 'सदस्यता विफल रही।'));
         return;
       }
       setNewsDone(true);
       setNewsEmail('');
+      setEmailVerification(null);
       setNewsConsent(false);
     } catch {
       setNewsErr(bi('Unable to subscribe right now.', 'अभी सदस्यता संभव नहीं है।'));
@@ -483,7 +492,7 @@ export default function BlogArticleClient({
                         type="email"
                         required
                         value={newsEmail}
-                        onChange={(e) => setNewsEmail(e.target.value)}
+                        onChange={(e) => { setEmailVerification(null); setNewsEmail(e.target.value); }}
                         placeholder={bi('Enter email address', 'ईमेल पता दर्ज करें')}
                         className="flex-1 rounded-lg border border-emerald-200 bg-white px-3 py-2 text-xs outline-none focus:border-[#15803D]"
                       />
@@ -494,6 +503,7 @@ export default function BlogArticleClient({
                         {bi('Subscribe', 'जुड़ें')}
                       </button>
                     </div>
+                    <EmailOtpVerification email={newsEmail} apiBase={API_BASE} verifiedEmail={emailVerification?.email} onVerified={setEmailVerification} bi={bi} isHi={isHi} />
                     <label className={`flex items-start gap-2 text-[11px] text-slate-600 cursor-pointer leading-tight ${isHi ? 'font-devanagari' : ''}`}>
                       <input
                         type="checkbox"

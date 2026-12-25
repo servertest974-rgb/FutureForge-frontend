@@ -35,6 +35,7 @@ import {
 import { useLanguage } from '@/context/LanguageContext';
 import PortalBrandHeader from '@/components/PortalBrandHeader';
 import PortalAuthenticatedView from '@/components/PortalAuthenticatedView';
+import { findFormConfig } from '@/data/registrationFormsConfig';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') || 'http://localhost:5000';
 const PORTAL_TOKEN_KEY = 'fff_portal_token';
@@ -265,6 +266,11 @@ export default function LoginPage() {
   const [forgotLoading, setForgotLoading] = useState(false);
   const [forgotMatches, setForgotMatches] = useState([]);
   const [forgotErr, setForgotErr] = useState('');
+  const [resetOpen, setResetOpen] = useState(false);
+  const [resetEmail, setResetEmail] = useState('');
+  const [resetPending, setResetPending] = useState(false);
+  const [resetMessage, setResetMessage] = useState('');
+  const [resetError, setResetError] = useState('');
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -317,6 +323,7 @@ export default function LoginPage() {
 
   const selectedMeta =
     ALL_LOGIN_OPTIONS.find((opt) => opt.value === loginType) || BOTTOM_LOGIN_OPTIONS[0];
+  const sidebarImage = findFormConfig(portalUser?.category || loginType)?.sidebarImage || '/assets/support-hero.jpg';
 
   const handleSelectOption = (optionValue) => {
     setLoginType(optionValue);
@@ -444,6 +451,29 @@ export default function LoginPage() {
       setForgotErr(err.message || bi('Lookup failed.', 'खोज विफल रही।'));
     } finally {
       setForgotLoading(false);
+    }
+  };
+
+  const handleForgotPassword = async (event) => {
+    event.preventDefault();
+    setResetPending(true);
+    setResetError('');
+    setResetMessage('');
+    try {
+      const response = await fetch(`${API_BASE}/api/auth/forgot-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: resetEmail.trim(), category: loginType }),
+      });
+      if (!response.ok) {
+        if (response.status === 429) throw new Error(bi('Too many requests. Please try again later.', 'बहुत अधिक अनुरोध। कृपया बाद में प्रयास करें।'));
+        throw new Error(bi('Password recovery is unavailable. Please try again later.', 'पासवर्ड रिकवरी अभी उपलब्ध नहीं है। कृपया बाद में प्रयास करें।'));
+      }
+      setResetMessage(bi('If an eligible account exists, a password reset link will be sent to its email address. Please check your inbox and spam folder.', 'यदि पात्र खाता मौजूद है, तो पासवर्ड रीसेट लिंक उसके ईमेल पर भेजा जाएगा। कृपया इनबॉक्स और स्पैम फ़ोल्डर देखें।'));
+    } catch (err) {
+      setResetError(err.message || bi('Please try again later.', 'कृपया बाद में प्रयास करें।'));
+    } finally {
+      setResetPending(false);
     }
   };
 
@@ -637,8 +667,8 @@ export default function LoginPage() {
               <aside className="flex flex-1 flex-col overflow-hidden rounded-xl bg-[#07294F] text-white shadow-md">
               <div className="relative h-[220px] sm:h-[240px] w-full shrink-0 overflow-hidden">
                 <img
-                  src="/assets/student-girl.jpg"
-                  alt={bi('Future Forge Portal Member', 'फ्यूचर फोर्ज पोर्टल सदस्य')}
+                  src={sidebarImage}
+                  alt=""
                   className="h-full w-full object-cover object-top"
                 />
                 <div
@@ -987,6 +1017,11 @@ export default function LoginPage() {
                       >
                         {bi('Forgot Registration ID?', 'पंजीकरण आईडी भूल गए?')}
                       </button>
+                      {authMethod === 'password' && loginType !== 'Newsletter Subscription' && (
+                        <button type="button" onClick={() => { setResetError(''); setResetMessage(''); setResetOpen(true); }} className={`text-xs font-bold text-[#0B2C52] hover:text-[#F26522] underline underline-offset-2 ${isHi ? 'font-devanagari' : ''}`}>
+                          {bi('Forgot Password?', 'पासवर्ड भूल गए?')}
+                        </button>
+                      )}
                     </div>
 
                     <Link
@@ -1175,6 +1210,30 @@ export default function LoginPage() {
           </div>
         </section>
       </main>
+
+      {resetOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4">
+          <div role="dialog" aria-modal="true" aria-labelledby="forgot-password-title" className="max-w-md w-full rounded-xl bg-white p-6 shadow-2xl border border-slate-200">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+              <h3 id="forgot-password-title" className={`text-base font-black text-[#0B2C52] ${isHi ? 'font-devanagari' : ''}`}>
+                {bi('Reset your password', 'अपना पासवर्ड रीसेट करें')}
+              </h3>
+              <button type="button" onClick={() => setResetOpen(false)} className="p-1 text-slate-500 hover:text-slate-800" aria-label={bi('Close', 'बंद करें')}><X className="w-5 h-5" /></button>
+            </div>
+            <form onSubmit={handleForgotPassword} className="mt-4 space-y-3 text-xs">
+              <p className="text-slate-600">{bi('Enter the email address on your selected account type. Reset links are available for accounts that already have a portal password.', 'चुनी हुई खाता श्रेणी का ईमेल पता दर्ज करें। रीसेट लिंक उन खातों के लिए उपलब्ध है जिनमें पोर्टल पासवर्ड पहले से सेट है।')}</p>
+              <FieldLabel label={bi('Registered email address', 'पंजीकृत ईमेल पता')} htmlFor="reset-email" required isHi={isHi} />
+              <input id="reset-email" type="email" required maxLength={254} autoComplete="email" value={resetEmail} onChange={(e) => setResetEmail(e.target.value)} className={controlClass} />
+              {resetMessage && <p role="status" className="rounded-md bg-emerald-50 border border-emerald-200 px-3 py-2 text-emerald-700 font-semibold">{resetMessage}</p>}
+              {resetError && <p role="alert" className="rounded-md bg-rose-50 border border-rose-200 px-3 py-2 text-rose-700 font-semibold">{resetError}</p>}
+              <div className="flex justify-end gap-2 pt-1">
+                <button type="button" onClick={() => setResetOpen(false)} className="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 font-bold">{bi('Close', 'बंद करें')}</button>
+                <button type="submit" disabled={resetPending} className="px-4 py-2 rounded-lg bg-[#F26522] hover:bg-[#D95416] text-white font-bold disabled:opacity-60">{resetPending ? bi('Sending...', 'भेज रहे हैं...') : bi('Send reset link', 'रीसेट लिंक भेजें')}</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Forgot Registration ID Modal */}
       {forgotOpen && (

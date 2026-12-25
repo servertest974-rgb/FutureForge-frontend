@@ -9,7 +9,6 @@ import {
   CheckCircle2,
   ChevronRight,
   ClipboardList,
-  GraduationCap,
   Headphones,
   Info,
   Mail,
@@ -26,7 +25,10 @@ import { useLanguage } from '@/context/LanguageContext';
 import HomeNavbar from '@/components/HomeNavbar';
 import HomeFooter from '@/components/HomeFooter';
 import DynamicFormSections from '@/components/DynamicFormSections';
+import EmailOtpVerification from '@/components/EmailOtpVerification';
+import RegistrationPasswordFields from '@/components/RegistrationPasswordFields';
 import { REGISTRATION_FORMS_CONFIG, findFormConfig } from '@/data/registrationFormsConfig';
+import { PORTAL_REGISTRATION_CATEGORIES } from '@/data/portalRegistrationCategories';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') || 'http://localhost:5000';
 
@@ -198,6 +200,9 @@ export default function RegistrationPage() {
   const formSectionRef = useRef(null);
 
   const [form, setForm] = useState(INITIAL_FORM);
+  const [emailVerification, setEmailVerification] = useState(null);
+  const [password, setPassword] = useState('');
+  const [passwordConfirmation, setPasswordConfirmation] = useState('');
   const [details, setDetails] = useState({});
   const [attachments, setAttachments] = useState({});
   const [customForm, setCustomForm] = useState(INITIAL_CUSTOM_FORM);
@@ -219,9 +224,16 @@ export default function RegistrationPage() {
   const [lookupErr, setLookupErr] = useState('');
 
   const activeConfig = findFormConfig(form.category) || REGISTRATION_FORMS_CONFIG[0];
+  const SidebarIcon = activeConfig.icon;
   const isCustomStandalone = ['custom_job', 'custom_support', 'custom_newsletter', 'custom_contact'].includes(
     activeConfig.identityMode
   );
+  const createsPortalAccount = PORTAL_REGISTRATION_CATEGORIES.includes(activeConfig.value);
+
+  useEffect(() => {
+    setPassword('');
+    setPasswordConfirmation('');
+  }, [form.category]);
 
   const setDetailField = (key, value) => {
     setDetails((prev) => ({ ...prev, [key]: value }));
@@ -232,6 +244,7 @@ export default function RegistrationPage() {
   };
 
   const setCustomField = (bucket, key, value) => {
+    if (key === 'email' || key === 'contactEmail') setEmailVerification(null);
     setCustomForm((prev) => ({
       ...prev,
       [bucket]: { ...(prev[bucket] || {}), [key]: value },
@@ -265,6 +278,7 @@ export default function RegistrationPage() {
 
   const updateField = (event) => {
     const { name, value, checked, type } = event.target;
+    if (name === 'email') setEmailVerification(null);
     const nextValue =
       name === 'mobile' || name === 'whatsappNumber'
         ? String(value || '').replace(/\D/g, '').slice(0, 10)
@@ -278,6 +292,7 @@ export default function RegistrationPage() {
   };
 
   const handleSelectOption = (optionValue) => {
+    setEmailVerification(null);
     setForm((current) => ({ ...current, category: optionValue }));
     setDetails({});
     setAttachments({});
@@ -302,6 +317,9 @@ export default function RegistrationPage() {
   };
 
   const resetForm = () => {
+    setEmailVerification(null);
+    setPassword('');
+    setPasswordConfirmation('');
     setForm((prev) => ({ ...INITIAL_FORM, category: prev.category || 'Volunteer Registration' }));
     setDetails({});
     setAttachments({});
@@ -342,6 +360,21 @@ export default function RegistrationPage() {
     const cfg = findFormConfig(form.category);
     if (!cfg) {
       setError(bi('Please select a valid form category.', 'कृपया मान्य फॉर्म श्रेणी चुनें।'));
+      return;
+    }
+    const emailByMode = {
+      custom_job: customForm.job?.contactEmail || '',
+      custom_support: customForm.support?.email || '',
+      custom_newsletter: customForm.newsletter?.email || '',
+      custom_contact: customForm.contact?.email || '',
+    };
+    const submittedEmail = String(emailByMode[cfg.identityMode] ?? form.email).trim().toLowerCase();
+    if (!emailVerification || emailVerification.email !== submittedEmail) {
+      setError(bi('Please verify your email before registering.', 'कृपया पंजीकरण से पहले अपना ईमेल सत्यापित करें।'));
+      return;
+    }
+    if (PORTAL_REGISTRATION_CATEGORIES.includes(cfg.value) && (password.length < 6 || password.length > 128 || password !== passwordConfirmation)) {
+      setError(bi('Please enter matching passwords of 6 to 128 characters.', 'कृपया 6 से 128 अक्षरों के समान पासवर्ड दर्ज करें।'));
       return;
     }
     if (cfg.formCode === 'FORM_02' && !guardianConsent) {
@@ -427,6 +460,9 @@ export default function RegistrationPage() {
         };
       }
 
+      if (PORTAL_REGISTRATION_CATEGORIES.includes(cfg.value)) payload.password = password;
+      payload.emailVerificationToken = emailVerification.token;
+
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -434,6 +470,11 @@ export default function RegistrationPage() {
       });
       const result = await response.json();
       if (!response.ok) {
+        if (result.code === 'EMAIL_VERIFICATION_REQUIRED') {
+          setEmailVerification(null);
+          throw new Error(bi('Please verify your email before registering.', 'कृपया पंजीकरण से पहले अपना ईमेल सत्यापित करें।'));
+        }
+        if (response.status >= 500) setEmailVerification(null);
         if (response.status === 409 && result.volunteerId) {
           setLookupId(result.volunteerId);
           setLookupMobile(form.mobile);
@@ -491,6 +532,9 @@ export default function RegistrationPage() {
         setLookupId(result.volunteerId);
         setLookupMobile(form.mobile);
       }
+      setEmailVerification(null);
+      setPassword('');
+      setPasswordConfirmation('');
       setForm((prev) => ({ ...INITIAL_FORM, category: prev.category }));
       setDetails({});
       setAttachments({});
@@ -710,8 +754,8 @@ export default function RegistrationPage() {
             <aside className="flex flex-col overflow-hidden rounded-xl bg-[#07294F] text-white shadow-md">
               <div className="relative h-[220px] sm:h-[240px] w-full shrink-0 overflow-hidden">
                 <img
-                  src="/assets/student-girl.jpg"
-                  alt={bi('Student holding books', 'पुस्तकें थामे छात्रा')}
+                  src={activeConfig.sidebarImage || '/assets/support-hero.jpg'}
+                  alt=""
                   className="h-full w-full object-cover object-top"
                 />
                 <div
@@ -723,7 +767,7 @@ export default function RegistrationPage() {
               </div>
 
               <div className="relative flex flex-1 flex-col justify-between px-5 pb-5 pt-2">
-                <GraduationCap
+                <SidebarIcon
                   className="pointer-events-none absolute right-2 top-8 h-20 w-20 text-white/10"
                   aria-hidden="true"
                 />
@@ -900,6 +944,8 @@ export default function RegistrationPage() {
                     setAttachmentField={setAttachmentField}
                     customForm={customForm}
                     setCustomField={setCustomField}
+                    emailVerification={emailVerification}
+                    onEmailVerified={setEmailVerification}
                     statesList={STATES}
                     controlClass={controlClass}
                     apiBase={API_BASE}
@@ -1061,7 +1107,7 @@ export default function RegistrationPage() {
                           <FieldLabel
                             label={bi('Email Address', 'ईमेल')}
                             htmlFor="email"
-                            required={Boolean(activeConfig.emailRequired)}
+                            required
                             isHi={isHi}
                           />
                           <input
@@ -1069,14 +1115,16 @@ export default function RegistrationPage() {
                             name="email"
                             type="email"
                             autoComplete="email"
-                            required={Boolean(activeConfig.emailRequired)}
+                            required
                             value={form.email}
                             onChange={updateField}
                             maxLength={254}
                             className={`${controlClass} ${isHi ? 'font-devanagari' : ''}`}
                             placeholder={bi('Enter your email address', 'अपना ईमेल लिखें')}
                           />
+                          <EmailOtpVerification email={form.email} apiBase={API_BASE} verifiedEmail={emailVerification?.email} onVerified={setEmailVerification} bi={bi} isHi={isHi} />
                         </div>
+                        {createsPortalAccount && <RegistrationPasswordFields idPrefix="registration" password={password} confirmation={passwordConfirmation} onPasswordChange={setPassword} onConfirmationChange={setPasswordConfirmation} bi={bi} isHi={isHi} />}
                       </div>
 
                       {/* Right Column: Additional Information */}

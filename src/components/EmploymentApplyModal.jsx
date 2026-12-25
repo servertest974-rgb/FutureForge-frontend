@@ -1,8 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Briefcase, Building2, CheckCircle2, Phone, User, X } from 'lucide-react';
 import FileUploadField from '@/components/FileUploadField';
+import EmailOtpVerification from '@/components/EmailOtpVerification';
+import RegistrationPasswordFields from '@/components/RegistrationPasswordFields';
 import { JOB_CATEGORIES } from '@/components/DynamicFormSections';
 
 const INITIAL_JOB_SEEKER = {
@@ -78,9 +80,17 @@ export default function EmploymentApplyModal({ modal, onClose, apiBase, isHi, bi
   const [resumeFile, setResumeFile] = useState(null);
   const [employer, setEmployer] = useState(INITIAL_EMPLOYER);
   const [vacancy, setVacancy] = useState(INITIAL_VACANCY);
+  const [emailVerification, setEmailVerification] = useState(null);
+  const [password, setPassword] = useState('');
+  const [passwordConfirmation, setPasswordConfirmation] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [refId, setRefId] = useState('');
   const [err, setErr] = useState('');
+
+  useEffect(() => {
+    setPassword('');
+    setPasswordConfirmation('');
+  }, [modal, kind]);
 
   if (!modal) return null;
 
@@ -91,6 +101,13 @@ export default function EmploymentApplyModal({ modal, onClose, apiBase, isHi, bi
     setRefId('');
 
     try {
+      const email = (kind === 'vacancy' ? vacancy.contactEmail : kind === 'employer' ? employer.email : seeker.email).trim().toLowerCase();
+      if (!emailVerification || emailVerification.email !== email) {
+        throw new Error(bi('Please verify your email before registering.', 'कृपया पंजीकरण से पहले अपना ईमेल सत्यापित करें।'));
+      }
+      if (kind !== 'vacancy' && (password.length < 6 || password.length > 128 || password !== passwordConfirmation)) {
+        throw new Error(bi('Please enter matching passwords of 6 to 128 characters.', 'कृपया 6 से 128 अक्षरों के समान पासवर्ड दर्ज करें।'));
+      }
       let endpoint = `${apiBase}/api/registrations`;
       let payload;
 
@@ -165,13 +182,24 @@ export default function EmploymentApplyModal({ modal, onClose, apiBase, isHi, bi
         };
       }
 
+      if (kind !== 'vacancy') payload.password = password;
+      payload.emailVerificationToken = emailVerification.token;
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.message || bi('Submission failed', 'सबमिट विफल रहा'));
+      if (!res.ok) {
+        if (data.code === 'EMAIL_VERIFICATION_REQUIRED') {
+          setEmailVerification(null);
+          throw new Error(bi('Please verify your email before registering.', 'कृपया पंजीकरण से पहले अपना ईमेल सत्यापित करें।'));
+        }
+        if (res.status >= 500) setEmailVerification(null);
+        throw new Error(data.message || bi('Submission failed', 'सबमिट विफल रहा'));
+      }
+      setPassword('');
+      setPasswordConfirmation('');
       setRefId(data.vacancyId || data.registrationId);
     } catch (error) {
       setErr(error.message || bi('Unable to submit right now.', 'अभी सबमिट संभव नहीं है।'));
@@ -292,8 +320,9 @@ export default function EmploymentApplyModal({ modal, onClose, apiBase, isHi, bi
               <input type="tel" required maxLength={10} value={vacancy.contactNumber} onChange={(e) => setVacancy({ ...vacancy, contactNumber: e.target.value.replace(/\D/g, '').slice(0, 10) })} className={inpCls} />
             </div>
             <div>
-              <label className="block font-bold text-[#0B2C52] mb-1">{bi('Contact Email', 'ईमेल')}</label>
-              <input type="email" value={vacancy.contactEmail} onChange={(e) => setVacancy({ ...vacancy, contactEmail: e.target.value })} className={inpCls} />
+              <label className="block font-bold text-[#0B2C52] mb-1">{bi('Contact Email *', 'ईमेल *')}</label>
+              <input type="email" required value={vacancy.contactEmail} onChange={(e) => { setEmailVerification(null); setVacancy({ ...vacancy, contactEmail: e.target.value }); }} className={inpCls} />
+              <EmailOtpVerification email={vacancy.contactEmail} apiBase={apiBase} verifiedEmail={emailVerification?.email} onVerified={setEmailVerification} bi={bi} isHi={isHi} />
             </div>
             <div className="sm:col-span-2">
               <label className="block font-bold text-[#0B2C52] mb-1">{bi('Application Process', 'आवेदन प्रक्रिया')}</label>
@@ -345,7 +374,9 @@ export default function EmploymentApplyModal({ modal, onClose, apiBase, isHi, bi
             </div>
             <div>
               <label className="block font-bold text-[#0B2C52] mb-1">{bi('Official Email *', 'ईमेल *')}</label>
-              <input type="email" required value={employer.email} onChange={(e) => setEmployer({ ...employer, email: e.target.value })} className={inpCls} />
+              <input type="email" required value={employer.email} onChange={(e) => { setEmailVerification(null); setEmployer({ ...employer, email: e.target.value }); }} className={inpCls} />
+              <EmailOtpVerification email={employer.email} apiBase={apiBase} verifiedEmail={emailVerification?.email} onVerified={setEmailVerification} bi={bi} isHi={isHi} />
+              <RegistrationPasswordFields idPrefix="employment-employer" password={password} confirmation={passwordConfirmation} onPasswordChange={setPassword} onConfirmationChange={setPasswordConfirmation} bi={bi} isHi={isHi} />
             </div>
             <div>
               <label className="block font-bold text-[#0B2C52] mb-1">{bi('Company Website', 'कंपनी वेबसाइट')}</label>
@@ -429,8 +460,10 @@ export default function EmploymentApplyModal({ modal, onClose, apiBase, isHi, bi
               </div>
             </div>
             <div>
-              <label className="block font-bold text-[#0B2C52] mb-1">{bi('Email Address', 'ईमेल')}</label>
-              <input type="email" value={seeker.email} onChange={(e) => setSeeker({ ...seeker, email: e.target.value })} className={inpCls} />
+              <label className="block font-bold text-[#0B2C52] mb-1">{bi('Email Address *', 'ईमेल' + ' *')}</label>
+              <input type="email" required value={seeker.email} onChange={(e) => { setEmailVerification(null); setSeeker({ ...seeker, email: e.target.value }); }} className={inpCls} />
+              <EmailOtpVerification email={seeker.email} apiBase={apiBase} verifiedEmail={emailVerification?.email} onVerified={setEmailVerification} bi={bi} isHi={isHi} />
+              <RegistrationPasswordFields idPrefix="employment-seeker" password={password} confirmation={passwordConfirmation} onPasswordChange={setPassword} onConfirmationChange={setPasswordConfirmation} bi={bi} isHi={isHi} />
             </div>
             <div>
               <label className="block font-bold text-[#0B2C52] mb-1">{bi('Highest Qualification *', 'शैक्षणिक योग्यता *')}</label>

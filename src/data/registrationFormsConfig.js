@@ -24,6 +24,7 @@ import {
 export const REGISTRATION_FORMS_CONFIG = [
   {
     formCode: 'FORM_01',
+    sidebarImage: '/assets/support-hero.jpg',
     value: 'Member Registration',
     queryKey: 'Member',
     endpoint: '/api/registrations',
@@ -50,6 +51,7 @@ export const REGISTRATION_FORMS_CONFIG = [
   },
   {
     formCode: 'FORM_02',
+    sidebarImage: '/assets/student-girl.jpg',
     value: 'Student Registration',
     queryKey: 'Student',
     endpoint: '/api/registrations',
@@ -78,6 +80,7 @@ export const REGISTRATION_FORMS_CONFIG = [
   },
   {
     formCode: 'FORM_03',
+    sidebarImage: '/assets/init-employment.jpg',
     value: 'Job Seeker Registration',
     queryKey: 'Job Seeker',
     endpoint: '/api/registrations',
@@ -111,6 +114,7 @@ export const REGISTRATION_FORMS_CONFIG = [
   },
   {
     formCode: 'FORM_04',
+    sidebarImage: '/assets/support-handshake.jpg',
     value: 'Employer Registration',
     queryKey: 'Employer',
     endpoint: '/api/registrations',
@@ -147,6 +151,7 @@ export const REGISTRATION_FORMS_CONFIG = [
   },
   {
     formCode: 'FORM_05',
+    sidebarImage: '/assets/init-enterprise.jpg',
     value: 'Job Vacancy Posting',
     queryKey: 'Job Vacancy',
     endpoint: '/api/job-vacancies',
@@ -165,6 +170,7 @@ export const REGISTRATION_FORMS_CONFIG = [
   },
   {
     formCode: 'FORM_06',
+    sidebarImage: '/assets/init-skills.jpg',
     value: 'Skill Development Registration',
     queryKey: 'Skill Development',
     endpoint: '/api/registrations',
@@ -191,6 +197,7 @@ export const REGISTRATION_FORMS_CONFIG = [
   },
   {
     formCode: 'FORM_07',
+    sidebarImage: '/assets/init-women.jpg',
     value: 'Women Empowerment Registration',
     queryKey: 'Women Empowerment',
     endpoint: '/api/registrations',
@@ -218,6 +225,7 @@ export const REGISTRATION_FORMS_CONFIG = [
   },
   {
     formCode: 'FORM_08',
+    sidebarImage: '/assets/blog-entrepreneur.jpg',
     value: 'Entrepreneurship Registration',
     queryKey: 'Entrepreneurship',
     endpoint: '/api/registrations',
@@ -246,6 +254,7 @@ export const REGISTRATION_FORMS_CONFIG = [
   },
   {
     formCode: 'FORM_09',
+    sidebarImage: '/assets/init-youth.jpg',
     value: 'Volunteer Registration',
     queryKey: 'Volunteer',
     endpoint: '/api/volunteers',
@@ -272,6 +281,7 @@ export const REGISTRATION_FORMS_CONFIG = [
   },
   {
     formCode: 'FORM_10',
+    sidebarImage: '/assets/village-scene.jpg',
     value: 'Village Representative Registration',
     queryKey: 'Village Representative',
     endpoint: '/api/registrations',
@@ -297,6 +307,7 @@ export const REGISTRATION_FORMS_CONFIG = [
   },
   {
     formCode: 'FORM_11',
+    sidebarImage: '/assets/support-education.jpg',
     value: 'Mentor Registration',
     queryKey: 'Mentor',
     endpoint: '/api/registrations',
@@ -328,6 +339,7 @@ export const REGISTRATION_FORMS_CONFIG = [
   },
   {
     formCode: 'FORM_12',
+    sidebarImage: '/assets/hero-youth.jpg',
     value: 'Partnership Registration',
     queryKey: 'Partnership',
     endpoint: '/api/registrations',
@@ -366,6 +378,7 @@ export const REGISTRATION_FORMS_CONFIG = [
   },
   {
     formCode: 'FORM_13',
+    sidebarImage: '/assets/init-health.jpg',
     value: 'Health Awareness Registration',
     queryKey: 'Health Awareness',
     endpoint: '/api/registrations',
@@ -388,6 +401,7 @@ export const REGISTRATION_FORMS_CONFIG = [
   },
   {
     formCode: 'FORM_14',
+    sidebarImage: '/assets/init-legal.jpg',
     value: 'Legal Awareness Registration',
     queryKey: 'Legal Awareness',
     endpoint: '/api/registrations',
@@ -410,6 +424,7 @@ export const REGISTRATION_FORMS_CONFIG = [
   },
   {
     formCode: 'FORM_15',
+    sidebarImage: '/assets/init-schemes.jpg',
     value: 'Government Scheme Registration',
     queryKey: 'Government Scheme',
     endpoint: '/api/registrations',
@@ -433,6 +448,7 @@ export const REGISTRATION_FORMS_CONFIG = [
   },
   {
     formCode: 'FORM_16',
+    sidebarImage: '/assets/promo-youth.jpg',
     value: 'Local Talent Registration',
     queryKey: 'Local Talent',
     endpoint: '/api/registrations',
@@ -461,6 +477,7 @@ export const REGISTRATION_FORMS_CONFIG = [
   },
   {
     formCode: 'FORM_17',
+    sidebarImage: '/assets/support-sunset-climb.jpg',
     value: 'Support & Donation Enquiry',
     queryKey: 'Support',
     endpoint: '/api/support-pledges',
@@ -481,6 +498,7 @@ export const REGISTRATION_FORMS_CONFIG = [
   },
   {
     formCode: 'FORM_18',
+    sidebarImage: '/assets/blog-3.jpg',
     value: 'Event Registration',
     queryKey: 'Event',
     endpoint: '/api/registrations',
@@ -503,6 +521,7 @@ export const REGISTRATION_FORMS_CONFIG = [
   },
   {
     formCode: 'FORM_19',
+    sidebarImage: '/assets/blog-1.jpg',
     value: 'Newsletter Subscription',
     queryKey: 'Newsletter',
     endpoint: '/api/newsletter',
@@ -521,6 +540,7 @@ export const REGISTRATION_FORMS_CONFIG = [
   },
   {
     formCode: 'FORM_20',
+    sidebarImage: '/assets/init-rural.jpg',
     value: 'Contact & Enquiry',
     queryKey: 'Contact',
     endpoint: '/api/contact-inquiries',

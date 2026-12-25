@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import EmailOtpVerification from '@/components/EmailOtpVerification';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -236,6 +237,7 @@ export default function SupportUsPage() {
   const [donorName, setDonorName] = useState('');
   const [donorMobile, setDonorMobile] = useState('');
   const [donorEmail, setDonorEmail] = useState('');
+  const [emailVerification, setEmailVerification] = useState(null);
   const [donorCity, setDonorCity] = useState('');
   const [donorState, setDonorState] = useState('');
   const [supporterType, setSupporterType] = useState('Individual');
@@ -273,6 +275,9 @@ export default function SupportUsPage() {
     setPledgeId('');
 
     try {
+      if (!emailVerification || emailVerification.email !== donorEmail.trim().toLowerCase()) {
+        throw new Error(bi('Please verify your email first.', 'कृपया पहले अपना ईमेल सत्यापित करें।'));
+      }
       const res = await fetch(`${API_BASE}/api/support-pledges`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -280,6 +285,7 @@ export default function SupportUsPage() {
           organizationOrName: donorName.trim(),
           mobile: donorMobile.trim(),
           email: donorEmail.trim(),
+          emailVerificationToken: emailVerification.token,
           city: donorCity.trim(),
           state: donorState.trim(),
           supporterType,
@@ -298,11 +304,15 @@ export default function SupportUsPage() {
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Submission failed');
+      if (!res.ok) {
+        if (data.code === 'EMAIL_VERIFICATION_REQUIRED' || res.status >= 500) setEmailVerification(null);
+        throw new Error(data.message || 'Submission failed');
+      }
       setPledgeId(data.pledgeId || data.registrationId);
       setDonorName('');
       setDonorMobile('');
       setDonorEmail('');
+      setEmailVerification(null);
       setDonorCity('');
       setDonorState('');
       setProposedContribution('');
@@ -1095,17 +1105,19 @@ export default function SupportUsPage() {
                   </div>
                   <div>
                     <label className={`block text-xs font-bold text-[#0B2C52] mb-1 ${isHi ? 'font-devanagari' : ''}`}>
-                      {bi('Email Address', 'ईमेल पता')}
+                      {bi('Email Address *', 'ईमेल पता *')}
                     </label>
                     <input
                       type="email"
+                      required
                       value={donorEmail}
-                      onChange={(e) => setDonorEmail(e.target.value)}
-                      placeholder={bi('Optional for receipt', 'ई-रसीद हेतु (वैकल्पिक)')}
+                      onChange={(e) => { setEmailVerification(null); setDonorEmail(e.target.value); }}
+                      placeholder={bi('Enter your email address', 'अपना ईमेल पता दर्ज करें')}
                       className={`w-full rounded-md border border-slate-300 px-3 py-2 text-xs outline-none focus:border-[#0B2C52] ${
                         isHi ? 'font-devanagari' : ''
                       }`}
                     />
+                    <EmailOtpVerification email={donorEmail} apiBase={API_BASE} verifiedEmail={emailVerification?.email} onVerified={setEmailVerification} bi={bi} isHi={isHi} />
                   </div>
                 </div>
 

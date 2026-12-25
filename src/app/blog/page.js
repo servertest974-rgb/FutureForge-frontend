@@ -1,6 +1,7 @@
 'use client';
 
 import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import EmailOtpVerification from '@/components/EmailOtpVerification';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import {
@@ -89,6 +90,7 @@ export default function BlogPage() {
 
   // Sidebar newsletter state
   const [newsEmail, setNewsEmail] = useState('');
+  const [emailVerification, setEmailVerification] = useState(null);
   const [newsConsent, setNewsConsent] = useState(false);
   const [newsStatus, setNewsStatus] = useState('idle');
   const [newsMsg, setNewsMsg] = useState('');
@@ -172,6 +174,11 @@ export default function BlogPage() {
   const handleNewsletterSubmit = async (e) => {
     e.preventDefault();
     if (!newsEmail.trim()) return;
+    if (!emailVerification || emailVerification.email !== newsEmail.trim().toLowerCase()) {
+      setNewsStatus('error');
+      setNewsMsg(bi('Please verify your email first.', 'कृपया पहले अपना ईमेल सत्यापित करें।'));
+      return;
+    }
     if (!newsConsent) {
       setNewsStatus('error');
       setNewsMsg(bi('Please consent to receive newsletter emails.', 'कृपया न्यूज़लेटर ईमेल प्राप्त करने की सहमति दें।'));
@@ -185,15 +192,20 @@ export default function BlogPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           email: newsEmail.trim(),
+          emailVerificationToken: emailVerification.token,
           subscriptionSource: 'blog',
           consent: newsConsent,
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Failed');
+      if (!res.ok) {
+        if (data.code === 'EMAIL_VERIFICATION_REQUIRED' || res.status >= 500) setEmailVerification(null);
+        throw new Error(data.message || 'Failed');
+      }
       setNewsStatus('success');
       setNewsMsg(bi('Thank you for subscribing!', 'सदस्यता लेने के लिए धन्यवाद!'));
       setNewsEmail('');
+      setEmailVerification(null);
       setNewsConsent(false);
     } catch (error) {
       setNewsStatus('error');
@@ -742,11 +754,12 @@ export default function BlogPage() {
                       type="email"
                       required
                       value={newsEmail}
-                      onChange={(e) => setNewsEmail(e.target.value)}
+                      onChange={(e) => { setEmailVerification(null); setNewsEmail(e.target.value); }}
                       placeholder={bi('Enter your email', 'अपना ईमेल दर्ज करें')}
                       className={`w-full text-xs text-slate-800 outline-none ${isHi ? 'font-devanagari' : ''}`}
                     />
                   </div>
+                  <EmailOtpVerification email={newsEmail} apiBase={API_BASE} verifiedEmail={emailVerification?.email} onVerified={setEmailVerification} bi={bi} isHi={isHi} />
                   <label className={`flex items-start gap-2 text-[11px] text-slate-600 cursor-pointer leading-tight ${isHi ? 'font-devanagari' : ''}`}>
                     <input
                       type="checkbox"

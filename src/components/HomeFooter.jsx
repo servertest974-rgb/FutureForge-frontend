@@ -4,12 +4,14 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { MapPin, Phone, Mail, Globe, Send, CheckCircle2 } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
+import EmailOtpVerification from '@/components/EmailOtpVerification';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') || 'http://localhost:5000';
 
 export default function HomeFooter() {
   const { lang, bi } = useLanguage();
   const [email, setEmail] = useState('');
+  const [emailVerification, setEmailVerification] = useState(null);
   const [footerConsent, setFooterConsent] = useState(false);
   const [status, setStatus] = useState('idle');
   const [msg, setMsg] = useState('');
@@ -31,6 +33,11 @@ export default function HomeFooter() {
   const handleNewsletter = async (e) => {
     e.preventDefault();
     if (!email.trim()) return;
+    if (!emailVerification || emailVerification.email !== email.trim().toLowerCase()) {
+      setStatus('error');
+      setMsg(bi('Please verify your email first.', 'कृपया पहले अपना ईमेल सत्यापित करें।'));
+      return;
+    }
     if (!footerConsent) {
       setStatus('error');
       setMsg(bi('Please confirm your email update consent.', 'कृपया ईमेल अपडेट्स प्राप्त करने की सहमति दें।'));
@@ -42,10 +49,13 @@ export default function HomeFooter() {
       const res = await fetch(`${API_BASE}/api/newsletter`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim(), subscriptionSource: 'footer', consent: footerConsent }),
+        body: JSON.stringify({ email: email.trim(), emailVerificationToken: emailVerification.token, subscriptionSource: 'footer', consent: footerConsent }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.message || bi('Subscription failed', 'सदस्यता विफल रही'));
+      if (!res.ok) {
+        if (data.code === 'EMAIL_VERIFICATION_REQUIRED' || res.status >= 500) setEmailVerification(null);
+        throw new Error(data.message || bi('Subscription failed', 'सदस्यता विफल रही'));
+      }
       setStatus('success');
       setMsg(
         lang === 'hi'
@@ -53,6 +63,7 @@ export default function HomeFooter() {
           : data.message || 'Subscribed successfully!'
       );
       setEmail('');
+      setEmailVerification(null);
       setFooterConsent(false);
     } catch (err) {
       setStatus('error');
@@ -183,7 +194,7 @@ export default function HomeFooter() {
                   type="email"
                   required
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => { setEmailVerification(null); setEmail(e.target.value); }}
                   placeholder={bi('Enter your email', 'अपना ईमेल दर्ज करें')}
                   className="flex-1 min-w-0 px-3 py-2 rounded-l bg-white text-slate-900 text-xs focus:outline-none"
                 />
@@ -196,6 +207,7 @@ export default function HomeFooter() {
                   <Send className="w-4 h-4" />
                 </button>
               </div>
+              <div className="rounded bg-white px-2 py-1"><EmailOtpVerification email={email} apiBase={API_BASE} verifiedEmail={emailVerification?.email} onVerified={setEmailVerification} bi={bi} isHi={lang === 'hi'} /></div>
               <label className={`flex items-start gap-1.5 text-[10.5px] text-slate-300 cursor-pointer leading-tight ${lang === 'hi' ? 'font-devanagari' : ''}`}>
                 <input
                   type="checkbox"
